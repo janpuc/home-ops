@@ -4,7 +4,7 @@ metadata:
   name: flux-failure-fixer
   namespace: faber
 spec:
-  suspended: false
+  suspended: true
   repositoryRef:
     name: home-ops
   model:
