@@ -213,6 +213,79 @@ spec:
                     - endpointRef
                     - primary
                   type: object
+                notifications:
+                  description: Notifications configures outbound notification sinks
+                    for lifecycle alerts and Notify routes.
+                  items:
+                    description: NotificationTarget configures one outbound notification
+                      destination on a MaintenancePolicy.
+                    properties:
+                      authMode:
+                        description: AuthMode selects webhook credential delivery (hmac
+                          or bearer, defaults to hmac when secretRef is set).
+                        enum:
+                          - hmac
+                          - bearer
+                        type: string
+                      events:
+                        description: Events lists lifecycle and route events subscribed
+                          to this notification target.
+                        items:
+                          description: NotificationEvent enumerates lifecycle and route
+                            events that trigger outbound notifications.
+                          enum:
+                            - waiting_approval
+                            - circuit_open
+                            - pr_opened
+                            - failed
+                            - notify
+                          type: string
+                        type: array
+                      name:
+                        description: Name uniquely identifies this notification target
+                          within the policy.
+                        minLength: 1
+                        type: string
+                      roomId:
+                        description: RoomID is the Matrix room identifier when type
+                          is matrix.
+                        type: string
+                      secretRef:
+                        description: |-
+                          SecretRef references a Secret key in the policy namespace supplying auth credentials
+                          (HMAC signing secret or Bearer token for webhook, access token for matrix, or webhook URL/token for chat sinks).
+                        properties:
+                          key:
+                            description: Key within the Secret data map.
+                            minLength: 1
+                            type: string
+                          name:
+                            description: Name of the Secret in the same namespace.
+                            minLength: 1
+                            type: string
+                        required:
+                          - key
+                          - name
+                        type: object
+                      type:
+                        description: Type selects the sink implementation (webhook,
+                          matrix, slack, discord or apprise).
+                        enum:
+                          - webhook
+                          - matrix
+                          - slack
+                          - discord
+                          - apprise
+                        type: string
+                      url:
+                        description: URL is the target webhook URL or Matrix homeserver
+                          base URL.
+                        type: string
+                    required:
+                      - name
+                      - type
+                    type: object
+                  type: array
                 outputSchema:
                   description: OutputSchema is an optional OpenAPI v3 JSON Schema enforced
                     on completion.
@@ -221,6 +294,22 @@ spec:
                   description: Policy configures deduplication, settle window, cooldown
                     and concurrency limits.
                   properties:
+                    approvalTimeout:
+                      description: |-
+                        ApprovalTimeout bounds how long a WaitingApproval run waits for a human decision
+                        before expiring automatically. Defaults to 24h when omitted.
+                      type: string
+                    circuitOpenCooldown:
+                      default: 6h
+                      description: |-
+                        CircuitOpenCooldown bounds how long a per-policy circuit breaker stays open
+                        before automatically resetting. Defaults to 6h when omitted.
+                      type: string
+                    closeStalePRs:
+                      description: |-
+                        CloseStalePRs closes an existing open agent PR with an explanatory comment
+                        when a subsequent non-dry run for the same dedupe key finishes as noop with zero diff.
+                      type: boolean
                     cooldown:
                       description: Cooldown enforces a minimum interval between completed
                         runs for the same dedupe key.
@@ -236,12 +325,24 @@ spec:
                       format: int32
                       minimum: 1
                       type: integer
+                    maxConsecutiveFailures:
+                      description: |-
+                        MaxConsecutiveFailures opens the per-policy circuit breaker after this many
+                        consecutive failed or human-rejected runs. Zero disables the breaker.
+                      format: int32
+                      minimum: 0
+                      type: integer
                     maxRunsPerKey:
                       description: MaxRunsPerKey limits total runs executed for a single
                         dedupe key within the cooldown window.
                       format: int32
                       minimum: 1
                       type: integer
+                    respondToPRFeedback:
+                      description: |-
+                        RespondToPRFeedback enables automatic bounded follow-up runs when open agent PRs
+                        receive CHANGES_REQUESTED reviews or actionable inline review comments.
+                      type: boolean
                     settleWindow:
                       description: SettleWindow waits before starting a run so transient
                         flapping events coalesce.
@@ -295,6 +396,11 @@ spec:
                         description: Name identifies the route rule.
                         minLength: 1
                         type: string
+                      requireApproval:
+                        description: |-
+                          RequireApproval pauses the run in WaitingApproval before executing this route
+                          so a human can inspect the diff and approve or reject it.
+                        type: boolean
                       target:
                         description: Target identifies the destination (for example
                           follow-up policy name or notification sink).
