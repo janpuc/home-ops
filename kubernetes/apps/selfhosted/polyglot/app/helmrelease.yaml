@@ -41,7 +41,7 @@ spec:
               POLYGLOT_SPEECH_URL: http://polyglot-speech.selfhosted.svc.cluster.local:8080
             image:
               repository: ghcr.io/janpuc/polyglot
-              tag: sha-36e7f7b@sha256:ccbf0b68cdf56abea20f9762baff39cae1930ca133ed28da49cced3f132d0c4c
+              tag: sha-1645ba2@sha256:64fe82d827ca6a906acf8ead1368b654240eb60a00fbae9c240083820c8efaee
             probes:
               liveness: &probe
                 enabled: true
