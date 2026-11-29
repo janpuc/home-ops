@@ -392,9 +392,6 @@ spec:
                       type: array
                   type: object
               type: object
-              x-kubernetes-validations:
-                - message: either github or forge must be configured
-                  rule: has(self.github) || has(self.forge)
             status:
               description: GitOpsRepositoryStatus defines the observed state of a GitOpsRepository.
               properties:
