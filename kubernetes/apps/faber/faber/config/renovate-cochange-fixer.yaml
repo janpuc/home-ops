@@ -3,9 +3,6 @@ kind: MaintenancePolicy
 metadata:
   name: renovate-cochange-fixer
   namespace: faber
-  annotations:
-    # Handoff to the faber-config Kustomization, delete this when the move is done.
-    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   suspended: false
   repositoryRef:
