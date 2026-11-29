@@ -11,4 +11,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./faber/ks.yaml
-  - ./faber-drill/ks.yaml
+  - ./faber-drill-2/ks.yaml

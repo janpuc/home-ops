@@ -89,8 +89,10 @@ spec:
         name: faber-validator
         namespace: faber
       timeout: 4m
+      # The ignored files are dashboards and app config that are not Kubernetes
+      # manifests, they make a whole tree run exit 1 on a healthy main.
       validationCommands:
-        - "kubeconform -strict -ignore-missing-schemas kubernetes/apps"
+        - "kubeconform -strict -ignore-missing-schemas -ignore-filename-pattern '[.]json$' -ignore-filename-pattern 'gatus-sidecar/app/resources/config[.]yaml$' -ignore-filename-pattern 'searxng/app/resources/settings[.]yaml$' kubernetes/apps"
   diffPolicy:
     allowPaths:
       - "kubernetes/apps/**"
