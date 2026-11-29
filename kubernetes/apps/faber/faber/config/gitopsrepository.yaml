@@ -3,9 +3,6 @@ kind: GitOpsRepository
 metadata:
   name: home-ops
   namespace: faber
-  annotations:
-    # Handoff to the faber-config Kustomization, delete this when the move is done.
-    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   github:
     owner: janpuc
