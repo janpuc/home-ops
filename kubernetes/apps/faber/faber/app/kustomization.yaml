@@ -19,3 +19,5 @@ resources:
   - ./maintenancepolicy.yaml
   - ./flux-failure-fixer.yaml
   - ./renovate-cochange-fixer.yaml
+  - ./prometheusrule.yaml
+  - ./cert-and-secret-watch.yaml
