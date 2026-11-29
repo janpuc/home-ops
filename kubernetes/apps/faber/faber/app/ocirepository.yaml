@@ -10,7 +10,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.0.5
+    tag: 1.0.6
   url: oci://ghcr.io/janpuc/charts/faber
   # The chart is signed keyless by the faber release workflow. source-controller
   # refuses an artifact whose certificate identity does not match.
