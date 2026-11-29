@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: controller
-          image: ghcr.io/janpuc/faber-controller:v1.0.3@sha256:f293081acb7502b1ebfb3fa44e640e640f1a99b786a68b8c7358ee5358ad5f52
+          image: ghcr.io/janpuc/faber-controller:v1.0.4@sha256:64b5f11bbca4d82a46adb0260361be108e458498319461fb1e31192ced61059c
           imagePullPolicy: IfNotPresent
           args:
             - --api-bind-address=:8080
