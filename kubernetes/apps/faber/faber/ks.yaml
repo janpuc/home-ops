@@ -23,6 +23,13 @@ spec:
       namespace: miroir-system
     - name: onepassword-connect
       namespace: external-secrets
+  # Ready only once HelmRelease faber is Ready, so faber-config (which dependsOn this)
+  # never applies the CRs before the chart has installed their CRDs.
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: faber
+      namespace: faber
   interval: 1h
   path: ./kubernetes/apps/faber/faber/app
   postBuild:
@@ -38,4 +45,26 @@ spec:
     namespace: flux-system
   targetNamespace: faber
   timeout: 10m
+  wait: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: faber-config
+spec:
+  # The GitOpsRepository and the MaintenancePolicies need the CRDs from the faber chart,
+  # so they apply only after faber is Ready (see healthChecks on faber). prune stays
+  # true, the CRs carry prune disabled until the handoff PR removes it.
+  dependsOn:
+    - name: faber
+  interval: 1h
+  path: ./kubernetes/apps/faber/faber/config
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: faber
+  timeout: 5m
   wait: false

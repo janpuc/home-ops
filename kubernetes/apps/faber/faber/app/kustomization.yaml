@@ -11,8 +11,3 @@ resources:
   - ./litellmvirtualkey.yaml
   - ./grafanadashboard.yaml
   - ./dashboard/
-  - ./gitopsrepository.yaml
-  - ./maintenancepolicy.yaml
-  - ./flux-failure-fixer.yaml
-  - ./renovate-cochange-fixer.yaml
-  - ./cert-and-secret-watch.yaml
