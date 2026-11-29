@@ -1,0 +1,93 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: faber
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: faber
+  interval: 1h
+  # The chart bundles the three CRDs. cluster-apps already sets crds: CreateReplace on
+  # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
+  # The images are pinned by digest below. Bump the OCIRepository tag and both digests
+  # together, a chart bump alone would pair a new tag with an old digest.
+  values:
+    deploymentAnnotations:
+      secret.reloader.stakater.com/auto: "true"
+    image:
+      digest: sha256:fd4269df99808f4c32597838a6ef75fa0e7c2e95c0b882613fde4dd1f77c6041
+    # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
+    # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
+    persistence:
+      enabled: true
+      existingClaim: faber-data
+    rbac:
+      extraClusterRules:
+        # cert-and-secret-watch lists these two kinds. Core secrets stay denied.
+        - apiGroups:
+            - external-secrets.io
+          resources:
+            - externalsecrets
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - cert-manager.io
+          resources:
+            - certificates
+          verbs:
+            - get
+            - list
+    # Pin faber off k8s-0 (95% of memory requested) onto k8s-1 and k8s-2.
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: In
+                  values:
+                    - k8s-1
+                    - k8s-2
+    # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
+    networkPolicy:
+      enabled: true
+      defaultDenyNamespace: false
+      llmNamespaces:
+        - ai
+      llmPorts:
+        - 4000
+        - 8080
+        - 8081
+    serviceMonitor:
+      enabled: true
+    prometheusRule:
+      enabled: true
+    # Internal-only route for the web GUI and read-only API. No Gatus HTTP conditions,
+    # gatus-sidecar probes internal routes by DNS and a condition would fail it forever.
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+      hostnames:
+        - faber.janpuc.com
+    sandbox:
+      enabled: true
+      name: faber-validator
+      warmPoolReplicas: 0
+      runtimeClassName: gvisor
+      image:
+        digest: sha256:0107087f3f3342b853f233359c8321500b9e17a3d21b35def34ef8344ab9c3e3
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k8s-1
+                      - k8s-2

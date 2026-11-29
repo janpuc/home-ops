@@ -190,6 +190,12 @@
       matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
       enabled: false,
     },
+    {
+      description: "faber is rolled out on request: the HelmRelease pins both image digests to the chart version, so a chart bump alone breaks the pull",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/janpuc/charts/faber"],
+      enabled: false,
+    },
     // Labeling rules
     {
       matchUpdateTypes: ["major"],
