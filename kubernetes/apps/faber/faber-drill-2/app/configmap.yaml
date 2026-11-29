@@ -3,5 +3,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: faber-drill-2
+# Note: ConfigMap `data` must be a string->string map. A YAML sequence here builds
+# fine with kustomize but fails the controller's dry-run with
+# ".data: expected map, got &{[map[greeting:hello]]}".
 data:
-  - greeting: hello
+  greeting: hello
