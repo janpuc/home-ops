@@ -3,32 +3,14 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: faber-crds
-spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: faber
-  interval: 1h
-  path: ./kubernetes/apps/faber/faber/crds
-  prune: false
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  wait: true
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
   name: faber
 spec:
   # No commonMetadata name label: it would overwrite app.kubernetes.io/name on the
   # Service and the ServiceMonitor would no longer select it.
   components:
     - ../../../../components/kopiur/backup
+  # The faber chart bundles the CRDs and Helm owns them, there is no faber-crds Kustomization.
   dependsOn:
-    - name: faber-crds
     - name: agent-sandbox
       namespace: agent-sandbox-system
     - name: litellm-operator
