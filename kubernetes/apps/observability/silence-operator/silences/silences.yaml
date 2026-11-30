@@ -63,3 +63,4 @@ spec:
       value: NodeClockNotSynchronising
     - name: instance
       value: dietpibedroomspeaker.internal:9100
+# Note: faber v1.2.1 live smoke check
