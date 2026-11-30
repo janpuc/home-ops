@@ -10,12 +10,12 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.1.0
-  url: oci://ghcr.io/janpuc/charts/faber
+    tag: 1.2.1
+  url: oci://ghcr.io/faberops/charts/faber
   # The chart is signed keyless by the faber release workflow. source-controller
   # refuses an artifact whose certificate identity does not match.
   verify:
     provider: cosign
     matchOIDCIdentity:
       - issuer: ^https://token\.actions\.githubusercontent\.com$
-        subject: ^https://github\.com/janpuc/faber/\.github/workflows/images\.yaml@refs/tags/v.*$
+        subject: ^https://github\.com/faberops/faber/\.github/workflows/images\.yaml@refs/tags/v.*$
