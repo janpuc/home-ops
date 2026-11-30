@@ -14,10 +14,13 @@ spec:
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
   # together, a chart bump alone would pair a new tag with an old digest.
   values:
+    # The chart default is https://faber.example.com, GUI links and alert descriptions use this.
+    controller:
+      publicUrl: https://faber.janpuc.com
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      digest: sha256:e65d3b7a5d896be74cc868f53ed6cdde4af8ec57d68bf0d58b922c5d22832e96
+      digest: sha256:b2e497aca40614d15f86c16db4679a7ae3806050410e38131f049817fbef00da
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -80,7 +83,7 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        digest: sha256:d4a054b9e751b4cf8d2698bb2a62218d397524e40dc6baca917941a25bbaba98
+        digest: sha256:2263147aa2e2f6e9485863629d5019434f289f881a57fda9e87c934f41a964d6
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
