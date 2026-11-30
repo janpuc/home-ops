@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     name: faber
   interval: 1h
-  # The chart bundles the five CRDs. cluster-apps already sets crds: CreateReplace on
+  # The chart bundles the seven CRDs. cluster-apps already sets crds: CreateReplace on
   # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
   # together, a chart bump alone would pair a new tag with an old digest.
@@ -20,7 +20,7 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      digest: sha256:e160d0429cce7885ba916a9ccec776fb28ee17aeeb80e3150b6dc6c691a0f3da
+      digest: sha256:699f9a1efce1f4d50f7c4d7f04e3974391a2a64a3407c6aa982c3f702fc4b327
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -83,7 +83,7 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        digest: sha256:4ebc7d88c28ad8ffc5b97fbf39e6805fca287187e87df0e18e405b3107a52f57
+        digest: sha256:4eee0e279a6977bad9f3efc852ad569fd5411f577171de69ef23b440a123b5da
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
