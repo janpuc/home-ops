@@ -66,6 +66,18 @@ spec:
         - 8081
     serviceMonitor:
       enabled: true
+    # Chart bundled dashboard (uid faber-gitops-operator, same as the old standalone one),
+    # rendered as ConfigMap faber-dashboard plus a GrafanaDashboard for grafana-operator.
+    # The kube-prometheus-stack sidecar is not used, so no discovery label is added.
+    grafanaDashboard:
+      enabled: true
+      sidecar:
+        enabled: false
+      grafanaOperator:
+        enabled: true
+        instanceSelector:
+          matchLabels:
+            dashboards: grafana
     prometheusRule:
       enabled: true
     # Internal-only route for the web GUI and read-only API. No Gatus HTTP conditions,
