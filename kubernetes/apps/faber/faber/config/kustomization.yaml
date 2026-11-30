@@ -10,3 +10,4 @@ resources:
   - ./flux-failure-fixer.yaml
   - ./renovate-cochange-fixer.yaml
   - ./cert-and-secret-watch.yaml
+  - ./oomkill-fixer.yaml
