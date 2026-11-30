@@ -9,5 +9,3 @@ resources:
   - ./kopiur-mover-networkpolicy.yaml
   - ./externalsecret.yaml
   - ./litellmvirtualkey.yaml
-  - ./grafanadashboard.yaml
-  - ./dashboard/
