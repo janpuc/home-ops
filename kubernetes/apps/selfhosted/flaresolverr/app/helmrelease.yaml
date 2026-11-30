@@ -44,7 +44,10 @@ spec:
                 cpu: 25m
                 memory: 512Mi
               limits:
-                memory: 1536Mi
+                # Note: raised 1536Mi -> 2Gi after repeated OOMKills (exit 137). A single
+                # Chromium session spikes to the old limit within one scrape then returns
+                # to ~140Mi baseline, so this is a per-request ceiling, not a slow leak.
+                memory: 2Gi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
