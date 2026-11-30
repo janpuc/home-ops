@@ -5,10 +5,9 @@ metadata:
   namespace: faber
 spec:
   suspended: false
+  preset: ops-hygiene
   repositoryRef:
     name: home-ops
-  model:
-    disableVerifier: true
   triggers:
     - name: weekly-ops-hygiene
       cron:
@@ -21,25 +20,8 @@ spec:
         cloudEvent: true
         match: 'event.type == "homelab.hygiene.requested"'
         input: '{"scope": event.data.scope, "path": event.data.path}'
-  policy:
-    dedupeKey: 'has(input.scope) ? input.scope : "weekly-hygiene"'
-    settleWindow: 15s
-    cooldown: 1h
-    maxConcurrent: 1
-    maxRunsPerKey: 2
-  limits:
-    maxCostUsd: "0.10"
-    timeout: 5m
-  systemPrompt: |
-    Audit janpuc/home-ops for operational hygiene:
-    1. Inspect kubernetes/apps/observability/silence-operator/silences/silences.yaml and remove Alertmanager Silence entries whose expiry timestamp has passed (never remove permanent silences).
-    2. Optionally review 7-day non-GPU container memory working-set usage via prometheus-mcp (never propose shrinking GPU workloads: bge-embedding, bge-reranker, llmkube, plex).
-    3. Check git log -n 10 -- <path> inside the sandbox before editing a manifest. Remember /workspace/.git is a synthetic baseline snapshot rather than full git history, so never claim the repository has only one commit.
-    4. When reporting grep or file-scan findings in summary, state the exact directory or file scope searched. Keep diffs focused and call submit_result with structured output.
-    5. Do not investigate beyond step 1 unless an expired silence exists. When no silence has an
-       expiry timestamp in the past (relative duration silences expire on their own, leave them),
-       call submit_result with action noop right away. Never spend more than 12 tool calls.
   tools:
+    # Least privilege, prometheus only, so ops-hygiene gets no victoria-logs or K8s scopes.
     mcp:
       - name: prometheus
         url: http://prometheus-mcp.ai.svc.cluster.local:8080/mcp
@@ -57,6 +39,3 @@ spec:
   diffPolicy:
     allowPaths:
       - "kubernetes/apps/**"
-    maxChangedFiles: 5
-    maxChangedLines: 150
-    requireValidation: true
