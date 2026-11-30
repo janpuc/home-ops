@@ -5,35 +5,9 @@ metadata:
   namespace: faber
 spec:
   suspended: false
+  preset: flux-failure-fixer
   repositoryRef:
     name: home-ops
-  triggers:
-    - name: flux-kustomization-not-ready
-      kubernetes:
-        apiVersion: kustomize.toolkit.fluxcd.io/v1
-        kind: Kustomization
-        match: 'event.type in ["Added", "Modified"] && has(event.object.status) && has(event.object.status.conditions) && event.object.status.conditions.exists(c, c.type == "Ready" && c.status == "False" && !(has(c.reason) && c.reason in ["DependencyNotReady", "Progressing", "ProgressingWithRetry", "WaitingForRevision", "SourceNotReady"]))'
-        input: '{"kind": "Kustomization", "namespace": event.object.metadata.namespace, "name": event.object.metadata.name, "path": has(event.object.spec) && has(event.object.spec.path) ? event.object.spec.path : "", "conditions": event.object.status.conditions}'
-    - name: flux-helmrelease-not-ready
-      kubernetes:
-        apiVersion: helm.toolkit.fluxcd.io/v2
-        kind: HelmRelease
-        match: 'event.type in ["Added", "Modified"] && has(event.object.status) && has(event.object.status.conditions) && event.object.status.conditions.exists(c, c.type == "Ready" && c.status == "False" && !(has(c.reason) && c.reason in ["DependencyNotReady", "Progressing", "ProgressingWithRetry", "WaitingForRevision", "SourceNotReady"]))'
-        input: '{"kind": "HelmRelease", "namespace": event.object.metadata.namespace, "name": event.object.metadata.name, "conditions": event.object.status.conditions}'
-  policy:
-    dedupeKey: 'input.kind + "/" + input.namespace + "/" + input.name'
-    settleWindow: 2m
-    cooldown: 2h
-    maxConcurrent: 1
-    maxRunsPerKey: 2
-    maxQueuedRuns: 5
-  systemPrompt: |
-    Diagnose and fix Flux Kustomization or HelmRelease Ready=False reconciliation failures in janpuc/home-ops:
-    1. Inspect the failing Flux object status, related Kubernetes events and pod logs using read-only K8s tools plus victoria-logs-mcp and prometheus-mcp.
-    2. Identify whether the failure is a transient cluster/upstream issue (if so, call submit_result with action noop or notify without editing files) or a clear manifest error under kubernetes/apps/.
-    3. Before editing any manifest inside the sandbox, check git log -n 10 -- <path> and review inline # Note: comments.
-    4. Never touch talos/, .github/workflows/ or flux/, and never reduce memory requests or limits on AMD iGPU workloads (bge-embedding, bge-reranker, llmkube, plex).
-    5. Apply the minimal manifest fix inside the sandbox, validate offline with kubeconform and call submit_result with structured evidence.
   tools:
     profileRefs:
       - name: observability-readonly
