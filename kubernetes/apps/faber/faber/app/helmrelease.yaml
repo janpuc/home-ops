@@ -20,7 +20,7 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      digest: sha256:b2e497aca40614d15f86c16db4679a7ae3806050410e38131f049817fbef00da
+      digest: sha256:e160d0429cce7885ba916a9ccec776fb28ee17aeeb80e3150b6dc6c691a0f3da
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -83,7 +83,7 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        digest: sha256:2263147aa2e2f6e9485863629d5019434f289f881a57fda9e87c934f41a964d6
+        digest: sha256:4ebc7d88c28ad8ffc5b97fbf39e6805fca287187e87df0e18e405b3107a52f57
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
