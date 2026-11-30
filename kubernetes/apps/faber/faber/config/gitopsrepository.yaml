@@ -4,6 +4,8 @@ metadata:
   name: home-ops
   namespace: faber
 spec:
+  defaultModelProfileRef:
+    name: default-flash
   github:
     owner: janpuc
     repo: home-ops

@@ -8,15 +8,7 @@ spec:
   repositoryRef:
     name: home-ops
   model:
-    endpointRef:
-      baseUrl: http://litellm.ai.svc.cluster.local:4000/v1
-      protocol: openai
-      apiKeySecretRef:
-        name: faber-litellm
-        key: apiKey
-    primary: opencode-go/deepseek-v4.1-flash
-    reasoningEffort: medium
-    maxOutputTokens: 4096
+    disableVerifier: true
   triggers:
     - name: weekly-ops-hygiene
       cron:
@@ -36,16 +28,14 @@ spec:
     maxConcurrent: 1
     maxRunsPerKey: 2
   limits:
-    maxSteps: 30
     maxCostUsd: "0.10"
     timeout: 5m
-    toolOutputBytes: 16384
   systemPrompt: |
     Audit janpuc/home-ops for operational hygiene:
     1. Inspect kubernetes/apps/observability/silence-operator/silences/silences.yaml and remove Alertmanager Silence entries whose expiry timestamp has passed (never remove permanent silences).
     2. Optionally review 7-day non-GPU container memory working-set usage via prometheus-mcp (never propose shrinking GPU workloads: bge-embedding, bge-reranker, llmkube, plex).
-    3. Check git log -n 10 -- <path> inside the sandbox before editing a manifest.
-    4. Keep diffs focused and call submit_result with structured output.
+    3. Check git log -n 10 -- <path> inside the sandbox before editing a manifest. Remember /workspace/.git is a synthetic baseline snapshot rather than full git history, so never claim the repository has only one commit.
+    4. When reporting grep or file-scan findings in summary, state the exact directory or file scope searched. Keep diffs focused and call submit_result with structured output.
     5. Do not investigate beyond step 1 unless an expired silence exists. When no silence has an
        expiry timestamp in the past (relative duration silences expire on their own, leave them),
        call submit_result with action noop right away. Never spend more than 12 tool calls.
@@ -70,31 +60,3 @@ spec:
     maxChangedFiles: 5
     maxChangedLines: 150
     requireValidation: true
-  outputSchema:
-    type: object
-    required:
-      - action
-      - summary
-    properties:
-      action:
-        type: string
-        enum:
-          - noop
-          - notify
-          - open_pr
-      prTitle:
-        type: string
-      summary:
-        type: string
-      rootCause:
-        type: string
-      targetPath:
-        type: string
-      lesson:
-        type: string
-      suggestedRule:
-        type: string
-  routes:
-    - name: open-hygiene-pr
-      when: 'output.action == "open_pr"'
-      action: OpenPR
