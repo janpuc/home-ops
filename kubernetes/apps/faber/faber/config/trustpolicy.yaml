@@ -1,0 +1,28 @@
+---
+# Security-owned ceilings. HITL for everything that writes, nothing is promoted automatically.
+apiVersion: faberops.dev/v1beta1
+kind: TrustPolicy
+metadata:
+  name: default-trust
+  namespace: faber
+spec:
+  defaultCeiling: HITL
+  actionCeilings:
+    - actionKind: open_pr
+      ceiling: HITL
+    - actionKind: k8s_action
+      ceiling: Observe
+    - actionKind: notify
+      ceiling: Auto
+  promotion:
+    autoPromote: false
+  protectedWorkloads:
+    - name: amd-igpu-workloads
+      workloadNames:
+        - bge-embedding
+        - bge-reranker
+        - llmkube
+        - plex
+      forbidMemoryReduction: true
+      ceiling: HITL
+      reason: "AMD iGPU GTT memory is invisible to cgroup working-set metrics."

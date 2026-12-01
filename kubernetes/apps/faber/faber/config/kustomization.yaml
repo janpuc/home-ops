@@ -3,11 +3,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./modelprofile-default-flash.yaml
-  - ./toolprofile-observability-readonly.yaml
-  - ./gitopsrepository.yaml
-  - ./maintenancepolicy.yaml
+  - ./connectors.yaml
+  - ./repository.yaml
+  - ./trustpolicy.yaml
   - ./flux-failure-fixer.yaml
   - ./renovate-cochange-fixer.yaml
   - ./cert-and-secret-watch.yaml
-  - ./oomkill-fixer.yaml
