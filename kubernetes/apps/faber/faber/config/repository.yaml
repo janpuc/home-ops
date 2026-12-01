@@ -1,21 +1,24 @@
-apiVersion: faberops.dev/v1alpha1
-kind: GitOpsRepository
+---
+apiVersion: faberops.dev/v1beta1
+kind: Repository
 metadata:
   name: home-ops
   namespace: faber
 spec:
-  defaultModelProfileRef:
-    name: default-flash
-  github:
+  kind: gitops
+  url: https://github.com/janpuc/home-ops
+  forge:
+    provider: github
     owner: janpuc
     repo: home-ops
     defaultBranch: main
-    appId: 5966491
-    installationId: 186824143
-    privateKeySecretRef:
-      name: faber-github-app
-      key: privateKey
     branchPrefix: agent/
+    githubApp:
+      appId: 5966491
+      installationId: 186824143
+      secretRef:
+        name: faber-github-app
+        key: privateKey
   context:
     inline: |
       Repository: janpuc/home-ops (Talos Linux + Kubernetes + Flux v2 + Cilium).
@@ -24,14 +27,19 @@ spec:
       Never reduce memory requests or limits on AMD iGPU workloads (bge-embedding, bge-reranker, llmkube, plex) because GTT memory is invisible to cgroup metrics.
       Keep edits minimal, add a brief inline # Note: comment for non-obvious fixes and inspect git log -n 10 -- <path> before editing.
       Validate manifest changes offline with flate, helm or kubeconform inside the sandbox before submitting.
-  validation:
+  validator:
+    mode: image
     sandboxTemplateRef:
       name: faber-validator
       namespace: faber
-    commands:
-      - "flate build --path kubernetes/apps"
-    timeout: 3m
+    # The ignored files are dashboards and app config that are not Kubernetes
+    # manifests, they make a whole tree run exit 1 on a healthy main.
+    command:
+      - "kubeconform -strict -ignore-missing-schemas -ignore-filename-pattern '[.]json$' -ignore-filename-pattern 'gatus-sidecar/app/resources/config[.]yaml$' -ignore-filename-pattern 'searxng/app/resources/settings[.]yaml$' kubernetes/apps"
+    timeout: 4m
   guardrails:
+    allowPaths:
+      - "kubernetes/apps/**"
     denyPaths:
       - "talos/**"
       - ".github/workflows/**"
@@ -39,7 +47,8 @@ spec:
     maxChangedFiles: 10
     maxChangedLines: 250
     secretScan: true
-    protectedPodSelectors:
+    requireValidation: true
+    protectedWorkloads:
       - name: amd-igpu-workloads
         workloadNames:
           - bge-embedding

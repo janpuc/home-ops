@@ -9,7 +9,7 @@ spec:
     kind: OCIRepository
     name: faber
   interval: 1h
-  # The chart bundles the nine CRDs. cluster-apps already sets crds: CreateReplace on
+  # The chart bundles the seven v1beta1 CRDs. cluster-apps already sets crds: CreateReplace on
   # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
   # together, a chart bump alone would pair a new tag with an old digest.
@@ -20,12 +20,17 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      digest: sha256:cb59d35908c21b0f998efaf637ea2780430bbd57f3084a01b42904b3b8cfb072
+      digest: sha256:396c27adb03b1d9eb78787631fa2af7dc389276dac5f15ae32ff49ee66fa50da
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
       enabled: true
       existingClaim: faber-data
+    # v2 starts on a fresh SQLite file. The v1alpha1 database stays untouched next to it
+    # as /data/faber.db, the kopiur snapshots of faber-data cover both.
+    store:
+      sqlite:
+        path: /data/faber-v2.db
     rbac:
       extraClusterRules:
         # cert-and-secret-watch lists these two kinds. Core secrets stay denied.
@@ -68,7 +73,7 @@ spec:
     # refreshed every 15m by the controller default. Egress is covered by allowPublicHTTPS.
     catalog:
       sources:
-        - oci://ghcr.io/faberops/catalog:v1
+        - oci://ghcr.io/faberops/catalog:v2
     serviceMonitor:
       enabled: true
     # Chart bundled dashboard (uid faber-gitops-operator, same as the old standalone one),
@@ -85,22 +90,40 @@ spec:
             dashboards: grafana
     prometheusRule:
       enabled: true
-    # Internal-only route for the web GUI and read-only API. No Gatus HTTP conditions,
-    # gatus-sidecar probes internal routes by DNS and a condition would fail it forever.
+    # v2 has no embedded UI. Proba is a standalone nginx (no SA token, no secrets) that serves
+    # the console and proxies /api/v1 and SSE to the controller. The controller route is off,
+    # only Proba is exposed. Internal-only, no Gatus HTTP conditions, gatus-sidecar probes
+    # internal routes by DNS and a condition would fail it forever.
     httpRoute:
+      enabled: false
+    proba:
       enabled: true
-      parentRefs:
-        - name: envoy-internal
-          namespace: network
-      hostnames:
-        - faber.janpuc.com
+      image:
+        digest: sha256:faae01c4d506664327c27c552c3b47f1c831dad19b95c663b606778849207b50
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k8s-1
+                      - k8s-2
+      httpRoute:
+        enabled: true
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        hostnames:
+          - faber.janpuc.com
     sandbox:
       enabled: true
       name: faber-validator
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        digest: sha256:8124768f3c4b00d9bb70deb0e13e235886d2713754dbe945a0f6cd8696a6236a
+        digest: sha256:581b19826e62327c5839f754adc76d5f1499692c30deef8ee437313f5352e7fe
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
