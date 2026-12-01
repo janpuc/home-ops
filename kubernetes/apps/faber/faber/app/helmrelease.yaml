@@ -20,6 +20,8 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
+      # The chart default tag follows appVersion (v2.0.2), keep the tag equal to the digest.
+      tag: v2.0.1
       digest: sha256:396c27adb03b1d9eb78787631fa2af7dc389276dac5f15ae32ff49ee66fa50da
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
@@ -99,7 +101,8 @@ spec:
     proba:
       enabled: true
       image:
-        digest: sha256:faae01c4d506664327c27c552c3b47f1c831dad19b95c663b606778849207b50
+        tag: v2.0.2
+        digest: sha256:9500afd257d076f20d9e0b5eb9af8970f216980a485a829990306cfd75361ac9
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -123,6 +126,7 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
+        tag: v2.0.1
         digest: sha256:581b19826e62327c5839f754adc76d5f1499692c30deef8ee437313f5352e7fe
       affinity:
         nodeAffinity:
