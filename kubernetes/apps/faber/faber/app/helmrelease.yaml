@@ -20,7 +20,7 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      digest: sha256:0fe5234ff5215727a3243cd69155b7782f47211557cf232b2c8fc1c8aae51009
+      digest: sha256:cb59d35908c21b0f998efaf637ea2780430bbd57f3084a01b42904b3b8cfb072
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -64,6 +64,11 @@ spec:
         - 4000
         - 8080
         - 8081
+    # Official FaberOps OCI catalog for the /catalog Web GUI browser, anonymous GHCR pull,
+    # refreshed every 15m by the controller default. Egress is covered by allowPublicHTTPS.
+    catalog:
+      sources:
+        - oci://ghcr.io/faberops/catalog:v1
     serviceMonitor:
       enabled: true
     # Chart bundled dashboard (uid faber-gitops-operator, same as the old standalone one),
@@ -95,7 +100,7 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        digest: sha256:5f56e8ba254a3a1dc66ae38623ae894da470314fbb8fb749d2f542e4301efbca
+        digest: sha256:8124768f3c4b00d9bb70deb0e13e235886d2713754dbe945a0f6cd8696a6236a
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
