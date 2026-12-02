@@ -10,3 +10,6 @@ resources:
   - ./renovate-cochange-fixer.yaml
   - ./cert-and-secret-watch.yaml
   - ./pr-change-reviewer.yaml
+  - ./gitops-dependency-upgrader.yaml
+  - ./ops-hygiene.yaml
+  - ./oomkill-rightsizer.yaml

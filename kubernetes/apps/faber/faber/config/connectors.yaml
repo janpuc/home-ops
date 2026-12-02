@@ -47,3 +47,67 @@ spec:
   url: http://victoria-logs-mcp.ai.svc.cluster.local:8081/mcp
   capabilities:
     - read
+---
+# Prometheus HTTP API for the ops-hygiene and oomkill-rightsizer queries and post checks.
+# The controller dials it, egress comes from networkPolicy.extraEgress in the HelmRelease.
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: prometheus
+  namespace: faber
+spec:
+  type: prometheus
+  url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+  capabilities:
+    - read
+---
+# One OCI registry host. 154 of the image references in home-ops are ghcr.io.
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-registry
+  namespace: faber
+spec:
+  type: oci
+  url: https://ghcr.io
+  capabilities:
+    - read
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-github-releases
+  namespace: faber
+spec:
+  type: datasource
+  url: https://api.github.com
+  capabilities:
+    - read
+  config:
+    kind: github-releases
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-grafana-dashboards
+  namespace: faber
+spec:
+  type: datasource
+  url: https://grafana.com
+  capabilities:
+    - read
+  config:
+    kind: grafana-dashboards
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: datasource-talos-factory
+  namespace: faber
+spec:
+  type: datasource
+  url: https://factory.talos.dev
+  capabilities:
+    - read
+  config:
+    kind: talos-factory
