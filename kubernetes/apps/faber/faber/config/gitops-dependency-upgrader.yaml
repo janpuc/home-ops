@@ -1,7 +1,7 @@
 ---
 # Shadow dependency upgrader next to Renovate, from catalog v2 playbooks/gitops-dependency-upgrader 2.2.1.
-# Observe: no pull requests, the hourly dependencyScan costs no tokens and only candidate updates reach the model.
-# Renovate stays on. Everything that writes later is HITL by the action ceiling.
+# HITL since 2026-12-02: every pull request waits for approval in Proba, the hourly dependencyScan costs no tokens
+# and only candidate updates reach the model. Renovate stays on.
 apiVersion: faberops.dev/v1beta1
 kind: Playbook
 metadata:
@@ -238,7 +238,7 @@ spec:
     - name: datasource-github-releases
     - name: datasource-grafana-dashboards
     - name: datasource-talos-factory
-  trust: Observe
+  trust: HITL
   overrides:
     dedupeKey: '"upgrade/" + string(input.upgradeKey)'
     limits:
