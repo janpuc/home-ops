@@ -229,6 +229,12 @@ spec:
   connectorRefs:
     - name: default-llm
     - name: oci-registry
+    - name: oci-docker-hub
+    - name: oci-quay
+    - name: oci-registry-k8s
+    - name: oci-mirror-gcr
+    - name: oci-gsoci
+    - name: oci-erwanleboucher
     - name: datasource-github-releases
     - name: datasource-grafana-dashboards
     - name: datasource-talos-factory

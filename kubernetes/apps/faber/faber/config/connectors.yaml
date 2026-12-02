@@ -111,3 +111,75 @@ spec:
     - read
   config:
     kind: talos-factory
+---
+# More OCI hosts home-ops pulls from. The first dependencyScan logged 'registry is not in AllowedRegistries' for each.
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-docker-hub
+  namespace: faber
+spec:
+  type: oci
+  url: https://registry-1.docker.io
+  capabilities:
+    - read
+
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-quay
+  namespace: faber
+spec:
+  type: oci
+  url: https://quay.io
+  capabilities:
+    - read
+
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-registry-k8s
+  namespace: faber
+spec:
+  type: oci
+  url: https://registry.k8s.io
+  capabilities:
+    - read
+
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-mirror-gcr
+  namespace: faber
+spec:
+  type: oci
+  url: https://mirror.gcr.io
+  capabilities:
+    - read
+
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-gsoci
+  namespace: faber
+spec:
+  type: oci
+  url: https://gsoci.azurecr.io
+  capabilities:
+    - read
+
+---
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: oci-erwanleboucher
+  namespace: faber
+spec:
+  type: oci
+  url: https://registry.erwanleboucher.dev
+  capabilities:
+    - read
