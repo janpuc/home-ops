@@ -108,7 +108,7 @@ metadata:
   name: flux-failure-fixer
   namespace: faber
 spec:
-  suspended: true
+  suspended: false
   playbookRef:
     name: flux-failure-fixer
   repositoryRefs:
