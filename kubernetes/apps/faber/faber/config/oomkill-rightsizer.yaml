@@ -138,6 +138,6 @@ spec:
   connectorRefs:
     - name: default-llm
     - name: prometheus
-  trust: Observe
+  trust: HITL
   overrides:
     dedupeKey: input.namespace + "/" + input.name

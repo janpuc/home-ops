@@ -222,6 +222,6 @@ spec:
     - name: home-ops
   connectorRefs:
     - name: default-llm
-  trust: Observe
+  trust: HITL
   overrides:
     dedupeKey: '"pr/" + string(input.prNumber)'
