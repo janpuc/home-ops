@@ -9,3 +9,4 @@ resources:
   - ./flux-failure-fixer.yaml
   - ./renovate-cochange-fixer.yaml
   - ./cert-and-secret-watch.yaml
+  - ./pr-change-reviewer.yaml
