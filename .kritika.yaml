@@ -50,7 +50,7 @@ tools:
   # review needs, the other three are the search and query tools the old
   # agent command list named.
   # renovate: datasource=github-releases depName=home-operations/flate
-  aqua:home-operations/flate: v0.8.0
+  aqua:home-operations/flate: v0.8.2
   # renovate: datasource=github-releases depName=sharkdp/fd
   aqua:sharkdp/fd: v10.5.2
   # renovate: datasource=github-releases depName=BurntSushi/ripgrep
