@@ -1,7 +1,7 @@
 ---
 # Weekly deprecated API audit from catalog v2 playbooks/ops-hygiene 2.0.0, Observe first to check the signal.
-# The catalog asks for the security sandbox variant, which is not enabled here, so validator.variant is base.
-# kubeconform is in the base image.
+# The catalog asks for the security sandbox variant, which is not enabled here, so validator.variant is gitops.
+# The enabled gitops template has pluto and kubeconform, no extra pods or warm pools.
 apiVersion: faberops.dev/v1beta1
 kind: Playbook
 metadata:
@@ -102,7 +102,7 @@ spec:
           - list
     validator:
       required: true
-      variant: base
+      variant: gitops
       profiles:
         - kubeconform
   fixturesDigest: sha256:f7ea9bcfb5d5fadb188bd250313400d2cea175596403cebb9de5115cc594aafa
