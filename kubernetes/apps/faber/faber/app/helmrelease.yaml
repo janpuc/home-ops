@@ -17,12 +17,16 @@ spec:
     # The chart default is https://faber.example.com, GUI links and alert descriptions use this.
     controller:
       publicUrl: https://faber.janpuc.com
+    # Dedicated ingest only listener for POST /webhooks/*. No HTTPRoute yet, GitHub cannot reach it
+    # until the HMAC secret exists (see config/pr-change-reviewer.yaml).
+    webhook:
+      separatePort: true
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      # The chart default tag follows appVersion (v2.0.2), keep the tag equal to the digest.
-      tag: v2.0.1
-      digest: sha256:396c27adb03b1d9eb78787631fa2af7dc389276dac5f15ae32ff49ee66fa50da
+      # The chart default tag follows appVersion, keep the tag equal to the digest.
+      tag: v2.1.0
+      digest: sha256:d531afb76bea6eacc2c4ce30f08936b25cc0f6913d0a415a43da0ec987848267
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -47,6 +51,22 @@ spec:
             - cert-manager.io
           resources:
             - certificates
+          verbs:
+            - get
+            - list
+        # pr-change-reviewer reads live workload and scheduling context. Read only, no secrets.
+        - apiGroups:
+            - ""
+          resources:
+            - nodes
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - apps
+          resources:
+            - deployments
+            - statefulsets
           verbs:
             - get
             - list
@@ -101,8 +121,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.0.4
-        digest: sha256:114fe2343b1f6a1073b9404e54ca29ce87403c5c667c8b2734af631cffeaaf78
+        tag: v2.1.0
+        digest: sha256:707bfe926a0a2da90e8a636c6548888364cb7838e9c4f09b2c6bdeea484216df
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -126,8 +146,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.0.1
-        digest: sha256:581b19826e62327c5839f754adc76d5f1499692c30deef8ee437313f5352e7fe
+        tag: v2.1.0
+        digest: sha256:847b60890eb8eb341d0a601598436285b9bfb9793dfdb2b29c9abb49a2809886
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -138,3 +158,12 @@ spec:
                     values:
                       - k8s-1
                       - k8s-2
+      # gitops variant for the pr-change-reviewer Playbook: flate, kubeconform and pluto, egress [].
+      # It inherits the sandbox runtimeClass, affinity (off k8s-0), resources and the 0 replica warm pool.
+      variants:
+        gitops:
+          enabled: true
+          templateName: faber-validator-gitops
+          image:
+            tag: v2.1.0
+            digest: sha256:90414e4d0e11f5d10580844be1921509efeff9e0bd7f8f6f0777db25d447446b
