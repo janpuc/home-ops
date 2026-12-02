@@ -21,12 +21,15 @@ spec:
     # until the HMAC secret exists (see config/pr-change-reviewer.yaml).
     webhook:
       separatePort: true
+    # Operational memory in the existing SQLite file (FTS5), no extra pods.
+    memory:
+      enabled: true
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.1.0
-      digest: sha256:d531afb76bea6eacc2c4ce30f08936b25cc0f6913d0a415a43da0ec987848267
+      tag: v2.2.0
+      digest: sha256:bf6cb3dc65507935bdeddccb58c96a5a0aaecfa4fc63765e47c05046fed2f175
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -67,6 +70,30 @@ spec:
           resources:
             - deployments
             - statefulsets
+            - daemonsets
+            - replicasets
+          verbs:
+            - get
+            - list
+        # gitops-dependency-upgrader cluster pre-flight reads. Read only, secrets stay denied.
+        - apiGroups:
+            - gateway.networking.k8s.io
+          resources:
+            - httproutes
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - networking.k8s.io
+          resources:
+            - ingresses
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - aquasecurity.github.io
+          resources:
+            - vulnerabilityreports
           verbs:
             - get
             - list
@@ -84,6 +111,18 @@ spec:
     # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
     networkPolicy:
       enabled: true
+      # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
+      extraEgress:
+        - to:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: observability
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: prometheus
+          ports:
+            - protocol: TCP
+              port: 9090
       defaultDenyNamespace: false
       llmNamespaces:
         - ai
@@ -121,8 +160,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.1.0
-        digest: sha256:707bfe926a0a2da90e8a636c6548888364cb7838e9c4f09b2c6bdeea484216df
+        tag: v2.2.0
+        digest: sha256:ee9bd9ba220aed1e785c72a3bc9719ad3a8672447b758bb63ed84a5ca093913c
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -146,8 +185,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.1.0
-        digest: sha256:847b60890eb8eb341d0a601598436285b9bfb9793dfdb2b29c9abb49a2809886
+        tag: v2.2.0
+        digest: sha256:c56078a30182df08f28baf9fd8046d62a8164a6571de7cb4aa530897d9ad50e1
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -165,5 +204,5 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.1.0
-            digest: sha256:90414e4d0e11f5d10580844be1921509efeff9e0bd7f8f6f0777db25d447446b
+            tag: v2.2.0
+            digest: sha256:00aa551e1c7cee9d26dfff809f22cd67b3b96f35608354a8ad6c81432af147a2
