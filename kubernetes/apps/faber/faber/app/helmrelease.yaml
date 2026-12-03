@@ -28,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.3.8
-      digest: sha256:fe7f54e3bba53d6c81e87d0b4dd3436cef23aac3e9bb59350ab89016c38f5bf1
+      tag: v2.4.1
+      digest: sha256:a7720a144fa7b67c7bdc0368f1467b225d30d2d95a5da4223b6424c7c83ee0b9
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -138,6 +138,9 @@ spec:
     # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
     networkPolicy:
       enabled: true
+      # Talos serves the API on 6443 only. The chart 2.4.1 default also opens 443 to private ranges, keep egress as before.
+      kubeAPIServerPorts:
+        - 6443
       # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
       extraEgress:
         - to:
@@ -187,8 +190,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.3.8
-        digest: sha256:60ea96b7759a3bfecf7967e8d691a7e8153a8caae4d09e7bc77d53ec3c3c2034
+        tag: v2.4.1
+        digest: sha256:89ad9510479bd83ef55d1ba5700b52bb6dbf16a093efbb6211ffca25ffcce8a8
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -212,8 +215,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.3.8
-        digest: sha256:5df37e4e9f516e114d19396621fa594ad72b955c35c79725d94ab1900181b9fd
+        tag: v2.4.1
+        digest: sha256:0186f307712985583ca3e49cbe9b8692aaba8695885a76924df967548dfcf4c2
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -231,12 +234,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.3.8
-            digest: sha256:fe427632d3c7aa076c7ef7cd931da51bb11bf03ce44a48e95a7042a2fd5c1fec
+            tag: v2.4.1
+            digest: sha256:267b982da47f72736ecf3c9c78bba861693742c2c796ebf5b9086d2d41399c36
         # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
         security:
           enabled: true
           templateName: faber-validator-security
           image:
-            tag: v2.3.8
-            digest: sha256:955c67e3178cc3379c6751645c83301a5f2bb7a14c8feb2304f9baee95f4a90f
+            tag: v2.4.1
+            digest: sha256:1f9f96fe89d9741283117aeb15ab382bfa6ac5760ecb77a8f469f451e9a56817
