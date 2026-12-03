@@ -13,6 +13,27 @@ spec:
   # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
   # together, a chart bump alone would pair a new tag with an old digest.
+  # Proba v2.3.6 resolves its upstream with the nginx resolver, which ignores the search path, so the
+  # chart's short name faber.faber.svc fails with 502. Use the full name until the chart does.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: faber-proba
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: faber-proba
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: proba
+                        env:
+                          - name: FABER_API_UPSTREAM
+                            value: http://faber.faber.svc.cluster.local:8080
   values:
     # The chart default is https://faber.example.com, GUI links and alert descriptions use this.
     controller:
