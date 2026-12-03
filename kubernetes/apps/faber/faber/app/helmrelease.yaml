@@ -138,11 +138,15 @@ spec:
     # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
     networkPolicy:
       enabled: true
-      # Talos serves the API on 6443 only. The chart 2.4.1 default also opens 443 to private ranges, keep egress as before.
-      kubeAPIServerPorts:
-        - 6443
-      # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
+      # The chart 2.4.1 API rule uses an ipBlock, which Cilium does not match for the control plane
+      # nodes, so the controller timed out on 10.43.0.1:443. Disable it and keep the old rule without
+      # a destination, port 6443 only (Talos), as the first extraEgress entry.
+      kubeAPIServerPorts: []
       extraEgress:
+        - ports:
+            - protocol: TCP
+              port: 6443
+        # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
         - to:
             - namespaceSelector:
                 matchLabels:
