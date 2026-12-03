@@ -28,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.3.3
-      digest: sha256:8c4222fc532f03a1bf2eef15a77426ac8052575327b2b56978c96e3f46ff2dce
+      tag: v2.3.6
+      digest: sha256:75b8d081f19cb5042edb3120b340f35ade2da34d4ec3cefe9c250421607e0cf1
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -97,6 +97,32 @@ spec:
           verbs:
             - get
             - list
+        # pqc-readiness-audit and pqc-tls-migrator inspect TLS and PKI objects. Read only, secrets and configmaps stay denied.
+        - apiGroups:
+            - gateway.networking.k8s.io
+          resources:
+            - gateways
+            - tlsroutes
+            - backendtlspolicies
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - gateway.envoyproxy.io
+          resources:
+            - clienttrafficpolicies
+            - envoyproxies
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - cert-manager.io
+          resources:
+            - issuers
+            - clusterissuers
+          verbs:
+            - get
+            - list
     # Pin faber off k8s-0 (95% of memory requested) onto k8s-1 and k8s-2.
     affinity:
       nodeAffinity:
@@ -160,8 +186,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: sha-8879046
-        digest: sha256:3e52dfe32d6ec5d3b0e232e61f32dfbfbba318bc2285b2ae766df1d01286ae45
+        tag: v2.3.6
+        digest: sha256:78bc48630dece91f69b080e532a9b28d64e1be04416b0766ae96df9c289e3d18
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -185,8 +211,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.3.3
-        digest: sha256:f831725d447c5d4d5efd3c9463404223d64f4f0520e4e3307023da391f45645b
+        tag: v2.3.6
+        digest: sha256:b4a7eca7acabadb350548fb6d2660aae7ae86a422c1ab5a8d9843de0097bdea7
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -204,5 +230,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.3.3
-            digest: sha256:ef113b2b3fda733414564109321bf14491fa0725cc6f82097da8a96023aeb0bc
+            tag: v2.3.6
+            digest: sha256:8da6347578e83dd6e3401b37b5d72c1a13449b1df577712b1dea92c8aae1be23
+        # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
+        security:
+          enabled: true
+          templateName: faber-validator-security
+          image:
+            tag: v2.3.6
+            digest: sha256:04aa6231ae87f4b67e08b676de96aead5face14bf129687e4d00975bf99a0ec4
