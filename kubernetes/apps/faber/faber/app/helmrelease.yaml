@@ -160,8 +160,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: sha-5f17355
-        digest: sha256:4963199861480c80cdcfa27f0f1b2bfc2c91a786adf470eb062f8f6d176de983
+        tag: sha-8879046
+        digest: sha256:3e52dfe32d6ec5d3b0e232e61f32dfbfbba318bc2285b2ae766df1d01286ae45
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
