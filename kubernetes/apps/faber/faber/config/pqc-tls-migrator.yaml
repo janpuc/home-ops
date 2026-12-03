@@ -8,7 +8,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: faber-catalog
 spec:
-  version: 2.0.1
+  version: 2.0.2
   description: Opens small, sandbox-validated GitOps pull requests under strict HITL approval to enforce TLS 1.3 with hybrid post-quantum key exchange (X25519MLKEM768) on gateways and upgrade cert-manager Certificates from RSA-2048 to ECDSA P-384 with Always rotation.
   source:
     oci: ghcr.io/faberops/catalog/playbooks/pqc-tls-migrator:2
@@ -65,6 +65,12 @@ spec:
       blastRadius:
         paths:
           - kubernetes/**
+          - clusters/**
+          - apps/**
+          - deploy/**
+          - manifests/**
+          - k8s/**
+          - charts/**
         maxFiles: 3
         maxLines: 40
       rollback:
@@ -133,7 +139,7 @@ spec:
   limits:
     maxSteps: 50
     maxCostUsd: "0.15"
-    timeout: 6m
+    timeout: 8m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation
