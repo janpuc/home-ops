@@ -13,27 +13,6 @@ spec:
   # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
   # together, a chart bump alone would pair a new tag with an old digest.
-  # Proba v2.3.6 resolves its upstream with the nginx resolver, which ignores the search path, so the
-  # chart's short name faber.faber.svc fails with 502. Use the full name until the chart does.
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: faber-proba
-            patch: |
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: faber-proba
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: proba
-                        env:
-                          - name: FABER_API_UPSTREAM
-                            value: http://faber.faber.svc.cluster.local:8080
   values:
     # The chart default is https://faber.example.com, GUI links and alert descriptions use this.
     controller:
@@ -49,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.3.6
-      digest: sha256:75b8d081f19cb5042edb3120b340f35ade2da34d4ec3cefe9c250421607e0cf1
+      tag: v2.3.7
+      digest: sha256:3d29579ae73a840901b4283bfb3205729ae9597a42c58bf8055a35985d1fbe80
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -123,6 +102,7 @@ spec:
             - gateway.networking.k8s.io
           resources:
             - gateways
+            - gatewayclasses
             - tlsroutes
             - backendtlspolicies
           verbs:
@@ -207,8 +187,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.3.6
-        digest: sha256:78bc48630dece91f69b080e532a9b28d64e1be04416b0766ae96df9c289e3d18
+        tag: v2.3.7
+        digest: sha256:4fde1492c865f9a2369ea7ab3a3853230c992b04f4d60ab5154eb9ee19ab8084
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -232,8 +212,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.3.6
-        digest: sha256:b4a7eca7acabadb350548fb6d2660aae7ae86a422c1ab5a8d9843de0097bdea7
+        tag: v2.3.7
+        digest: sha256:cfc3a75beffc6386d2d85aac0ffaddeb69758e3b165bc4a84a88af450a328019
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -251,12 +231,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.3.6
-            digest: sha256:8da6347578e83dd6e3401b37b5d72c1a13449b1df577712b1dea92c8aae1be23
+            tag: v2.3.7
+            digest: sha256:a16b381e45136d91c229f8dd3c489aa3da300b660fd2947cf35df9fd1bc89b76
         # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
         security:
           enabled: true
           templateName: faber-validator-security
           image:
-            tag: v2.3.6
-            digest: sha256:04aa6231ae87f4b67e08b676de96aead5face14bf129687e4d00975bf99a0ec4
+            tag: v2.3.7
+            digest: sha256:593e82d82520889de6a7e98b9f40396a84b150fbbce861cef1b04862aa20f1f1
