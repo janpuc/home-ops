@@ -28,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.3.2
-      digest: sha256:8fc038a231fadcb82e3142c990570c0cbe37cca029245d42f65296cd99457353
+      tag: v2.3.3
+      digest: sha256:8c4222fc532f03a1bf2eef15a77426ac8052575327b2b56978c96e3f46ff2dce
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -160,8 +160,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: sha-3ea472e
-        digest: sha256:b10e3e082df2f1fa5af167d343e92ddcd94b863935278bc3fe0aeef4673a7c55
+        tag: v2.3.3
+        digest: sha256:c7f3206f349a88cb50fafb075759e7a75999e6a9c3a07e6aa6134b96750209e7
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -185,8 +185,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.3.2
-        digest: sha256:c2aaf2ff70abf045d5eb2c58e82e1ccf60434c89ae52e2d085ae9a68be1311ea
+        tag: v2.3.3
+        digest: sha256:f831725d447c5d4d5efd3c9463404223d64f4f0520e4e3307023da391f45645b
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -204,5 +204,5 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.3.2
-            digest: sha256:718de0dd6320fb520bf2ffa85e85a97cb12149bc572f73e1cad209f693be5a24
+            tag: v2.3.3
+            digest: sha256:ef113b2b3fda733414564109321bf14491fa0725cc6f82097da8a96023aeb0bc
