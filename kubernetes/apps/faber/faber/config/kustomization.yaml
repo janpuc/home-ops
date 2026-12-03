@@ -13,3 +13,5 @@ resources:
   - ./gitops-dependency-upgrader.yaml
   - ./ops-hygiene.yaml
   - ./oomkill-rightsizer.yaml
+  - ./pqc-readiness-audit.yaml
+  - ./pqc-tls-migrator.yaml
