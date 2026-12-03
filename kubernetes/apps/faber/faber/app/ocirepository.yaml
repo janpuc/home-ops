@@ -10,8 +10,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 2.4.1
-    digest: sha256:98ba2e4193074344466a27fff20d3d5a3dfd61cb619369db6fa99bf363fa0eee
+    tag: 2.4.2
+    digest: sha256:ed4aae4447606e252d1a26e2a38ae9602512440cff1d342631b43ce260bb1944
   url: oci://ghcr.io/faberops/charts/faber
   # The chart is signed keyless by the faber release workflow. source-controller
   # refuses an artifact whose certificate identity does not match.
