@@ -28,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.4.1
-      digest: sha256:a7720a144fa7b67c7bdc0368f1467b225d30d2d95a5da4223b6424c7c83ee0b9
+      tag: v2.4.2
+      digest: sha256:00bf3efec949ed99ff3712fe721eea5393c7279e9c2cf344edeb109d99d59293
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -138,15 +138,11 @@ spec:
     # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
     networkPolicy:
       enabled: true
-      # The chart 2.4.1 API rule uses an ipBlock, which Cilium does not match for the control plane
-      # nodes, so the controller timed out on 10.43.0.1:443. Disable it and keep the old rule without
-      # a destination, port 6443 only (Talos), as the first extraEgress entry.
-      kubeAPIServerPorts: []
+      # Talos serves the API on 6443 only. Chart 2.4.2 renders a destination-free rule, which Cilium needs.
+      kubeAPIServerPorts:
+        - 6443
+      # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
       extraEgress:
-        - ports:
-            - protocol: TCP
-              port: 6443
-        # The prometheus Connector (ops-hygiene and oomkill-rightsizer queries and post checks).
         - to:
             - namespaceSelector:
                 matchLabels:
@@ -194,8 +190,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.4.1
-        digest: sha256:89ad9510479bd83ef55d1ba5700b52bb6dbf16a093efbb6211ffca25ffcce8a8
+        tag: v2.4.2
+        digest: sha256:8cdfa2e976e7ef241ad89cebba0b12710e249b6994355dff738c5cacc33375b1
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -219,8 +215,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.4.1
-        digest: sha256:0186f307712985583ca3e49cbe9b8692aaba8695885a76924df967548dfcf4c2
+        tag: v2.4.2
+        digest: sha256:ce8de4ec3feb14c643816a7e5076033d3d48856a6d82d496a17d94f433c21319
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -238,12 +234,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.4.1
-            digest: sha256:267b982da47f72736ecf3c9c78bba861693742c2c796ebf5b9086d2d41399c36
+            tag: v2.4.2
+            digest: sha256:bf7d2f9e0efd237a2e4d441bcb20f449b6f58be7b3dfb0d310b912fff6ad976b
         # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
         security:
           enabled: true
           templateName: faber-validator-security
           image:
-            tag: v2.4.1
-            digest: sha256:1f9f96fe89d9741283117aeb15ab382bfa6ac5760ecb77a8f469f451e9a56817
+            tag: v2.4.2
+            digest: sha256:6e64cd289dd2f0eaef61ffbce0e653d18a5f5fa2170f6066c6798a651a8ef5d2
