@@ -1,15 +1,16 @@
 ---
-# Shadow dependency upgrader next to Renovate, from catalog v2 playbooks/gitops-dependency-upgrader 2.2.1.
-# HITL since 2026-12-02: every pull request waits for approval in Proba, the hourly dependencyScan costs no tokens
-# and only candidate updates reach the model. Renovate stays on.
+# Dependency upgrader replacing Renovate (paused 2026-12-04), from catalog v2 playbooks/gitops-dependency-upgrader 2.3.0.
+# The Automation trust stays HITL: PRs open at once and are merged only after Jan approves in Proba or on GitHub
+# (action ceiling AITL with autoMerge). The hourly dependencyScan costs no tokens, only candidate updates reach the model.
+# blastRadius paths stay narrowed to kubernetes/apps/** (the catalog widens them).
 apiVersion: faberops.dev/v1beta1
 kind: Playbook
 metadata:
   name: gitops-dependency-upgrader
   namespace: faber
 spec:
-  version: 2.2.1
-  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor and opens verified HITL pull requests.
+  version: 2.3.0
+  description: Scans Kubernetes and GitOps repositories for dependency updates at zero LLM cost, applies soak and cluster pre-flight rules, migrates breaking chart or image updates in gVisor, opens verified pull requests, and merges on authorized PR approval (HITL) or cross-vendor verification (AITL).
   source:
     oci: ghcr.io/faberops/catalog/playbooks/gitops-dependency-upgrader:2
     tier: verified
@@ -117,7 +118,8 @@ spec:
   actions:
     - name: open-upgrade-pr
       kind: open_pr
-      ceiling: HITL
+      ceiling: AITL
+      autoMerge: true
       blastRadius:
         paths:
           - kubernetes/apps/**
@@ -212,7 +214,7 @@ spec:
         - kubeconform
   fixturesDigest: sha256:f4eed01a21353f62f578e65c5a8f6d6c0050d8f5eb2e52425c5f6951644700d4
   limits:
-    maxSteps: 30
+    maxSteps: 50
     maxCostUsd: "0.25"
     timeout: 8m
 ---

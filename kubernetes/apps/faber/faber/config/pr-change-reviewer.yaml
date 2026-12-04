@@ -223,5 +223,7 @@ spec:
   connectorRefs:
     - name: default-llm
   trust: HITL
+  parameters:
+    allowedAuthors: "janpuc"
   overrides:
     dedupeKey: '"pr/" + string(input.prNumber)'
