@@ -3,14 +3,16 @@
 name: Renovate
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .renovaterc.json5
-      - .renovate/**.json5
-  schedule:
-    - cron: 20 * * * *
+  # Paused 2026-12-04 by Jan while faber's gitops-dependency-upgrader trial runs.
+  # Uncomment the push and schedule triggers to bring Renovate back.
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - .renovaterc.json5
+  #     - .renovate/**.json5
+  # schedule:
+  #   - cron: 20 * * * *
   workflow_dispatch:
     inputs:
       dryRun:
