@@ -36,7 +36,7 @@ spec:
   modelCache:
     claimName: bge-embedding-m3-model-cache-fast
   runtime: llamacpp
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b12808@sha256:1ba441f2843f86e99ec64a218c427bd2d391393a73b39b9ec2c2e69a0ae9be4e
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b12973@sha256:625192eab33973e92002f7c3ac45b6b0887d250f18cba1541664802330087ad9
   replicas: 1
   contextSize: 8192
   parallelSlots: 2
