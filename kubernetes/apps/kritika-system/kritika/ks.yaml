@@ -31,34 +31,36 @@ spec:
     namespace: flux-system
   targetNamespace: kritika-system
   timeout: 15m
----
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: kritika
-spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: kritika
-  dependsOn:
-    - name: kritika-database
-    - name: gvisor
-      namespace: kube-system
-  healthChecks:
-    - apiVersion: helm.toolkit.fluxcd.io/v2
-      kind: HelmRelease
-      name: kritika
-      namespace: kritika-system
-  interval: 1h
-  path: ./kubernetes/apps/kritika-system/kritika/app
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: kritika-system
-  wait: false
+# Paused 2026-12-04 by Jan while faber's pr-change-reviewer trial runs, uncomment to bring Kritika back.
+# The database and pgdump Kustomizations stay so the data is kept.
+# ---
+# # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+# apiVersion: kustomize.toolkit.fluxcd.io/v1
+# kind: Kustomization
+# metadata:
+#   name: kritika
+# spec:
+#   commonMetadata:
+#     labels:
+#       app.kubernetes.io/name: kritika
+#   dependsOn:
+#     - name: kritika-database
+#     - name: gvisor
+#       namespace: kube-system
+#   healthChecks:
+#     - apiVersion: helm.toolkit.fluxcd.io/v2
+#       kind: HelmRelease
+#       name: kritika
+#       namespace: kritika-system
+#   interval: 1h
+#   path: ./kubernetes/apps/kritika-system/kritika/app
+#   prune: true
+#   sourceRef:
+#     kind: GitRepository
+#     name: flux-system
+#     namespace: flux-system
+#   targetNamespace: kritika-system
+#   wait: false
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1

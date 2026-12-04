@@ -9,4 +9,5 @@ components:
 
 resources:
   - ./namespace.yaml
-  - ./actions-runner-controller/ks.yaml
+  # Paused 2026-12-04 by Jan while faber's trial runs, uncomment to bring the runners back.
+  # - ./actions-runner-controller/ks.yaml
