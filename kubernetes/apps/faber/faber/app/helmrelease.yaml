@@ -28,8 +28,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.4.2
-      digest: sha256:00bf3efec949ed99ff3712fe721eea5393c7279e9c2cf344edeb109d99d59293
+      tag: v2.4.3
+      digest: sha256:40de95f02abae486871c1bf09073a9af332faa44873d76552d249e384b4796ae
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -190,8 +190,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.4.2
-        digest: sha256:8cdfa2e976e7ef241ad89cebba0b12710e249b6994355dff738c5cacc33375b1
+        tag: v2.4.3
+        digest: sha256:7f10e3d0b1c51172aa8b6dd790fd89a0e2558b5eea0df8031e6a733371f92ebe
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -215,8 +215,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.4.2
-        digest: sha256:ce8de4ec3feb14c643816a7e5076033d3d48856a6d82d496a17d94f433c21319
+        tag: v2.4.3
+        digest: sha256:94e7e6146a23359fb9292f7f47925b14247375eb08872dfbaa11e0f19f2bc318
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -234,12 +234,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.4.2
-            digest: sha256:bf7d2f9e0efd237a2e4d441bcb20f449b6f58be7b3dfb0d310b912fff6ad976b
+            tag: v2.4.3
+            digest: sha256:3b0338a2ddac2d891674e13f544b5bbfe85acede98a501378b3e8b7eda37a962
         # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
         security:
           enabled: true
           templateName: faber-validator-security
           image:
-            tag: v2.4.2
-            digest: sha256:6e64cd289dd2f0eaef61ffbce0e653d18a5f5fa2170f6066c6798a651a8ef5d2
+            tag: v2.4.3
+            digest: sha256:369f4bd1b8168c46a6d0dbe84d48fd95b693adb0d5b1b0d8419d5f22ba73505a
