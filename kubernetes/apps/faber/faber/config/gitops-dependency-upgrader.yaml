@@ -224,6 +224,7 @@ metadata:
   name: gitops-dependency-upgrader
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: gitops-dependency-upgrader
   repositoryRefs:

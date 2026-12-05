@@ -216,6 +216,7 @@ metadata:
   name: pr-change-reviewer
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: pr-change-reviewer
   repositoryRefs:

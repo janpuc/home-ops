@@ -108,6 +108,7 @@ metadata:
   name: flux-failure-fixer
   namespace: faber
 spec:
+  memory: true
   suspended: false
   playbookRef:
     name: flux-failure-fixer

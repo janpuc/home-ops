@@ -131,6 +131,7 @@ metadata:
   name: oomkill-rightsizer
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: oomkill-rightsizer
   repositoryRefs:

@@ -117,6 +117,7 @@ metadata:
   name: ops-hygiene
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: ops-hygiene
   repositoryRefs:

@@ -70,6 +70,7 @@ metadata:
   name: renovate-cochange-fixer
   namespace: faber
 spec:
+  memory: true
   suspended: false
   playbookRef:
     name: renovate-cochange-fixer
