@@ -25,11 +25,15 @@ jobs:
   # runner `mise exec` locks this repository's whole .mise toolset (its pins stay here
   # for local use, unlike upstream) and the 1password-cli plugin fails there.
   image-pull-extract:
-    if: >-
-      ${{
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository
-      }}
+    # Paused 2026-12-05 by Jan, the in-cluster runners are paused for the faber trial.
+    # image-pull needs this job, so it is skipped too and Build Success still passes.
+    # To restore, delete the line "if: false" and uncomment the original condition.
+    if: false
+    # if: >-
+    #   ${{
+    #     github.event_name == 'pull_request' &&
+    #     github.event.pull_request.head.repo.full_name == github.repository
+    #   }}
     name: Image Pull - Extract Images
     runs-on: ${{ github.event.repository.name }}-runner
     permissions:
