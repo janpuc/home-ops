@@ -142,6 +142,7 @@ metadata:
   name: pqc-readiness-audit
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: pqc-readiness-audit
   connectorRefs:

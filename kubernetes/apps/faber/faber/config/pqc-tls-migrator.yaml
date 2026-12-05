@@ -147,6 +147,7 @@ metadata:
   name: pqc-tls-migrator
   namespace: faber
 spec:
+  memory: true
   playbookRef:
     name: pqc-tls-migrator
   repositoryRefs:
