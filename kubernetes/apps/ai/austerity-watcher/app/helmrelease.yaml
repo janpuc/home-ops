@@ -123,7 +123,7 @@ spec:
           app:
             image: &chrome
               repository: ghcr.io/linuxserver/chromium
-              tag: latest@sha256:b147169cc5ff21c62df977f314598537eecf566591c13ad0726b1e5cbd0d01ca
+              tag: latest@sha256:669d4cd25ce58f2b06be2fb6db9b2443d338e34f753ef7280b520bd6139727be
             env: &chromeEnv
               PUID: "1000"
               PGID: "1000"
