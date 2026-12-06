@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: holyarrs
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: holyarrs
+  interval: 1h
+  values:
+    controllers:
+      holyarrs:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Test run (2026-12-06): one app in place of sonarr, radarr, lidarr, prowlarr,
+        # bazarr and seerr, which stay until Jan decides. Two SQLite files in /config,
+        # so a single writer and no active/active (knowledge/holyarrs-2026-12-06.md).
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/holyarrs/holyarrs
+              tag: 1.3.28@sha256:8f7761cd43a1556efa20173ad5c0641c5a246ab4ac54f8e11c1e1cb7d53464ac
+            env:
+              TZ: Europe/Warsaw
+              UMASK: "022"
+              HOLYARRS_ALLOWED_HOSTS: holyarrs.janpuc.com
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ping
+                    port: &port 6262
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /ping
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 60
+            resources:
+              requests:
+                cpu: 15m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.janpuc.com"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      config:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /config
+      media:
+        type: nfs
+        server: bigmouth.internal
+        path: /mnt/Vault/Media
+        globalMounts:
+          - path: /media
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
