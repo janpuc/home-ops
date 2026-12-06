@@ -10,7 +10,6 @@ components:
 
 resources:
   - ./namespace.yaml
-  - ./bazarr/ks.yaml
   - ./browserr/ks.yaml
   - ./holyarrs/ks.yaml
   - ./kavita/ks.yaml
