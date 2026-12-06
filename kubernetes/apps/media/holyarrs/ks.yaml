@@ -10,6 +10,8 @@ spec:
   dependsOn:
     - name: miroir-config
       namespace: miroir-system
+    - name: pocket-id-instance
+      namespace: security
   interval: 1h
   path: ./kubernetes/apps/media/holyarrs/app
   postBuild:
