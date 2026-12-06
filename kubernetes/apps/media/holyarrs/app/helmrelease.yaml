@@ -33,6 +33,9 @@ spec:
               # HOLYARRS_OIDC_ENABLED makes the environment own it. The owner password stays.
               HOLYARRS_OIDC_ENABLED: "true"
               HOLYARRS_OIDC_ISSUER: https://id.janpuc.com
+              # In the cluster id.janpuc.com resolves to the internal gateway (192.168.69.54),
+              # which HolyArrs refuses as a private address unless this is set.
+              HOLYARRS_OIDC_ALLOW_LOCAL_NETWORK: "true"
               HOLYARRS_OIDC_REDIRECT_URL: https://holyarrs.janpuc.com/api/v1/auth/oidc/callback
               HOLYARRS_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc/client-secret
               HOLYARRS_OIDC_GROUPS_CLAIM: groups
