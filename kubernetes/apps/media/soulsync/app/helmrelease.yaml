@@ -108,7 +108,10 @@ spec:
         server: bigmouth.internal
         path: /mnt/Vault/Media
         globalMounts:
-          - path: /media
+          - path: /media/Music
+            subPath: Music
+          - path: /media/Downloads
+            subPath: Downloads
       tmp:
         type: emptyDir
         globalMounts:
