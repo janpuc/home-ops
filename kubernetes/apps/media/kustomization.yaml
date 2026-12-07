@@ -15,6 +15,4 @@ resources:
   - ./manga-maid/ks.yaml
   - ./plex/ks.yaml
   - ./prowlarr/ks.yaml
-  - ./radarr/ks.yaml
-  - ./sonarr/ks.yaml
   - ./suwayomi/ks.yaml
