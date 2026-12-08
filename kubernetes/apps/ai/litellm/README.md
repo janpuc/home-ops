@@ -30,14 +30,15 @@ shows who used what. The operator creates the keys through the admin API (`spec.
 and writes each one into a Secret in the client's namespace. The keys, teams and spend live
 in the `litellm-postgres` CloudNativePG cluster (`../database`).
 
-| Key alias     | Models                                     | Budget        | Secret                              |
-| ------------- | ------------------------------------------ | ------------- | ----------------------------------- |
-| `kritika`     | MiniMax M3.1 Flash                         | $20 / 7 days  | `kritika-system/kritika-litellm`    |
-| `kritika-go`  | Go DeepSeek, MiniMax M3.1 Flash            | $10 / 7 days  | `kritika-system/kritika-litellm-go` |
-| `memini`      | Haiku 5.5, Go DeepSeek, MiniMax M3.1 Flash | $15 / 7 days  | `ai/memini-litellm`                 |
-| `open-webui`  | Go DeepSeek, MiniMax M3.1 Flash            | $5 / 7 days   | `ai/open-webui-litellm`             |
-| `gemini-test` | the three Gemini models                    | $3 / 7 days   | `ai/gemini-test-litellm`            |
-| `jan-laptop`  | all, plus the MCP servers (team `jan`)     | $20 / 30 days | 1Password `litellm-jan-laptop`      |
+| Key alias        | Models                                     | Budget        | Secret                                                          |
+| ---------------- | ------------------------------------------ | ------------- | --------------------------------------------------------------- |
+| `kritika`        | MiniMax M3.1 Flash                         | $20 / 7 days  | `kritika-system/kritika-litellm`                                |
+| `kritika-go`     | Go DeepSeek, MiniMax M3.1 Flash            | $10 / 7 days  | `kritika-system/kritika-litellm-go`                             |
+| `memini`         | Haiku 5.5, Go DeepSeek, MiniMax M3.1 Flash | $15 / 7 days  | `ai/memini-litellm`                                             |
+| `open-webui`     | Go DeepSeek, MiniMax M3.1 Flash            | $5 / 7 days   | `ai/open-webui-litellm`                                         |
+| `gemini-test`    | the three Gemini models                    | $3 / 7 days   | `ai/gemini-test-litellm`                                        |
+| `home-assistant` | Go DeepSeek, MiniMax M3.1 Flash            | $5 / 30 days  | `ai/home-assistant-litellm`, 1Password `litellm-home-assistant` |
+| `jan-laptop`     | all, plus the MCP servers (team `jan`)     | $20 / 30 days | 1Password `litellm-jan-laptop`                                  |
 
 Budgets count LiteLLM's list prices (MiniMax M3.1 Flash 0.15 in, 0.60 out, 0.015 cache read
 per million tokens, from platform.minimax.io). For MiniMax that is a notional number: the plan
