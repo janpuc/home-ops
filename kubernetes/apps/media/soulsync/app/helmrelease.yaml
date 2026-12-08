@@ -28,6 +28,9 @@ spec:
               UMASK: "022"
               PYTHONPATH: /app
               SOULSYNC_CONFIG_PATH: /app/config/config.json
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
             probes:
               liveness:
                 enabled: true
@@ -87,6 +90,368 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+    configMaps:
+      taste-sync:
+        data:
+          plex_taste_sync.py: |-
+            #!/usr/bin/env python3
+            """Sync Plexamp stars, repeats, and skips into ListenBrainz and SoulSync."""
+
+            import collections
+            import http.cookiejar
+            import json
+            import os
+            import sqlite3
+            import sys
+            import time
+            import urllib.error
+            import urllib.parse
+            import urllib.request
+
+            sys.path.insert(0, "/app")
+            from core.settings import config_manager
+
+            STATE_PATH = "/app/data/plex_taste_sync_state.json"
+            DB_PATH = "/app/data/music_library.db"
+            LB_API = "https://api.listenbrainz.org/1"
+            SS_API = "http://127.0.0.1:8008"
+
+
+            def load_state():
+                try:
+                    with open(STATE_PATH, "r", encoding="utf-8") as fh:
+                        return json.load(fh)
+                except Exception:
+                    return {}
+
+
+            def save_state(state):
+                tmp = STATE_PATH + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as fh:
+                    json.dump(state, fh, indent=2)
+                os.replace(tmp, STATE_PATH)
+
+
+            def http_json(url, method="GET", headers=None, payload=None, opener=None, timeout=20):
+                hdrs = dict(headers or {})
+                data = None
+                if payload is not None:
+                    data = json.dumps(payload).encode("utf-8")
+                    hdrs.setdefault("Content-Type", "application/json")
+                req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+                fn = opener.open if opener else urllib.request.urlopen
+                try:
+                    with fn(req, timeout=timeout) as resp:
+                        raw = resp.read().decode("utf-8", "ignore")
+                        return resp.status, (json.loads(raw) if raw else {})
+                except urllib.error.HTTPError as exc:
+                    body = exc.read().decode("utf-8", "ignore")[:300]
+                    return exc.code, {"error": body}
+                except Exception as exc:
+                    return 0, {"error": str(exc)}
+
+
+            def fetch_plex_tracks(plex_base, plex_token):
+                tracks = []
+                start = 0
+                page = 1000
+                hdrs = {"X-Plex-Token": plex_token, "Accept": "application/json"}
+                while True:
+                    url = f"{plex_base}/library/sections/3/all?type=10&X-Plex-Container-Start={start}&X-Plex-Container-Size={page}"
+                    st, data = http_json(url, headers=hdrs, timeout=30)
+                    if st != 200:
+                        raise RuntimeError(f"Plex tracks fetch failed: HTTP {st}")
+                    batch = data.get("MediaContainer", {}).get("Metadata") or []
+                    if not batch:
+                        break
+                    tracks.extend(batch)
+                    if len(batch) < page:
+                        break
+                    start += page
+                return tracks
+
+
+            def load_local_maps():
+                mbid_by_file = {}
+                mbid_by_pair = {}
+                artist_ids = {}
+                conn = sqlite3.connect(DB_PATH)
+                cur = conn.cursor()
+                for row in cur.execute("SELECT name, musicbrainz_id, external_ids FROM lib2_artists"):
+                    name, mbid, ext_raw = row
+                    if not name:
+                        continue
+                    ext = {}
+                    try:
+                        ext = json.loads(ext_raw or "{}")
+                    except Exception:
+                        pass
+                    artist_ids[name.strip().lower()] = {
+                        "name": name,
+                        "deezer": ext.get("deezer"),
+                        "itunes": ext.get("itunes"),
+                        "musicbrainz": mbid or ext.get("musicbrainz"),
+                    }
+                for row in cur.execute(
+                    "SELECT t.title, t.musicbrainz_id, t.external_ids, f.file_path "
+                    "FROM lib2_tracks t LEFT JOIN lib2_track_files f ON f.track_id = t.id"
+                ):
+                    title, mbid, ext_raw, fpath = row
+                    ext = {}
+                    try:
+                        ext = json.loads(ext_raw or "{}")
+                    except Exception:
+                        pass
+                    rec_mbid = mbid or ext.get("musicbrainz")
+                    if rec_mbid and fpath:
+                        mbid_by_file[fpath] = rec_mbid
+                    if rec_mbid and title:
+                        mbid_by_pair[title.strip().lower()] = rec_mbid
+                conn.close()
+                return mbid_by_file, mbid_by_pair, artist_ids
+
+
+            def resolve_mbid(artist, title, fpath, mbid_by_file, mbid_by_pair, cache, lb_headers):
+                if fpath and fpath in mbid_by_file:
+                    return mbid_by_file[fpath]
+                key = f"{artist.strip().lower()}::{title.strip().lower()}"
+                if key in cache:
+                    return cache[key]
+                qs = urllib.parse.urlencode({"artist_name": artist, "recording_name": title})
+                st, res = http_json(f"{LB_API}/metadata/lookup/?{qs}", headers=lb_headers, timeout=12)
+                time.sleep(0.25)
+                mbid = res.get("recording_mbid") if (st == 200 and isinstance(res, dict)) else None
+                if not mbid and title.strip().lower() in mbid_by_pair:
+                    mbid = mbid_by_pair[title.strip().lower()]
+                cache[key] = mbid
+                return mbid
+
+
+            def main():
+                state = load_state()
+                state.setdefault("mbid_cache", {})
+                state.setdefault("lb_feedback", {})
+                state.setdefault("ss_feedback", {})
+
+                plex_base = (config_manager.get("plex.base_url") or "").rstrip("/")
+                plex_token = config_manager.get("plex.token") or ""
+                lb_token = os.environ.get("LISTENBRAINZ_TOKEN") or config_manager.get("listenbrainz.token") or ""
+                lb_user = config_manager.get("listenbrainz.username") or "janpuc"
+
+                if not plex_base or not plex_token:
+                    print("ERROR: Plex base_url or token not configured", file=sys.stderr)
+                    sys.exit(1)
+
+                lb_headers = {"User-Agent": "SoulSync-PlexTasteSync/1.0"}
+                if lb_token:
+                    lb_headers["Authorization"] = f"Token {lb_token}"
+
+                # Authenticate against local SoulSync API as Admin profile 1
+                cj = http.cookiejar.CookieJar()
+                ss = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+                http_json(f"{SS_API}/api/profiles/select", method="POST", payload={"profile_id": 1}, opener=ss)
+
+                tracks = fetch_plex_tracks(plex_base, plex_token)
+                mbid_by_file, mbid_by_pair, artist_ids = load_local_maps()
+                print(f"Loaded {len(tracks)} Plex tracks.")
+
+                # 1. One-time Plex play history backfill to ListenBrainz when account has 0 listens
+                if lb_token and not state.get("backfilled_listens"):
+                    st, cnt_res = http_json(f"{LB_API}/user/{lb_user}/listen-count", headers=lb_headers)
+                    lb_count = (cnt_res.get("payload") or {}).get("count", 0) if st == 200 else -1
+                    if lb_count == 0:
+                        imports = []
+                        now_ts = int(time.time())
+                        for tr in tracks:
+                            vc = int(tr.get("viewCount") or 0)
+                            lv = int(tr.get("lastViewedAt") or 0)
+                            artist = (tr.get("grandparentTitle") or "").strip()
+                            title = (tr.get("title") or "").strip()
+                            album = (tr.get("parentTitle") or "").strip()
+                            if vc <= 0 or not artist or not title:
+                                continue
+                            base_ts = lv if (lv > 946684800 and lv <= now_ts) else (now_ts - 86400)
+                            # Submit up to 4 listens per repeated track spaced 1 day apart so repeat weight registers
+                            reps = min(vc, 4)
+                            for i in range(reps):
+                                meta = {"artist_name": artist, "track_name": title}
+                                if album:
+                                    meta["release_name"] = album
+                                imports.append({"listened_at": max(946684800, base_ts - i * 86400), "track_metadata": meta})
+                        sent = 0
+                        for idx in range(0, len(imports), 100):
+                            chunk = imports[idx:idx + 100]
+                            bst, _ = http_json(
+                                f"{LB_API}/submit-listens",
+                                method="POST",
+                                headers=lb_headers,
+                                payload={"listen_type": "import", "payload": chunk},
+                                timeout=30,
+                            )
+                            if bst == 200:
+                                sent += len(chunk)
+                            time.sleep(0.5)
+                        state["backfilled_listens"] = True
+                        state["backfilled_count"] = sent
+                        print(f"Backfilled {sent} Plex listens to ListenBrainz ({lb_user}).")
+                    elif lb_count > 0:
+                        state["backfilled_listens"] = True
+
+                # 2. Compute track-level verdicts (love / hate) and artist taste scores
+                artist_score = collections.defaultdict(float)
+                artist_plays = collections.defaultdict(int)
+                artist_stars = collections.defaultdict(int)
+                artist_skips = collections.defaultdict(int)
+
+                lb_sent_love = 0
+                lb_sent_hate = 0
+                ss_sent_fb = 0
+
+                for tr in tracks:
+                    artist = (tr.get("grandparentTitle") or "").strip()
+                    title = (tr.get("title") or "").strip()
+                    if not artist or not title:
+                        continue
+                    vc = int(tr.get("viewCount") or 0)
+                    sc = int(tr.get("skipCount") or 0)
+                    ur = float(tr.get("userRating") or 0.0)
+                    fpath = ""
+                    media = tr.get("Media") or []
+                    if media and media[0].get("Part"):
+                        fpath = media[0]["Part"][0].get("file") or ""
+
+                    artist_plays[artist] += vc
+                    artist_skips[artist] += sc
+                    if ur >= 8.0:
+                        artist_stars[artist] += 1
+                    artist_score[artist] += vc + (5.0 if ur >= 8.0 else (-4.0 if 0 < ur <= 4.0 else 0.0)) - 2.0 * sc
+
+                    verdict = 0
+                    if ur >= 8.0 or (vc >= 5 and sc <= 1 and not (0 < ur <= 4.0)):
+                        verdict = 1
+                    elif (0 < ur <= 4.0) or (sc >= 2 and sc > vc and ur < 8.0):
+                        verdict = -1
+
+                    if verdict != 0:
+                        if lb_token:
+                            mbid = resolve_mbid(artist, title, fpath, mbid_by_file, mbid_by_pair, state["mbid_cache"], lb_headers)
+                            if mbid and state["lb_feedback"].get(mbid) != verdict:
+                                fst, _ = http_json(
+                                    f"{LB_API}/feedback/recording-feedback",
+                                    method="POST",
+                                    headers=lb_headers,
+                                    payload={"recording_mbid": mbid, "score": verdict},
+                                )
+                                if fst == 200:
+                                    state["lb_feedback"][mbid] = verdict
+                                    if verdict == 1:
+                                        lb_sent_love += 1
+                                    else:
+                                        lb_sent_hate += 1
+                                time.sleep(0.2)
+
+                        fb_key = f"track::{artist.lower()}::{title.lower()}"
+                        ss_action = "more" if verdict == 1 else "less"
+                        if state["ss_feedback"].get(fb_key) != ss_action:
+                            sst, _ = http_json(
+                                f"{SS_API}/api/discover/feedback",
+                                method="POST",
+                                payload={
+                                    "action": ss_action,
+                                    "entity": {"type": "track", "name": title, "artist_name": artist},
+                                    "explanation": {"kind": "plex_taste_sync", "plays": vc, "skips": sc, "rating": ur},
+                                },
+                                opener=ss,
+                            )
+                            if sst == 200:
+                                state["ss_feedback"][fb_key] = ss_action
+                                ss_sent_fb += 1
+
+                print(f"Feedback synced: ListenBrainz love={lb_sent_love} hate={lb_sent_hate}, SoulSync={ss_sent_fb}.")
+
+                # 3. Sync Top 12 taste-scored artists to SoulSync Watchlist
+                ranked_artists = [a for a, s in sorted(artist_score.items(), key=lambda kv: -kv[1]) if s > 0]
+                top12 = ranked_artists[:12]
+
+                st, wl_res = http_json(f"{SS_API}/api/watchlist/artists", opener=ss)
+                existing_wl = set()
+                if st == 200:
+                    for item in (wl_res.get("artists") or wl_res.get("watchlist") or []):
+                        nm = (item.get("artist_name") or item.get("name") or "").strip().lower()
+                        if nm:
+                            existing_wl.add(nm)
+
+                wl_added = 0
+                for a in top12:
+                    if a.lower() in existing_wl:
+                        continue
+                    info = artist_ids.get(a.lower()) or {}
+                    aid = info.get("deezer") or info.get("itunes") or info.get("musicbrainz")
+                    if not aid:
+                        continue
+                    ast, _ = http_json(
+                        f"{SS_API}/api/watchlist/add",
+                        method="POST",
+                        payload={"artist_id": str(aid), "artist_name": a},
+                        opener=ss,
+                    )
+                    if ast == 200:
+                        wl_added += 1
+                print(f"Watchlist top12 synced: added={wl_added}, top6={top12[:6]}.")
+
+                # 4. Keep Discover Weekly Mix Recipe seeds aligned with top 6 taste-scored artists
+                top6 = top12[:6]
+                if top6 and state.get("last_recipe_seeds") != top6:
+                    rst, rres = http_json(f"{SS_API}/api/discover/recipes", opener=ss)
+                    if rst == 200:
+                        for mix in (rres.get("mixes") or []):
+                            if mix.get("name") == "Discover Weekly" and mix.get("recipe_id"):
+                                rec = dict(mix.get("recipe") or {})
+                                rec["seeds"] = top6
+                                ust, _ = http_json(
+                                    f"{SS_API}/api/discover/recipes/{mix['recipe_id']}",
+                                    method="PUT",
+                                    payload=rec,
+                                    opener=ss,
+                                )
+                                if ust == 200:
+                                    state["last_recipe_seeds"] = top6
+                                    print(f"Updated Discover Weekly seeds -> {top6}.")
+                                break
+
+                # 5. Send artist-level negative feedback for heavily skipped unstarred artists
+                for a, sk in artist_skips.items():
+                    if sk >= 4 and sk > artist_plays[a] and artist_stars[a] == 0:
+                        akey = f"artist::{a.lower()}"
+                        if state["ss_feedback"].get(akey) != "less":
+                            sst, _ = http_json(
+                                f"{SS_API}/api/discover/feedback",
+                                method="POST",
+                                payload={
+                                    "action": "less",
+                                    "entity": {"type": "artist", "name": a},
+                                    "explanation": {"kind": "plex_taste_sync", "plays": artist_plays[a], "skips": sk},
+                                },
+                                opener=ss,
+                            )
+                            if sst == 200:
+                                state["ss_feedback"][akey] = "less"
+
+                # 6. Report ListenBrainz created-for playlists (e.g. Weekly Exploration)
+                if lb_token:
+                    pst, pres = http_json(f"{LB_API}/user/{lb_user}/playlists/createdfor", headers=lb_headers)
+                    if pst == 200:
+                        pls = pres.get("playlists") or []
+                        titles = [(p.get("playlist") or {}).get("title", "") for p in pls]
+                        print(f"ListenBrainz created-for playlists ({len(pls)}): {titles[:5]}")
+
+                state["last_run_at"] = int(time.time())
+                save_state(state)
+                print("Plex taste sync complete.")
+
+
+            if __name__ == "__main__":
+                main()
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
@@ -103,6 +468,15 @@ spec:
                 subPath: storage
               - path: /app/scripts
                 subPath: scripts
+      taste-sync:
+        type: configMap
+        identifier: taste-sync
+        defaultMode: 0755
+        advancedMounts:
+          soulsync:
+            app:
+              - path: /app/scripts/plex_taste_sync.py
+                subPath: plex_taste_sync.py
       media:
         type: nfs
         server: bigmouth.internal
