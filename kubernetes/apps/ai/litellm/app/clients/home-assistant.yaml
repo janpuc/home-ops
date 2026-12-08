@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmvirtualkey_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMVirtualKey
+metadata:
+  name: home-assistant
+spec:
+  # Home Assistant Assist (voice and chat). Go DeepSeek and MiniMax M3.1 Flash only,
+  # capped at 5 USD a month at LiteLLM's list prices. No fallbacks beyond these two.
+  keyAlias: home-assistant
+  models:
+    - opencode-go/deepseek-v4.1-flash
+    - minimax/MiniMax-M3.1-Flash
+  maxBudget: "5"
+  budgetDuration: 30d
+  proxyRef: litellm
+  secretName: home-assistant-litellm
+  secretKey: api_key
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/pushsecret_v1alpha1.json
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: home-assistant-litellm
+spec:
+  # Home Assistant runs outside the cluster and reads the key from 1Password
+  # (litellm-home-assistant, field api_key).
+  secretStoreRefs:
+    - name: onepassword-connect
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: home-assistant-litellm
+  data:
+    - match:
+        secretKey: &key api_key
+        remoteRef:
+          remoteKey: litellm-home-assistant
+          property: *key
