@@ -193,7 +193,7 @@ spec:
                         "musicbrainz": mbid or ext.get("musicbrainz"),
                     }
                 for row in cur.execute(
-                    "SELECT t.title, t.musicbrainz_id, t.external_ids, f.file_path "
+                    "SELECT t.title, t.musicbrainz_id, t.external_ids, f.path "
                     "FROM lib2_tracks t LEFT JOIN lib2_track_files f ON f.track_id = t.id"
                 ):
                     title, mbid, ext_raw, fpath = row
