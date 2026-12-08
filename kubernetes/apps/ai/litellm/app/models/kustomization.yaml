@@ -15,5 +15,6 @@ resources:
   - gemini-4-hydrogen.yaml
   - gemini-3-5-flash-lite.yaml
   - minimax-m3-1-flash.yaml
+  - openai-gpt-4o-mini-tts.yaml
   - openai-gpt-6-2-sol.yaml
   - opencode-go-deepseek-v4-1-flash.yaml

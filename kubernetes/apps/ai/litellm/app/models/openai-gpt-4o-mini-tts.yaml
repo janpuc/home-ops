@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-4o-mini-tts
+spec:
+  # Text to speech for Home Assistant Assist (POST /v1/audio/speech), natural English and
+  # Polish. Same OpenAI key as gpt-6.2-sol (item openai), checked 2026-12-08: the key may
+  # call it, 1.1 s for a Polish sentence. Only the home-assistant virtual key holds it.
+  modelName: openai/gpt-4o-mini-tts
+  params:
+    model: openai/gpt-4o-mini-tts
+    apiKeyRef:
+      name: litellm
+      key: OPENAI_API_KEY
+  info:
+    mode: audio_speech
+    extra:
+      # OpenAI pricing page, USD, about 0.015 a minute of speech: 0.60 per million text
+      # input tokens, 12 per million audio output tokens.
+      input_cost_per_token: 0.0000006
+      output_cost_per_audio_token: 0.000012
+      output_cost_per_second: 0.00025

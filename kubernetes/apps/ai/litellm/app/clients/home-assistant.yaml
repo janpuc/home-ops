@@ -5,12 +5,15 @@ kind: LiteLLMVirtualKey
 metadata:
   name: home-assistant
 spec:
-  # Home Assistant Assist (voice and chat). Go DeepSeek and MiniMax M3.1 Flash only,
-  # capped at 5 USD a month at LiteLLM's list prices. No fallbacks beyond these two.
+  # Home Assistant Assist (voice and chat). Haiku 5.5 first (fast, no reasoning), with
+  # Go DeepSeek and MiniMax M3.1 Flash as its fallbacks, plus gpt-4o-mini-tts for speech.
+  # Capped at 5 USD a month at LiteLLM's list prices.
   keyAlias: home-assistant
   models:
+    - anthropic/claude-haiku-5-5
     - opencode-go/deepseek-v4.1-flash
     - minimax/MiniMax-M3.1-Flash
+    - openai/gpt-4o-mini-tts
   maxBudget: "5"
   budgetDuration: 30d
   proxyRef: litellm
