@@ -39,8 +39,8 @@ spec:
       secret.reloader.stakater.com/auto: "true"
     image:
       # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.4.7
-      digest: sha256:06fb7e8dd47d6c298af6323dcff6356ec792b7dcd8e85da626736de06840366c
+      tag: v2.4.9
+      digest: sha256:c9adb883e541c2ce333b27b7acedf349b5df22b6e9c493b2cf7c4d64fe96a40d
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -201,8 +201,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.4.7
-        digest: sha256:b8f0900588162599f5aa5449e0dfd01d34ac5cff53e1325904c804c0f3497e7b
+        tag: v2.4.9
+        digest: sha256:19cce8188cbbdd38b6289651c271a9bd0b08588e6b0cef02249ab321120be3ab
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -226,8 +226,8 @@ spec:
       warmPoolReplicas: 0
       runtimeClassName: gvisor
       image:
-        tag: v2.4.7
-        digest: sha256:fd340812a9c705fa85b08e780d01d5cd65bd09d1f698e6f79c4944e3a5783aad
+        tag: v2.4.9
+        digest: sha256:0eac4191303cf59eb3a715a05edb4e71922b258c42ef4cb907c34564751bf451
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -245,12 +245,12 @@ spec:
           enabled: true
           templateName: faber-validator-gitops
           image:
-            tag: v2.4.7
-            digest: sha256:98f178cd8ab050871d7dc19a9f805b7823f603b28a3b8797a3b42ee95279a5d2
+            tag: v2.4.9
+            digest: sha256:839b82bdb99f96beb4a798aa13bb5e27c3f0f469c2fddc1eefc8789f39b2a278
         # security variant for pqc-tls-migrator: kubeconform, zero egress, same 0 replica warm pool.
         security:
           enabled: true
           templateName: faber-validator-security
           image:
-            tag: v2.4.7
-            digest: sha256:f2cb161d19e5a86bd8ce6e9de2b5fab46fcce784ec09ec5be14e4deacee77b99
+            tag: v2.4.9
+            digest: sha256:1005f4eca5019e87e0bef38e0e3ab3f06bc8089994eea52643cb1b9539e9b47d
