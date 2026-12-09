@@ -17,10 +17,21 @@ spec:
     # The chart default is https://faber.example.com, GUI links and alert descriptions use this.
     controller:
       publicUrl: https://faber.janpuc.com
-    # Dedicated ingest only listener for POST /webhooks/*. No HTTPRoute yet, GitHub cannot reach it
-    # until the HMAC secret exists (see config/pr-change-reviewer.yaml).
+    # Dedicated ingest only listener for POST /webhooks/*, exposed on envoy-external for GitHub.
+    # The route serves only /webhooks on the webhook port, and pr-change-reviewer verifies the
+    # HMAC through the github-webhook Connector (config/connectors.yaml).
     webhook:
       separatePort: true
+      httpRoute:
+        enabled: true
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 404"]
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        hostnames:
+          - faber-webhook.janpuc.com
     # Operational memory in the existing SQLite file (FTS5), no extra pods.
     memory:
       enabled: true

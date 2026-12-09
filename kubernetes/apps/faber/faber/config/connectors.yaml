@@ -183,3 +183,19 @@ spec:
   url: https://registry.erwanleboucher.dev
   capabilities:
     - read
+---
+# HMAC for the janpuc-faber GitHub App webhook. pr-change-reviewer's trigger binds it, so unsigned
+# or wrongly signed deliveries to /webhooks/hooks/pr-review are rejected with 401.
+apiVersion: faberops.dev/v1beta1
+kind: Connector
+metadata:
+  name: github-webhook
+  namespace: faber
+spec:
+  type: webhook
+  url: https://faber-webhook.janpuc.com/webhooks/hooks/pr-review
+  capabilities:
+    - read
+  secretRef:
+    name: faber-github-app
+    key: webhookSecret

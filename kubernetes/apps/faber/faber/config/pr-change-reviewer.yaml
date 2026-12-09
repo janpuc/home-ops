@@ -3,9 +3,7 @@
 # Observe: it only posts non blocking review comments and the faber/review commit status,
 # allowApprove and allowRequestChanges are false. The gitops variant validator is chosen by
 # spec.requires.validator.variant. Kritika and .kritika.yaml are untouched.
-# TODO webhook auth: this trigger has no connectorRef, so it accepts unsigned events. GitHub
-# cannot reach the ingest listener yet (no HTTPRoute), add a webhook Connector with a secretRef
-# HMAC and the connectorRef on the trigger before exposing POST /webhooks/hooks/pr-review.
+# The webhook trigger verifies GitHub's X-Hub-Signature-256 through the github-webhook Connector.
 apiVersion: faberops.dev/v1beta1
 kind: Playbook
 metadata:
@@ -21,6 +19,8 @@ spec:
     - name: pull-request-webhook
       webhook:
         path: /hooks/pr-review
+        connectorRef:
+          name: github-webhook
         pullRequest:
           settle: 30m
           maxRunsPerPR: 3
