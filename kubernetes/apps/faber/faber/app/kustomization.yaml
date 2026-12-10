@@ -9,3 +9,4 @@ resources:
   - ./kopiur-mover-networkpolicy.yaml
   - ./externalsecret.yaml
   - ./litellmvirtualkey.yaml
+  - ./eval-ro.yaml
