@@ -22,6 +22,7 @@ spec:
         query: (sum by (namespace, pod, container) (rate(container_cpu_cfs_throttled_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) / (sum by (namespace, pod, container) (rate(container_cpu_cfs_periods_total{container!="",container!="POD",namespace!~"kube-system|kube-public|kube-node-lease"}[15m])) > 0)) > 0.25
         interval: 5m
         window: 15m
+        condition: "value > 0.25"
         minMatches: 1
   prompt: |
     You right-size CPU limits for a container throttled by its CFS quota.

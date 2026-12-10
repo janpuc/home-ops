@@ -163,7 +163,7 @@ spec:
   limits:
     maxSteps: 30
     maxCostUsd: '0.20'
-    timeout: 6m
+    timeout: 10m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation

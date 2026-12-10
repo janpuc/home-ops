@@ -151,6 +151,7 @@ spec:
           verbs:
             - get
             - list
+            - watch
         - apiGroups:
             - postgresql.cnpg.io
           resources:

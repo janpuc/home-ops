@@ -193,6 +193,8 @@ metadata:
   namespace: faber
 spec:
   type: webhook
+  config:
+    webhookProvider: github
   url: https://faber-webhook.janpuc.com/webhooks/hooks/pr-review
   capabilities:
     - read
