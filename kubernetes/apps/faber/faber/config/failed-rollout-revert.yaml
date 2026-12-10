@@ -112,7 +112,7 @@ spec:
   requires:
     connectors:
       - llm
-      - victorialogs
+      - mcp
     k8sReadScopes:
       - apiGroups:
           - ''
