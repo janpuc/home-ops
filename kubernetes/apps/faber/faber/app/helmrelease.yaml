@@ -38,9 +38,9 @@ spec:
     deploymentAnnotations:
       secret.reloader.stakater.com/auto: "true"
     image:
-      # The chart default tag follows appVersion, keep the tag equal to the digest.
-      tag: v2.5.0
-      digest: sha256:a83732b24ab87b20038429fc01630ba492fbfdc7b22ac486a7be9f8345b08d28
+      # Track edge (:main) on home-ops to dogfood controller and Proba changes before releases.
+      tag: main
+      pullPolicy: Always
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
@@ -135,6 +135,32 @@ spec:
           verbs:
             - get
             - list
+        # cpu-throttling-rightsizer, webhook-cert-expiry and cnpg-postgres-hygiene read-only scopes.
+        - apiGroups:
+            - ""
+          resources:
+            - resourcequotas
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - admissionregistration.k8s.io
+          resources:
+            - validatingwebhookconfigurations
+            - mutatingwebhookconfigurations
+          verbs:
+            - get
+            - list
+        - apiGroups:
+            - postgresql.cnpg.io
+          resources:
+            - clusters
+            - backups
+            - scheduledbackups
+            - poolers
+          verbs:
+            - get
+            - list
     # Pin faber off k8s-0 (95% of memory requested) onto k8s-1 and k8s-2.
     affinity:
       nodeAffinity:
@@ -201,8 +227,8 @@ spec:
     proba:
       enabled: true
       image:
-        tag: v2.5.0
-        digest: sha256:68a8e4523f8e88f55fdd96413f617cdbf87bb8ab7737e09b9e026dc9f431c116
+        tag: main
+        pullPolicy: Always
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
