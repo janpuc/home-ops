@@ -206,9 +206,9 @@ spec:
         - kubeconform
   fixturesDigest: sha256:7f817916928c360c14e9a8d6465e7f929c6926655d5457cab3b011f7b0a4e186
   limits:
-    maxSteps: 30
-    maxCostUsd: "0.20"
-    timeout: 6m
+    maxSteps: 50
+    maxCostUsd: "0.25"
+    timeout: 8m
 ---
 apiVersion: faberops.dev/v1beta1
 kind: Automation

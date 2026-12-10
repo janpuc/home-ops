@@ -15,3 +15,7 @@ resources:
   - ./oomkill-rightsizer.yaml
   - ./pqc-readiness-audit.yaml
   - ./pqc-tls-migrator.yaml
+  - ./failed-rollout-revert.yaml
+  - ./cpu-throttling-rightsizer.yaml
+  - ./webhook-cert-expiry.yaml
+  - ./cnpg-postgres-hygiene.yaml
