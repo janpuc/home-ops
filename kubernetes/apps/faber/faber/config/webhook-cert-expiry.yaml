@@ -18,13 +18,13 @@ spec:
       kubernetes:
         apiVersion: admissionregistration.k8s.io/v1
         kind: ValidatingWebhookConfiguration
-        match: event.type in ["Added", "Modified"] && has(event.object.webhooks) && size(event.object.webhooks) > 0
+        match: event.type in ["Added", "Modified"] && !(has(event.initialList) && event.initialList) && has(event.object.webhooks) && size(event.object.webhooks) > 0
         input: '{"kind": "ValidatingWebhookConfiguration", "name": event.object.metadata.name}'
     - name: mutating-webhook-changed
       kubernetes:
         apiVersion: admissionregistration.k8s.io/v1
         kind: MutatingWebhookConfiguration
-        match: event.type in ["Added", "Modified"] && has(event.object.webhooks) && size(event.object.webhooks) > 0
+        match: event.type in ["Added", "Modified"] && !(has(event.initialList) && event.initialList) && has(event.object.webhooks) && size(event.object.webhooks) > 0
         input: '{"kind": "MutatingWebhookConfiguration", "name": event.object.metadata.name}'
     - name: daily-webhook-cert-scan
       cron:
