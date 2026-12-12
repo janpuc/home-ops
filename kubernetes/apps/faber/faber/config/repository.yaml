@@ -12,7 +12,7 @@ spec:
     owner: janpuc
     repo: home-ops
     defaultBranch: main
-    branchPrefix: agent/
+    branchPrefix: faber/
     githubApp:
       appId: 5966491
       installationId: 186824143

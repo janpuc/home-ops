@@ -1,21 +1,26 @@
 ---
-# Security-owned ceilings. HITL for everything that writes, nothing is promoted automatically.
+# Security-owned ceilings. Allows AITL for verified pull request automations while keeping
+# k8s_action at Observe. Individual Automations still opt in via spec.trust (most remain HITL).
 apiVersion: faberops.dev/v1beta1
 kind: TrustPolicy
 metadata:
   name: default-trust
   namespace: faber
 spec:
-  defaultCeiling: HITL
+  defaultCeiling: AITL
   actionCeilings:
     - actionKind: open_pr
-      ceiling: HITL
+      ceiling: AITL
     - actionKind: k8s_action
       ceiling: Observe
     - actionKind: notify
       ceiling: Auto
   promotion:
-    autoPromote: false
+    minVerified: 3
+    maxReverted: 0
+    minPrecision: "0.95"
+    windowDays: 30
+    autoPromote: true
   protectedWorkloads:
     - name: amd-igpu-workloads
       workloadNames:
