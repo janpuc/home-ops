@@ -1,7 +1,8 @@
 ---
 # Dependency upgrader replacing Renovate (paused 2026-12-04), from catalog v2 playbooks/gitops-dependency-upgrader 2.3.0.
-# The Automation trust stays HITL: PRs open at once and are merged only after Jan approves in Proba or on GitHub
-# (action ceiling AITL with autoMerge). The hourly dependencyScan costs no tokens, only candidate updates reach the model.
+# The Automation trust is set to AITL: PRs open with upstream code-change summaries, wait for CI, and
+# auto-merge only after the cross-vendor verifier and 6 Go hard-guards approve (failing closed to HITL).
+# The hourly dependencyScan costs no tokens, only candidate updates reach the model.
 # blastRadius paths stay narrowed to kubernetes/apps/** (the catalog widens them).
 apiVersion: faberops.dev/v1beta1
 kind: Playbook
@@ -241,7 +242,7 @@ spec:
     - name: datasource-github-releases
     - name: datasource-grafana-dashboards
     - name: datasource-talos-factory
-  trust: HITL
+  trust: AITL
   overrides:
     dedupeKey: '"upgrade/" + string(input.upgradeKey)'
     limits:
