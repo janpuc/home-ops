@@ -42,7 +42,7 @@ spec:
           - kubernetes/bootstrap/**
         fanOutThreshold: 5
         canaryCount: 2
-        maxConcurrentPRs: 5
+        maxConcurrentPRs: 10
   evidence:
     fetchReleaseNotes: true
     allowedHosts:
