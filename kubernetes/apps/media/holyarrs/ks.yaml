@@ -17,7 +17,10 @@ spec:
   postBuild:
     substitute:
       APP: holyarrs
-      KOPIUR_CAPACITY: 5Gi
+      # Note: /config reached 5.18G of its 5Gi quota, so SQLite logged "database or
+      # disk is full", /readyz never passed and every Helm upgrade hit the client
+      # rate limiter timeout. miroir-fast allowsVolumeExpansion, so grow the PVC.
+      KOPIUR_CAPACITY: 10Gi
       KOPIUR_COPYMETHOD: Direct
   prune: true
   sourceRef:
