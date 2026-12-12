@@ -3,12 +3,15 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./helmrelease.yaml
+  # Renplay lab is switched off (Jan, 2026-12-12) to free about 3 GiB of memory requests
+  # and stop the failing lab service. The PVCs, kopiur backups, ExternalSecret and Pocket ID
+  # client stay so that un-commenting the four lines below brings everything back with its data.
+  # - ./helmrelease.yaml
   - ./pvc.yaml
-  - ./ocirepository.yaml
+  # - ./ocirepository.yaml
   - ./externalsecret-service.yaml
   - ./pvc-service.yaml
   - ./backup-service.yaml
-  - ./helmrelease-service.yaml
-  - ./helmrelease-tester.yaml
+  # - ./helmrelease-service.yaml
+  # - ./helmrelease-tester.yaml
   - ./pocketidoidcclient-review.yaml
