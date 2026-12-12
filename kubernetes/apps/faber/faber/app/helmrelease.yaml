@@ -40,7 +40,7 @@ spec:
     image:
       # Track edge (:main) on home-ops to dogfood controller and Proba changes before releases.
       tag: main
-      digest: sha256:5d85e7001a86364d8d52afb839494e04555fd12cdccc5acea105d273efa36d49
+      digest: sha256:42e7f3da2c3dd4166fdce7cffef38ac30e16b5cd894b097f5a29522aa20352ff
       pullPolicy: Always
     # faber-data comes from the kopiur backup component (ks.yaml) and is outside Helm.
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
@@ -238,7 +238,7 @@ spec:
       enabled: true
       image:
         tag: main
-        digest: sha256:84ca55dd4e96db63a166986e8ada2a19a1d3760530f446000266be219ff5a713
+        digest: sha256:4643b31e342b586422d13adc62fdda5aef8c74993e6f6f88c1d0e68188822847
         pullPolicy: Always
       affinity:
         nodeAffinity:
