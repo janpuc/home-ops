@@ -44,7 +44,7 @@ role="controlplane"
 if [[ -f "nodes/workers/${usage_node}.yaml.j2" ]]; then
     role="workers"
 fi
-cluster="$(mise run //:template cluster.yaml.j2 -D "schematic=${schematic}")"
+cluster="$(mise run //:template cluster.yaml.j2 -D "schematic=${schematic}" -D "node=${usage_node}")"
 role_patch="$(mise run //:template "${role}.yaml.j2")"
 node_patch="$(mise run //:template "nodes/${role}/${usage_node}.yaml.j2")"
 talosctl machineconfig patch <(printf '%s\n' "$cluster") \
@@ -128,5 +128,5 @@ hide = true
 usage = 'arg "[node]"'
 run = '''
 schematic="$(mise run //talos:schematic-id "${usage_node:-}")"
-mise run //:template cluster.yaml.j2 -D "schematic=${schematic}" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
+mise run //:template cluster.yaml.j2 -D "schematic=${schematic}" -D "node=${usage_node:-node}" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
 '''
