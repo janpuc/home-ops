@@ -15,7 +15,7 @@ spec:
         pod:
           resourceClaims:
             - name: gpu
-              resourceClaimTemplateName: jellyfin-gpu
+              resourceClaimTemplateName: jellyfin-apu
         containers:
           app:
             image:

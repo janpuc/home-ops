@@ -39,7 +39,7 @@ spec:
   dependsOn:
     - name: llmkube
       namespace: ai
-    - name: k8s-gpu-dra-driver
+    - name: amd-apu-dra-driver
       namespace: kube-system
   interval: 1h
   # Same reason as the llmkube Kustomization above: a failed reconciliation
@@ -49,6 +49,11 @@ spec:
   postBuild:
     substitute:
       APP: llmkube-models
+      GPU_GTT: 896Mi
+      GPU_VRAM: 96Mi
+      GPU_CUS: "5"
+      GPU_VCN: "0"
+      GPU_PRIORITY: interactive
   prune: true
   sourceRef:
     kind: GitRepository

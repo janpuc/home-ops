@@ -10,7 +10,7 @@ spec:
     - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
   dependsOn:
-    - name: k8s-gpu-dra-driver
+    - name: amd-apu-dra-driver
       namespace: kube-system
     - name: miroir-config
       namespace: miroir-system
@@ -19,6 +19,11 @@ spec:
   postBuild:
     substitute:
       APP: jellyfin
+      GPU_GTT: 128Mi
+      GPU_VRAM: 128Mi
+      GPU_CUS: "0"
+      GPU_VCN: "2"
+      GPU_PRIORITY: realtime
       KOPIUR_CAPACITY: 20Gi
   prune: true
   sourceRef:
