@@ -17,7 +17,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 1408Mi
+                gttMemory: 1536Mi
                 vramMemory: 96Mi
                 computeUnits: "6"
                 vcnSessions: "0"
@@ -54,7 +54,7 @@ spec:
   image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b12808@sha256:1ba441f2843f86e99ec64a218c427bd2d391393a73b39b9ec2c2e69a0ae9be4e
   replicas: 1
   contextSize: 8192
-  parallelSlots: 2
+  parallelSlots: 1
   batchSize: 512
   uBatchSize: 512
   resources:
@@ -63,9 +63,9 @@ spec:
     memoryLimit: 3Gi
   extraArgs:
     - --cache-type-k
-    - q8_0
+    - q4_0
     - --cache-type-v
-    - q8_0
+    - q4_0
     - --flash-attn
     - "on"
     - --threads
