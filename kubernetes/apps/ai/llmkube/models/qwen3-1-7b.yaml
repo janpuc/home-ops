@@ -17,7 +17,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 1536Mi
+                gttMemory: 1792Mi
                 vramMemory: 96Mi
                 computeUnits: "6"
                 vcnSessions: "0"
