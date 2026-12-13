@@ -25,7 +25,7 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /health
+                    path: /docs
                     port: &port 8191
                   periodSeconds: 30
                   timeoutSeconds: 5
