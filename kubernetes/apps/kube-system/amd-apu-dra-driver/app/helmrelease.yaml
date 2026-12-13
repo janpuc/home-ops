@@ -20,8 +20,8 @@ spec:
     driverName: apu.amd.com
     image:
       repository: ghcr.io/janpuc/amd-apu-dra-driver
-      tag: v0.1.0
-      digest: sha256:7a1ff9aed8c0e28e150066e80376642d70c2cdb3a39cded86f70bb97acc2f9da
+      tag: v0.1.1
+      digest: sha256:c4352a86d0aa0bd206c45b0f0552041e55faa92b7cf5871cefa1676f5736931b
     deviceClass:
       create: true
       name: apu.amd.com

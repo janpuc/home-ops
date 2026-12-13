@@ -17,7 +17,7 @@ spec:
       vendor: amd
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: llmkube-models-gpu
+          resourceClaimTemplateName: llmkube-models-apu
   quantization: Q8_0
   source: https://huggingface.co/gpustack/bge-m3-GGUF/resolve/main/bge-m3-Q8_0.gguf
 ---
@@ -50,14 +50,13 @@ spec:
   # kept at 1800 chars, which is 760-770 tokens here.
   batchSize: 1024
   uBatchSize: 1024
-  # The request is the scheduler's reservation. The model lives in the iGPU,
-  # not in RAM: the pod's working set peaks at 273 MiB and its usage peaks at
-  # 890 MiB (the page cache of the mapped weights), so 3 GiB reserved 3 GiB
-  # from k8s-0, the node that has the least room. memoryLimit keeps the
-  # ceiling where it was, so the workload can still burst.
+  # Host RSS baseline (14d max 196.5 MiB, working set max 301.6 MiB).
+  # The amd-apu-dra-controller webhook automatically adds claimed gttMemory
+  # (896Mi) onto requests.memory (1216Mi effective) while keeping memoryLimit
+  # for host RSS bursts.
   resources:
     cpu: 100m
-    memory: 1Gi
+    memory: 320Mi
     memoryLimit: 3Gi
   extraArgs:
     - --embedding
