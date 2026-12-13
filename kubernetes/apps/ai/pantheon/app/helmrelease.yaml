@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v0.2.1@sha256:43f7a4a2fee2f42d193fdd01fbab9d4e7eda5f907d73ac0cbb1e2f4924ee96b6
+      tag: v0.3.0@sha256:11f91232b855c9f9f4aa281c66e33442fd6ac3132b1f9583a1fe2a8a3b110edb
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,13 +34,17 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v0.2.1@sha256:b125adbdda36d4d6b902e00a92c8afaf96a61ffdd23d1aafb3bdfc3d8e164831
+      image: ghcr.io/janpuc/pantheon-worker:v0.3.0@sha256:420c4f77bcce34f1b9c817781975e3a07ac3c8be9cb531d365394ab37fd5a980
+      toolCache:
+        enabled: true
+        storageClass: miroir-fast-local
+        size: 5Gi
       maxConcurrentRuns: 4
     subscriptionRunner:
       enabled: true
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v0.2.1@sha256:0560a75b73cf7a55a663a985bef247273e9e86111f59047beb0a3dcb533d2bf8
+        tag: v0.3.0@sha256:a8a82c657cd97e1c1afc63b1b5321f66b510faff587096d855414e969eef9972
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -61,6 +65,19 @@ spec:
         - victoria-logs
         - home-assistant
       defaultModel: gemini/gemini-4-neon
+      models:
+        - local/qwen3-1.7b
+        - gemini/gemini-4-neon
+        - gemini/gemini-4-hydrogen
+        - gemini/gemini-3.5-flash-lite
+        - anthropic/claude-sonnet-5-5
+        - anthropic/claude-haiku-5-5
+        - openai/gpt-6.2-sol
+        - alibaba/deepseek-v4.1-flash
+        - alibaba/qwen3.8-max
+        - alibaba/qwen3.8-flash
+        - minimax/MiniMax-M3.1-Flash
+        - opencode-go/deepseek-v4.1-flash
       apiKeySecretRef:
         name: agentgateway-client-pantheon
         key: token
