@@ -39,8 +39,6 @@ spec:
     extraEnv:
       - name: GOGC
         value: "25"
-      - name: GOMEMLIMIT
-        value: 600MiB
     hubble:
       enabled: false
     ipam:
