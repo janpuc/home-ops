@@ -25,6 +25,7 @@ spec:
               tag: 0.8.0@sha256:99d45aa611960703d1e753f5b6460567e1f0489925a003e2a7f75c9770d21533
             command: ["python", "-m", "polished", "migrate"]
             env:
+              TZ: Europe/Warsaw
               POLISHED_DB_PATH: &db /data/polished.db
               POLISHED_PUBLIC_URL: &publicUrl https://polished.janpuc.com
               POLISHED_AUTH_MODE: &authMode oidc
@@ -41,6 +42,7 @@ spec:
           app:
             image: *image
             env:
+              TZ: Europe/Warsaw
               POLISHED_DB_PATH: *db
               POLISHED_PUBLIC_URL: *publicUrl
               POLISHED_AUTH_MODE: *authMode

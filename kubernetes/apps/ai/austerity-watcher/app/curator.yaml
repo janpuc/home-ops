@@ -47,7 +47,7 @@ spec:
 #   name: austerity-curator
 # spec:
 #   suspend: false
-#   # k8tz sets every CronJob to Europe/Warsaw, so the schedule is in Warsaw time: twice a day,
+#   # timeZone is set explicitly to Europe/Warsaw, so the schedule is in Warsaw time: twice a day,
 #   # well after the watcher's 00:05 UTC export.
 #   schedule: "0 3,15 * * *"
 #   timeZone: Europe/Warsaw

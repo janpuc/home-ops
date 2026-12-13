@@ -26,6 +26,7 @@ spec:
         containers:
           main:
             env:
+              TZ: Europe/Warsaw
               MEMINI_API_KEY:
                 valueFrom:
                   secretKeyRef:
@@ -97,9 +98,11 @@ spec:
         enabled: true
         cronjob:
           schedule: "0 5 * * *"
+          timeZone: Europe/Warsaw
         containers:
           fsck:
             env:
+              TZ: Europe/Warsaw
               MEMINI_API_KEY:
                 valueFrom:
                   secretKeyRef:

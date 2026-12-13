@@ -20,6 +20,7 @@ spec:
               repository: ghcr.io/drndos/openspoolman
               tag: 0.3.0@sha256:12972ee9741bce9ddcb05aab23623a340ea492837754dc06cf34073c6f49349d
             env:
+              TZ: Europe/Warsaw
               AUTO_SPEND: true
               TRACK_LAYER_USAGE: true
               OPENSPOOLMAN_BASE_URL: https://openspoolman.janpuc.com

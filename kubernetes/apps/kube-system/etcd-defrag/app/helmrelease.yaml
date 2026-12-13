@@ -15,6 +15,7 @@ spec:
         type: cronjob
         cronjob:
           schedule: "@daily"
+          timeZone: Europe/Warsaw
           concurrencyPolicy: Forbid
           successfulJobsHistory: 1
           failedJobsHistory: 1
@@ -23,6 +24,8 @@ spec:
             image:
               repository: ghcr.io/ahrtr/etcd-defrag
               tag: v0.48.0
+            env:
+              TZ: Europe/Warsaw
             args:
               - --endpoints=https://127.0.0.1:2379
               - --cluster

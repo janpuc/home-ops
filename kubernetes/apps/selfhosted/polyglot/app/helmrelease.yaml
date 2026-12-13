@@ -24,6 +24,7 @@ spec:
               - secretRef:
                   name: "{{ .Release.Name }}-oidc-credentials"
             env:
+              TZ: Europe/Warsaw
               POLYGLOT_DB: /data/polyglot.db
               POLYGLOT_PUBLIC_URL: https://polyglot.janpuc.com
               POLYGLOT_AUTH_MODE: oidc

@@ -18,6 +18,7 @@ spec:
               repository: ghcr.io/mealie-recipes/mealie
               tag: v3.32.0@sha256:fcf6e2da559d9cc5f8409218c735a5d95d41ba3dfb1796013807acea8258a112
             env:
+              TZ: Europe/Warsaw
               PUID: 1000
               PGID: 1000
               ALLOW_SIGNUP: "false"

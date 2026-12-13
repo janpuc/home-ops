@@ -15,6 +15,8 @@ spec:
       digest: sha256:9d504836e15d8164753bd326059d069d74ecb8365f6f8002f1f5711f3a5e17b4
     config:
       extraEnv:
+        - name: TZ
+          value: Europe/Warsaw
         - name: RENPLAY_IMAGE_CONCURRENCY
           value: "4"
         # Keep downloads after installing, to test reinstalls.

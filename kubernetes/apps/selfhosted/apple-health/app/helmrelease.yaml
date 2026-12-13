@@ -32,6 +32,8 @@ spec:
               - --influxdb.metricsBucketName=metrics
               - --influxdb.workoutsBucketName=workouts
             env:
+              - name: TZ
+                value: Europe/Warsaw
               - name: INGEST_TOKEN
                 valueFrom:
                   secretKeyRef:
@@ -74,6 +76,8 @@ spec:
               - -flagsAuthKey=$(INGEST_TOKEN)
               - -pprofAuthKey=$(INGEST_TOKEN)
             env:
+              - name: TZ
+                value: Europe/Warsaw
               - name: INGEST_TOKEN
                 valueFrom:
                   secretKeyRef:
