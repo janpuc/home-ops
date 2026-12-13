@@ -12,6 +12,11 @@ spec:
   values:
     config:
       repo: github://janpuc/home-ops
+      extraEnv:
+        - name: GOGC
+          value: "25"
+        - name: GOMEMLIMIT
+          value: 1024MiB
     secret:
       existingSecret: konflate-webhook-token-secret
     httpRoute:
