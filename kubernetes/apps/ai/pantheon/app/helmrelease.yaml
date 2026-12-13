@@ -1,0 +1,81 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pantheon
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: pantheon
+  interval: 1h
+  values:
+    image:
+      repository: ghcr.io/janpuc/pantheon
+      tag: v0.1.0@sha256:85625482b71736a85fe82c7cbcfa23e43357c9ea6c87411cdfc842435fb74b2e
+    database:
+      driver: postgres
+      dsnSecretRef:
+        name: pantheon-postgres-app
+        key: uri
+    persistence:
+      enabled: true
+      storageClass: miroir-fast-local
+      size: 2Gi
+    restate:
+      enabled: true
+      image:
+        repository: docker.io/restatedev/restate
+        tag: "1.8.1"
+      persistence:
+        enabled: true
+        storageClass: miroir-fast-local
+        size: 1Gi
+    worker:
+      driver: k8s-job
+      image: ghcr.io/janpuc/pantheon-worker:v0.1.0@sha256:95e917e17fbfae8014aa5177104862d3ad79fc46fbe0dfd5ff0bd9ba91cbbb6f
+      maxConcurrentRuns: 4
+    gateway:
+      llmUrl: http://agentgateway.ai.svc.cluster.local:8080/v1
+      mcpBaseUrl: http://agentgateway.ai.svc.cluster.local:8081
+      mcpRoutes:
+        - flux
+        - kubectl
+        - kubesearch
+        - prometheus
+        - victoria-logs
+        - home-assistant
+      defaultModel: gemini/gemini-4-neon
+      apiKeySecretRef:
+        name: agentgateway-client-pantheon
+        key: token
+    brain:
+      embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
+      rerankUrl: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
+    auth:
+      mode: oidc
+      tokenSecretRef:
+        name: agentgateway-client-pantheon
+        key: token
+      oidc:
+        issuerUrl: https://id.janpuc.com
+        redirectUrl: https://pantheon.janpuc.com/api/v1/auth/oidc/callback
+        credentialsSecretRef:
+          name: pantheon-oidc-credentials
+          clientIdKey: OIDC_CLIENT_ID
+          clientSecretKey: OIDC_CLIENT_SECRET
+    httpRoute:
+      enabled: true
+      hostnames:
+        - pantheon.janpuc.com
+      parentRefs:
+        - name: envoy-internal
+          namespace: network
+    serviceMonitor:
+      enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+      limits:
+        memory: 1Gi
