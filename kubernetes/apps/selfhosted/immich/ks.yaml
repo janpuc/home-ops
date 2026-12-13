@@ -43,7 +43,10 @@ spec:
       app.kubernetes.io/name: *app
   components:
     - ../../../../components/dragonfly
+    - ../../../../components/gpu
   dependsOn:
+    - name: amd-apu-dra-driver
+      namespace: kube-system
     - name: immich-database
     - name: dragonfly-operator
       namespace: database
@@ -61,6 +64,11 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      GPU_GTT: 384Mi
+      GPU_VRAM: 128Mi
+      GPU_CUS: "0"
+      GPU_VCN: "2"
+      GPU_PRIORITY: batch
   prune: true
   sourceRef:
     kind: GitRepository

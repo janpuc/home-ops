@@ -14,6 +14,10 @@ spec:
       server:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: immich-apu
         initContainers:
           # Immich reads no environment in its config file, so the Pocket ID
           # client's values are written into a copy of the template.
@@ -43,6 +47,7 @@ spec:
             env:
               TZ: Europe/Warsaw
               IMMICH_CONFIG_FILE: /config/immich.json
+              LIBVA_DRIVER_NAME: radeonsi
               IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
               IMMICH_TELEMETRY_INCLUDE: all
               # Envoy runs in the pod network, so client addresses come from
@@ -77,6 +82,8 @@ spec:
                   periodSeconds: 10
                   failureThreshold: 30
             resources:
+              claims:
+                - name: gpu
               requests:
                 cpu: 100m
                 memory: 512Mi
@@ -113,8 +120,8 @@ spec:
                   timeoutSeconds: 5
                   failureThreshold: 5
               readiness: *mlProbes
-            # Every node's GPU is claimed (bge-embedding, bge-reranker, Plex),
-            # so machine learning and video transcoding run on the CPU.
+            # Machine learning stays on CPU (Vega 11 gfx902 lacks solid ROCm ONNX support),
+            # while immich-server uses VAAPI on apu.amd.com for video transcoding.
             # Idles near 160 MiB; models load on demand, up to the limit.
             resources:
               requests:
