@@ -15,6 +15,7 @@ resources:
   - ./manga-maid/ks.yaml
   - ./miru/ks.yaml
   - ./plex/ks.yaml
+  - ./posteryard/ks.yaml
   - ./prowlarr/ks.yaml
   - ./soulsync/ks.yaml
   - ./suwayomi/ks.yaml
