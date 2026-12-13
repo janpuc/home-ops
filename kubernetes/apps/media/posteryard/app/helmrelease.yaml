@@ -23,7 +23,7 @@ spec:
             env:
               TZ: Europe/Warsaw
               DATA_DIR: /data
-              DRY_RUN: "true"
+              DRY_RUN: "false"
               PLEX_URL: http://plex.media.svc.cluster.local:32400
               LIBRARIES: Movies,TV Shows
               LISTEN_PORT: &port 8000
