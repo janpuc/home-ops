@@ -12,8 +12,9 @@ resources:
   - ./namespace.yaml
   - ./apple-health/ks.yaml
   - ./atuin/ks.yaml
+  - ./bentopdf/ks.yaml
+  - ./byparr/ks.yaml
   - ./dawarich/ks.yaml
-  - ./flaresolverr/ks.yaml
   - ./immich/ks.yaml
   - ./mealie/ks.yaml
   - ./medibrowserr/ks.yaml
