@@ -19,7 +19,6 @@ spec:
               tag: v2.8.12@sha256:f96da8c4a347880b891d66aa2ebfa6b63f76277dafcfcdfa40c8e6b92c59ef44
             env:
               TZ: Europe/Warsaw
-              DISABLE_IPV6: "true"
             probes:
               liveness: &probes
                 enabled: true
@@ -74,5 +73,3 @@ spec:
             subPath: cache
           - path: /var/run
             subPath: run
-          - path: /etc/nginx/conf.d
-            subPath: conf.d
