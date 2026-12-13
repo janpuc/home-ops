@@ -31,16 +31,21 @@ apiVersion: v1alpha1
 kind: KubeAPIServerConfig
 certExtraSANs:
   - k8s.janpuc.com
+env:
+  GOGC: "25"
 extraArgs:
   enable-aggregator-routing: "true"
+  event-ttl: 30m
   feature-gates: HPAScaleToZero=true
+  max-mutating-requests-inflight: "100"
+  max-requests-inflight: "200"
 image: registry.k8s.io/kube-apiserver:v1.37.3
 resources:
   requests:
     cpu: 200m
-    memory: 1536Mi
+    memory: 1Gi
   limits:
-    memory: 3Gi
+    memory: 2560Mi
 ---
 apiVersion: v1alpha1
 kind: KubeAuditPolicyConfig
@@ -73,6 +78,8 @@ type: RBAC
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
+env:
+  GOGC: "25"
 extraArgs:
   bind-address: 0.0.0.0
   feature-gates: HPAScaleToZero=true
@@ -108,6 +115,8 @@ image: registry.k8s.io/kube-proxy:v1.37.3
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
+env:
+  GOGC: "25"
 config:
   profiles:
     - schedulerName: default-scheduler
