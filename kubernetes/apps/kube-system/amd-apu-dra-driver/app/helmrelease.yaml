@@ -32,7 +32,7 @@ spec:
       gttSafetyReserveMiB: 128
       vramSystemReserveMiB: 32
       hostRAMHeadroomMiB: 1024
-      criticalRAMMiB: 512
+      criticalRAMMiB: 768
       criticalPSISomeAvg10: 15.0
       vcnSessions: 4
       serviceMonitor:
@@ -42,7 +42,7 @@ spec:
       enabled: true
       replicas: 1
       defaultGTTMiB: 256
-      criticalRAMMiB: 512
+      criticalRAMMiB: 768
       psiThreshold: 15.0
       vcnGTTRatio: 0.85
       leaseBudgetMiB: 1920

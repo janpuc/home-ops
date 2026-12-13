@@ -19,7 +19,7 @@ spec:
   postBuild:
     substitute:
       APP: plex
-      GPU_GTT: 128Mi
+      GPU_GTT: 512Mi
       GPU_VRAM: 128Mi
       GPU_CUS: "0"
       GPU_VCN: "4"
