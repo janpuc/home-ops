@@ -78,14 +78,37 @@ spec:
     route:
       app:
         annotations:
-          external-dns.kubernetes.io/cloudflare-proxied: "false"
-          external-dns.kubernetes.io/target: towonel.janpuc.com
+          # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
+          external-dns.kubernetes.io/controller: none
           gatus.home-operations.com/endpoint: |-
             path: /identity
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:
           - name: envoy-external
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+            filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  remove:
+                    - Range
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /library/streams
+          - backendRefs:
+              - identifier: app
+                port: *port
+      internal:
+        # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+        hostnames:
+          - "{{ .Release.Name }}.janpuc.com"
+        parentRefs:
+          - name: envoy-internal
             namespace: network
         rules:
           - backendRefs:

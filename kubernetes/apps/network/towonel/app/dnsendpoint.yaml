@@ -13,3 +13,10 @@ spec:
       providerSpecific:
         - name: cloudflare/proxied
           value: "false"
+    - dnsName: plex.janpuc.com
+      recordType: CNAME
+      targets:
+        - towonel.janpuc.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
