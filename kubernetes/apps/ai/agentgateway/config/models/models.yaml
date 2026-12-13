@@ -1,0 +1,255 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: local-qwen3-1-7b
+spec:
+  baseURL: http://qwen3-1-7b.ai.svc.cluster.local:8080/v1
+  match:
+    model: local/qwen3-1.7b
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    transformations:
+      - expression: '"qwen3-1.7b"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: gemini-4-neon
+spec:
+  match:
+    model: gemini/gemini-4-neon
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-gemini
+    transformations:
+      - expression: '"gemini-4-neon"'
+        field: model
+  provider: Gemini
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: gemini-4-hydrogen
+spec:
+  match:
+    model: gemini/gemini-4-hydrogen
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-gemini
+    transformations:
+      - expression: '"gemini-4-hydrogen"'
+        field: model
+  provider: Gemini
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: gemini-3-5-flash-lite
+spec:
+  match:
+    model: gemini/gemini-3.5-flash-lite
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-gemini
+    transformations:
+      - expression: '"gemini-3.5-flash-lite"'
+        field: model
+  provider: Gemini
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: anthropic-claude-sonnet-5-5
+spec:
+  match:
+    model: anthropic/claude-sonnet-5-5
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-anthropic
+    transformations:
+      - expression: '"claude-sonnet-5-5"'
+        field: model
+  provider: Anthropic
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: anthropic-claude-haiku-5-5
+spec:
+  match:
+    model: anthropic/claude-haiku-5-5
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-anthropic
+    transformations:
+      - expression: '"claude-haiku-5-5"'
+        field: model
+  provider: Anthropic
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: openai-gpt-6-2-sol
+spec:
+  match:
+    model: openai/gpt-6.2-sol
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-openai
+    transformations:
+      - expression: '"gpt-6.2-sol"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-deepseek-v4-1-flash
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/deepseek-v4.1-flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"deepseek-v4.1-flash"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-qwen3-8-max
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/qwen3.8-max
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"qwen3.8-max"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-qwen3-8-flash
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/qwen3.8-flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"qwen3.8-flash"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: minimax-m3-1-flash
+spec:
+  baseURL: https://api.minimax.io/v1
+  match:
+    model: minimax/MiniMax-M3.1-Flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-minimax
+    transformations:
+      - expression: '"MiniMax-M3.1-Flash"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-deepseek-v4-1-flash
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/deepseek-v4.1-flash
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"deepseek-v4.1-flash"'
+        field: model
+  provider: OpenAI
