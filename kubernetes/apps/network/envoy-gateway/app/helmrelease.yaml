@@ -23,6 +23,11 @@ spec:
               type: GatewayNamespace
     deployment:
       envoyGateway:
+        extraEnv:
+          - name: GOGC
+            value: "25"
+          - name: GOMEMLIMIT
+            value: 256MiB
         resources:
           limits:
             memory: 320Mi

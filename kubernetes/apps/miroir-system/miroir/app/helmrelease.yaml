@@ -37,6 +37,11 @@ spec:
               topologyKey: kubernetes.io/hostname
     drbd:
       alExtents: 6007
+    extraEnv:
+      - name: GOGC
+        value: "25"
+      - name: GOMEMLIMIT
+        value: 100MiB
     groupSnapshots:
       enabled: true
     monitoring:

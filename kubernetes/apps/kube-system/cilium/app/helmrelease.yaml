@@ -36,6 +36,11 @@ spec:
       enabled: true
     envoy:
       enabled: false
+    extraEnv:
+      - name: GOGC
+        value: "25"
+      - name: GOMEMLIMIT
+        value: 600MiB
     hubble:
       enabled: false
     ipam:
@@ -59,6 +64,11 @@ spec:
     localRedirectPolicies:
       enabled: true
     operator:
+      extraEnv:
+        - name: GOGC
+          value: "25"
+        - name: GOMEMLIMIT
+          value: 256MiB
       dashboards:
         enabled: true
       prometheus:
