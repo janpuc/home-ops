@@ -78,8 +78,8 @@ spec:
     route:
       app:
         annotations:
-          external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
-          external-dns.alpha.kubernetes.io/target: towonel.janpuc.com
+          external-dns.kubernetes.io/cloudflare-proxied: "false"
+          external-dns.kubernetes.io/target: towonel.janpuc.com
           gatus.home-operations.com/endpoint: |-
             path: /identity
         hostnames:
