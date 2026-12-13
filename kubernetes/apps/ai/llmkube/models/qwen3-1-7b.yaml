@@ -1,0 +1,107 @@
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: qwen3-1-7b-apu
+  annotations:
+    apu.amd.com/priority: interactive
+spec:
+  metadata:
+    annotations:
+      apu.amd.com/priority: interactive
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: apu.amd.com
+            capacity:
+              requests:
+                gttMemory: 1408Mi
+                vramMemory: 96Mi
+                computeUnits: "6"
+                vcnSessions: "0"
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/model_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen3-1-7b
+spec:
+  format: gguf
+  hardware:
+    accelerator: vulkan
+    gpu:
+      enabled: true
+      layers: 99
+      vendor: amd
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: qwen3-1-7b-apu
+  quantization: Q4_K_M
+  source: https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen3-1-7b
+spec:
+  modelRef: qwen3-1-7b
+  modelCache:
+    claimName: qwen3-1-7b-model-cache-replicated
+  runtime: llamacpp
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b12808@sha256:1ba441f2843f86e99ec64a218c427bd2d391393a73b39b9ec2c2e69a0ae9be4e
+  replicas: 1
+  contextSize: 8192
+  parallelSlots: 2
+  batchSize: 512
+  uBatchSize: 512
+  resources:
+    cpu: 100m
+    memory: 384Mi
+    memoryLimit: 3Gi
+  extraArgs:
+    - --cache-type-k
+    - q8_0
+    - --cache-type-v
+    - q8_0
+    - --flash-attn
+    - "on"
+    - --threads
+    - "4"
+    - --cont-batching
+    - --cache-ram
+    - "0"
+    - --sleep-idle-seconds
+    - "300"
+    - --alias
+    - qwen3-1.7b
+    - --metrics
+  endpoint:
+    port: 8080
+    type: ClusterIP
+  probeOverrides:
+    startup:
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 10
+      failureThreshold: 60
+    liveness:
+      exec:
+        command:
+          - sh
+          - -c
+          - >-
+            curl -sf -m 5 http://localhost:8080/props | grep -q '"is_sleeping":true' ||
+            curl -sf -m 10 -o /dev/null http://localhost:8080/v1/models
+      periodSeconds: 420
+      timeoutSeconds: 20
+      failureThreshold: 2
+    readiness:
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 10
+      failureThreshold: 3
