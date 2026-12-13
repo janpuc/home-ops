@@ -28,3 +28,15 @@ spec:
     requests:
       storage: 2Gi
   storageClassName: miroir-fast
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-1-7b-model-cache-replicated
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 3Gi
+  storageClassName: miroir-fast
