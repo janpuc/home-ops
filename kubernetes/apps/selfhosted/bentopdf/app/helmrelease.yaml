@@ -73,3 +73,5 @@ spec:
             subPath: cache
           - path: /var/run
             subPath: run
+          - path: /etc/nginx/tmp
+            subPath: nginx-tmp
