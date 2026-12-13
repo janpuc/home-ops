@@ -10,6 +10,11 @@ spec:
     name: flux-operator
   interval: 1h
   values:
+    extraEnvs:
+      - name: GOGC
+        value: "25"
+      - name: GOMEMLIMIT
+        value: 360MiB
     resources:
       limits:
         memory: 448Mi
