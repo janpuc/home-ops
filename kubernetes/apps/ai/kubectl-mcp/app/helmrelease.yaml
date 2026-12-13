@@ -1,0 +1,50 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kubectl-mcp
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: kubectl-mcp
+  interval: 1h
+  values:
+    controllers:
+      kubectl-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        serviceAccount:
+          name: kubectl-mcp-readonly
+        pod:
+          automountServiceAccountToken: true
+        containers:
+          app:
+            image:
+              repository: docker.io/rohitghumare64/kubectl-mcp-server
+              tag: 2.0.0@sha256:f1f57aa5d4952f3c49e4d9bb8071a143d0812bdc8253922d51eeca8a2615ea29
+            args:
+              - --transport
+              - streamable-http
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8000"
+              - --read-only
+            env:
+              TZ: Europe/Warsaw
+              MCP_ALLOWED_HOSTS: kubectl-mcp.ai.svc.cluster.local
+              MCP_ALLOW_UNAUTHENTICATED: "true"
+              MCP_K8S_PROVIDER: in-cluster
+              PYTHONUNBUFFERED: "1"
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    service:
+      app:
+        ports:
+          http:
+            port: 8000
