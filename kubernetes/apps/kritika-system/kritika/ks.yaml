@@ -21,7 +21,7 @@ spec:
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+      current: status.conditions.exists(e, (e.type == 'Ready' || e.type == 'Hibernated') && e.status == 'True')
   interval: 1h
   path: ./kubernetes/apps/kritika-system/kritika/database
   prune: true
