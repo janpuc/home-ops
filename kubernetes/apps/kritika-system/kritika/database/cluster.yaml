@@ -4,6 +4,9 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: kritika-postgres
+  annotations:
+    # Hibernated 2026-12-13 while Kritika is paused (keeps PVCs and data intact, set to "off" or remove to resume).
+    cnpg.io/hibernation: "on"
 spec:
   instances: 2
   imageCatalogRef:

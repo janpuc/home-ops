@@ -5,6 +5,8 @@ kind: CronJob
 metadata:
   name: kritika-pgdump
 spec:
+  # Suspended while kritika-postgres is hibernated (PVCs and Kopiur backups stay intact).
+  suspend: true
   # Between litellm's 01:10 dump and immich's 02:20 one, and away from Kopiur's
   # 03:00-04:30 verification window; the next two-hourly snapshot of the dump
   # volume picks it up.
