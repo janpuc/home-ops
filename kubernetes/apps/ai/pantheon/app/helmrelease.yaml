@@ -9,6 +9,7 @@ spec:
     kind: OCIRepository
     name: pantheon
   interval: 1h
+  timeout: 10m
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
