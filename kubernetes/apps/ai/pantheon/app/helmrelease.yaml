@@ -12,7 +12,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v0.1.4@sha256:776efa05bdee9c5d98daee922faa0631f56e702cc959b968c8a9642d6975b52e
+      tag: v0.2.1@sha256:43f7a4a2fee2f42d193fdd01fbab9d4e7eda5f907d73ac0cbb1e2f4924ee96b6
     database:
       driver: postgres
       dsnSecretRef:
@@ -33,8 +33,22 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v0.1.4@sha256:5cad45516333a968feda3fbcbe0652ead71ca54b3cf7e18fa268c108acb07bb3
+      image: ghcr.io/janpuc/pantheon-worker:v0.2.1@sha256:b125adbdda36d4d6b902e00a92c8afaf96a61ffdd23d1aafb3bdfc3d8e164831
       maxConcurrentRuns: 4
+    subscriptionRunner:
+      enabled: true
+      image:
+        repository: ghcr.io/janpuc/pantheon-sub-runner
+        tag: v0.2.1@sha256:0560a75b73cf7a55a663a985bef247273e9e86111f59047beb0a3dcb533d2bf8
+      tokenSecretRef:
+        name: agentgateway-client-pantheon
+        key: token
+      persistence:
+        enabled: true
+        storageClass: miroir-fast-local
+        size: 1Gi
+    notifications:
+      publicUrl: https://pantheon.janpuc.com
     gateway:
       llmUrl: http://agentgateway.ai.svc.cluster.local:8080/v1
       mcpBaseUrl: http://agentgateway.ai.svc.cluster.local:8081
