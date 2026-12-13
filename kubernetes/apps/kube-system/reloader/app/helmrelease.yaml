@@ -15,6 +15,9 @@ spec:
       enableHA: true
       deployment:
         replicas: 1
+        env:
+          open:
+            GOGC: "25"
       readOnlyRootFileSystem: true
       podMonitor:
         enabled: true

@@ -11,11 +11,21 @@ spec:
   interval: 1h
   values:
     leaderElect: true
+    extraEnv:
+      - name: GOGC
+        value: "25"
+      - name: GOMEMLIMIT
+        value: 80MiB
     serviceMonitor:
       enabled: true
     grafanaDashboard:
       enabled: true
     certController:
+      extraEnv:
+        - name: GOGC
+          value: "25"
+        - name: GOMEMLIMIT
+          value: 128MiB
       resources:
         requests:
           cpu: 10m
@@ -25,6 +35,11 @@ spec:
       serviceMonitor:
         enabled: true
     webhook:
+      extraEnv:
+        - name: GOGC
+          value: "25"
+        - name: GOMEMLIMIT
+          value: 180MiB
       replicaCount: 2
       resources:
         requests:
