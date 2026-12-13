@@ -12,7 +12,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v0.1.2@sha256:c7e663bc0c3c57ba3ea5e7180a2537a91f187d4749a004e8b0cbd333b71ed16b
+      tag: v0.1.4@sha256:776efa05bdee9c5d98daee922faa0631f56e702cc959b968c8a9642d6975b52e
     database:
       driver: postgres
       dsnSecretRef:
@@ -33,7 +33,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v0.1.2@sha256:657d28824606fa82daadf2f9742b48f5356b8f6dd71ab0eac20c91e95fd7539a
+      image: ghcr.io/janpuc/pantheon-worker:v0.1.4@sha256:5cad45516333a968feda3fbcbe0652ead71ca54b3cf7e18fa268c108acb07bb3
       maxConcurrentRuns: 4
     gateway:
       llmUrl: http://agentgateway.ai.svc.cluster.local:8080/v1
