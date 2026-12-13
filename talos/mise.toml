@@ -9,7 +9,7 @@ confirm = { message = "Apply Talos config to {{ usage.node }}?", default = "no" 
 run = '''
 eval "args=(${usage_args:-})"
 config="$(mise run //talos:render-config "$usage_node")"
-printf '%s\n' "$config" | talosctl -n "$usage_node" apply-config -f /dev/stdin "${args[@]}"
+printf '%s\n' "$config" | talosctl -n "$usage_node" apply-config -f /dev/stdin ${args[@]+"${args[@]}"}
 '''
 
 [tasks.download-image]
@@ -62,7 +62,7 @@ arg "[args]" var=#true help="Extra arguments for talosctl reset"
 confirm = { message = "Reset node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --system-labels-to-wipe u-local-hostpath --graceful=false "${args[@]}"
+talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --graceful=false ${args[@]+"${args[@]}"}
 '''
 
 [tasks.shutdown-node]
@@ -75,7 +75,7 @@ arg "[args]" var=#true help="Extra arguments for talosctl shutdown"
 confirm = { message = "Shutdown node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" shutdown --force "${args[@]}"
+talosctl -n "$usage_node" shutdown --force ${args[@]+"${args[@]}"}
 '''
 
 [tasks.upgrade-k8s]
@@ -98,7 +98,7 @@ confirm = { message = "Upgrade node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
 image="$(mise run //talos:machine-image "$usage_node")"
-talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
+talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m ${args[@]+"${args[@]}"}
 '''
 
 [tasks.schematic-file]
