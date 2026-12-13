@@ -34,6 +34,8 @@ spec:
             - name: http
               containerPort: 8080
           env:
+            - name: TZ
+              value: Europe/Warsaw
             - name: POLYGLOT_ASR_CPU_THREADS
               value: "2"
           resources:

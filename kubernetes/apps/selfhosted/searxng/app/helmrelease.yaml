@@ -26,6 +26,7 @@ spec:
               repository: ghcr.io/searxng/searxng
               tag: 2026.11.2-d138f443b@sha256:9f59681775ba8d99744796e161d46dfecc771b972572edddb31d92dcfafc12b7
             env:
+              TZ: Europe/Warsaw
               SEARXNG_BASE_URL: https://search.janpuc.com
               SEARXNG_PORT: &httpPort 8080
               SEARXNG_VALKEY_URL: "redis://searxng-dragonfly.selfhosted.svc.cluster.local:6379"

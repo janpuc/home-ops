@@ -22,6 +22,7 @@ spec:
               repository: mirror.gcr.io/cloudflare/cloudflared
               tag: 2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
             env:
+              TZ: Europe/Warsaw
               NO_AUTOUPDATE: true
               TUNNEL_METRICS: 0.0.0.0:8080
               TUNNEL_POST_QUANTUM: true

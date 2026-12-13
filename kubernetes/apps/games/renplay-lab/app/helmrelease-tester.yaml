@@ -26,6 +26,7 @@ spec:
               tag: latest@sha256:e0713bed827e9701bd09ba33e1f96c5ee9fa3c9daaef5240c1d1264f8fbfaccd
             command: ["node", "tester/server.mjs"]
             env:
+              TZ: Europe/Warsaw
               PORT: "8080"
               GAMES_DIR: /games
               HOME: /tmp

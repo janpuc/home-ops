@@ -18,6 +18,7 @@ spec:
               repository: ghcr.io/pullaf/manga-maid
               tag: 2.2.1@sha256:9ad682310ecb396156e8e316d351d563c0ca9316c7b245941f417a95cbeceec1
             env:
+              TZ: Europe/Warsaw
               SYNC_CRON: "0 */6 * * *"
               DEFAULT_LANGUAGE: en
               SUWAYOMI_URL: http://suwayomi.media.svc.cluster.local
