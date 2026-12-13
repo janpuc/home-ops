@@ -35,6 +35,8 @@ spec:
                           memory: 32Mi
                         limits:
                           memory: 128Mi
+      envoyPDB:
+        minAvailable: 1
       envoyService:
         externalTrafficPolicy: Cluster
   shutdown:
@@ -134,7 +136,7 @@ spec:
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
-  name: envoy
+  name: envoy-internal
 spec:
   compressor:
     - type: Zstd
@@ -148,9 +150,55 @@ spec:
     retryOn:
       triggers:
         - reset-before-request
-  targetSelectors:
+  targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
+      name: envoy-internal
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
+  timeout:
+    http:
+      connectionIdleTimeout: 4s
+      requestTimeout: 0s
+      streamIdleTimeout: 1h
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: envoy-external
+spec:
+  compressor:
+    - type: Zstd
+      zstd: {}
+    - type: Brotli
+      brotli: {}
+    - type: Gzip
+      gzip: {}
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        # Per-client-IP rate limit on public routes (600 req/min per route per IP):
+        # generous enough for Immich timeline bursts and Plex HLS, blocks naive floods.
+        - clientSelectors:
+            - sourceCIDR:
+                type: Distinct
+                value: 0.0.0.0/0
+          limit:
+            requests: 600
+            unit: Minute
+  retry:
+    numRetries: 2
+    retryOn:
+      triggers:
+        - reset-before-request
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
   tcpKeepalive:
     idleTime: 60s
     interval: 10s
