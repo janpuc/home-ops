@@ -155,10 +155,25 @@ spec:
           - port: metrics-ms
     route:
       app:
+        annotations:
+          external-dns.kubernetes.io/controller: none
         hostnames:
           - photos.janpuc.com
         parentRefs:
           - name: envoy-external
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - identifier: server
+                port: *port
+      internal:
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - photos.janpuc.com
+        parentRefs:
+          - name: envoy-internal
             namespace: network
             sectionName: https
         rules:
