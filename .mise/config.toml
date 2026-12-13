@@ -1,3 +1,4 @@
+min_version = "2026.11.3"
 monorepo_root = true
 
 [env]
@@ -52,7 +53,7 @@ arg "[args]" var=#true help="Extra arguments for minijinja-cli"
 '''
 run = '''
 eval "args=(${usage_args:-})"
-minijinja-cli "$usage_file" "${args[@]}" | op inject
+minijinja-cli "$usage_file" ${args[@]+"${args[@]}"} | op inject
 '''
 
 [task_config]
