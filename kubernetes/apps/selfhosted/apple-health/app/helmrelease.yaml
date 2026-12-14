@@ -59,7 +59,7 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/victoriametrics/victoria-metrics
-              tag: v1.155.0@sha256:f60dc268b54ecf87f6e09d740c2b732838aa9193090cc741417c9f6386a130df
+              tag: v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
             args:
               - -storageDataPath=/storage
               - -httpListenAddr=:8428
