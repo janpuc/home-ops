@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v0.4.1@sha256:dc0359fc46154ba153d6b0be046174aa16113e65fe4f6c407b1e4b9c8db10b11
+      tag: v0.5.0@sha256:69f8bd18a7b999ae38118cbbdd4ec4d7cc7232a90bf38607973de156a38a3f70
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v0.4.1@sha256:aaad8a5c35fe8c36631718d25148207aa7097a92b459bf05580c1289d9964808
+      image: ghcr.io/janpuc/pantheon-worker:v0.5.0@sha256:286e45e6edc06e391517ea279355d652313ee4b0ce5b574f44aed0bfbd650347
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -42,9 +42,17 @@ spec:
       maxConcurrentRuns: 4
     subscriptionRunner:
       enabled: true
+      models:
+        - sub/google-ai-ultra/gemini-4-neon
+        - sub/google-ai-ultra/gemini-4-hydrogen
+        - sub/google-ai-ultra/gemini-4-carbon
+        - sub/google-ai-ultra/gemini-3.5-flash-lite
+        - sub/claude/claude-opus-5-5
+        - sub/claude/claude-sonnet-5-5
+        - sub/codex/gpt-6.3-astra
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v0.4.1@sha256:e11fb2158080874df6d5c2d199103284a0b706f3b9dcadd0dddd361fad9f5f89
+        tag: v0.5.0@sha256:54e5fadf731a29387a5de8c51727e52a8f7b7355e6826cdd65fa782ad1f18ee0
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
