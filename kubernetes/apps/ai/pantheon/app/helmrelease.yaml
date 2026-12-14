@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.16.1@sha256:5a3eff61fdea50d681a8487191d3739fdc161f49441de814ff9145ec62ca7486
+      tag: v1.16.2@sha256:3231809190e4c7b07b0c9a506309087752b997726fcfee194d5f958d5fddaf46
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.16.1@sha256:8511f395df84d7218096a91a63ddb00d1b14d4e50f6fa1c5fa79d9eb99800aa0
+      image: ghcr.io/janpuc/pantheon-worker:v1.16.2@sha256:2664c7cbdc8354cddc960eaeb4c358a09931b3348c468628d9c30a53157dfb85
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
