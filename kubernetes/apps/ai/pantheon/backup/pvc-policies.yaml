@@ -1,0 +1,92 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: pantheon-data
+  annotations:
+    kopiur.home-operations.com/allow-identity-change: "true"
+spec:
+  compression:
+    compressor: zstd
+  copyMethod: Direct
+  errorHandling:
+    ignoreDirErrors: false
+  repository:
+    kind: ClusterRepository
+    name: nas
+  retention:
+    keepDaily: 7
+    keepHourly: 24
+    keepMonthly: 6
+    keepWeekly: 4
+  sources:
+    - pvc:
+        name: pantheon-data
+  verification:
+    deep:
+      schedule:
+        cron: H 5 1 * *
+    quick:
+      fileParallelism: 4
+      schedule:
+        cron: H 3 * * *
+        jitter: 30m
+  volumeSnapshotClassName: miroir
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotschedule_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: pantheon-data
+spec:
+  policyRef:
+    name: pantheon-data
+  schedule:
+    cron: H */2 * * *
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotpolicy_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: pantheon-sub-runner-auth
+  annotations:
+    kopiur.home-operations.com/allow-identity-change: "true"
+spec:
+  compression:
+    compressor: zstd
+  copyMethod: Direct
+  errorHandling:
+    ignoreDirErrors: false
+  repository:
+    kind: ClusterRepository
+    name: nas
+  retention:
+    keepDaily: 7
+    keepHourly: 24
+    keepMonthly: 6
+    keepWeekly: 4
+  sources:
+    - pvc:
+        name: pantheon-sub-runner-auth
+  verification:
+    deep:
+      schedule:
+        cron: H 5 1 * *
+    quick:
+      fileParallelism: 4
+      schedule:
+        cron: H 3 * * *
+        jitter: 30m
+  volumeSnapshotClassName: miroir
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshotschedule_v1alpha1.json
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: pantheon-sub-runner-auth
+spec:
+  policyRef:
+    name: pantheon-sub-runner-auth
+  schedule:
+    cron: H */2 * * *
