@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.1.0@sha256:6af72dc7edcc6f69b2866fa6bcf00401bd27097cdf1d6ef31520336899ee4fc0
+      tag: v1.1.1@sha256:bb3a6c6683aecc772bb6d41969728e3542570d1205824b29feed6815c08c87eb
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.1.0@sha256:2e24019dd0baa193cfc880883ff199eb4aacdadd85c730cee00a615f6ada2b72
+      image: ghcr.io/janpuc/pantheon-worker:v1.1.1@sha256:9d8e70e0f1943fe06e5ebf07135d11f867d952e76fb041ff0c7102a10079a0a6
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -54,7 +54,7 @@ spec:
         - sub/codex/gpt-6.3-astra
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.1.0@sha256:dd1712aa9ec850f5f67905649fceef86db4c073e881bff3c51f52d837842f4d5
+        tag: v1.1.1@sha256:bb7d718bbaa02fd2b48c0ee28a5980a2a91d93502ed3b0ef355484c7ad91a026
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
