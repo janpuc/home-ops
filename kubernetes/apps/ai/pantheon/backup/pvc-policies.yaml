@@ -12,11 +12,12 @@ spec:
   copyMethod: Direct
   errorHandling:
     ignoreDirErrors: false
+  # pantheond runs as 65532:65532 and writes 0640 artifacts. The mover stays
+  # UID 1000 for the NAS repository and gains group 65532 to read the PVC.
   mover:
     podSecurityContext:
-      runAsUser: 65532
-      runAsGroup: 65532
-      fsGroup: 65532
+      supplementalGroups:
+        - 65532
   repository:
     kind: ClusterRepository
     name: nas
