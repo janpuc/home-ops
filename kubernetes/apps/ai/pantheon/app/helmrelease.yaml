@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.3.0@sha256:6d8edde58185285b5e51f2ba559efcd1c2249eaf864e7d5995890b99bd7efa28
+      tag: v1.4.1@sha256:f242288b8326a73e40308ac3a712e7bf9c33279d91b1dfcb3001c0a69707b678
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.3.0@sha256:76166bd33e47376693c4c5bbe09ae9db69c87ff69de3ec50aa7abbab9452b832
+      image: ghcr.io/janpuc/pantheon-worker:v1.4.1@sha256:c763df0b1739d777da6013dc8d5dc7d10406be504553fb4ce7bbce0f7a95eedf
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -54,7 +54,7 @@ spec:
         - sub/codex/gpt-6.3-astra
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.3.0@sha256:5ed82340b07690dbd26e9330efa912d19cb247677ff6788fe7e74c9c95d52c46
+        tag: v1.4.1@sha256:4b631c0aab4e1f718aadbfbdee71ebe84128f9316eccf33de498d90e39274425
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -84,7 +84,7 @@ spec:
         - prometheus
         - victoria-logs
         - home-assistant
-      defaultModel: gemini/gemini-4-neon
+      defaultModel: sub/agy/gemini-4-neon
       models:
         - local/qwen3-1.7b
         - gemini/gemini-4-neon
