@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.11.0@sha256:f2334bf5e295715054dbec716cb65b6ad8c670afa9d62f125e79e369561ffcf3
+      tag: v1.12.0@sha256:f3b25a5e6386755c547f652944fa1a44c845a2bfca097812a8147b12b01bf962
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.11.0@sha256:2e1cb94caa6d1c3a5eb989754bcbd4bd7939ad20f0c184fa2dc39afa841fb985
+      image: ghcr.io/janpuc/pantheon-worker:v1.12.0@sha256:c26c20e538e5ede56c729474540b7619b285d87ea6a9863890da803c200a246d
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -143,7 +143,9 @@ spec:
       microTask: local/qwen3-1.7b
     brain:
       embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
+      embedModel: bge-embedding-m3
       rerankUrl: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
+      rerankModel: bge-reranker-v2-m3
     auth:
       mode: oidc
       tokenSecretRef:
