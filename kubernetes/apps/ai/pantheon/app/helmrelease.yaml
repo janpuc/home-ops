@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.15.1@sha256:3d2c9e435abc0014d77bc8cc2f9c696c9248ad325fb31697e924d7cea46bd254
+      tag: v1.16.0@sha256:f9c8609a73d7ec5c44426040e4cee0735db9f174e5b5777f3875c84ce7503752
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.15.1@sha256:c0819434da769a32a1988e165259bb085d4de0f2765cb176f412a5e4f32c57dc
+      image: ghcr.io/janpuc/pantheon-worker:v1.16.0@sha256:f24ec22d826382a6e53d466d2abbc4fbdb8a5beeb5ff75adc2f0bddb219af72a
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -93,9 +93,6 @@ spec:
         - anthropic/claude-sonnet-5-5
         - anthropic/claude-haiku-5-5
         - openai/gpt-6.2-sol
-        - alibaba/deepseek-v4.1-flash
-        - alibaba/qwen3.8-max
-        - alibaba/qwen3.8-flash
         - minimax/MiniMax-M3.1-Flash
         - opencode-go/deepseek-v4.1-flash
       apiKeySecretRef:
@@ -114,13 +111,11 @@ spec:
           - gemini/gemini-4-neon
           - anthropic/claude-sonnet-5-5
           - openai/gpt-6.2-sol
-          - alibaba/deepseek-v4.1-flash
       fast:
-        primary: alibaba/qwen3.8-flash
+        primary: gemini/gemini-3.5-flash-lite
         fallbacks:
           - sub/google-ai-ultra/gemini-3.5-flash-lite
           - minimax/MiniMax-M3.1-Flash
-          - gemini/gemini-3.5-flash-lite
           - opencode-go/deepseek-v4.1-flash
           - local/qwen3-1.7b
       deep:
