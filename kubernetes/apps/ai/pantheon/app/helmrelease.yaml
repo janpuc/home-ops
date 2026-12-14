@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.7.0@sha256:6893a04aadeb7aaab2584a589c3eab311f89767f356e9b4a2d7e5b6b4cd377a4
+      tag: v1.8.0@sha256:13025afb08984b6b6e77e7fd05d43e082ab45da76cf0c8ea57c299972ad55bf3
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v1.7.0@sha256:9d5a0d4fb7c48e511c2b63dfc486a5de7c2d9bec67c002ca51c9f7b1163d0342
+      image: ghcr.io/janpuc/pantheon-worker:v1.8.0@sha256:4df8090e03a9d7f190987eae3e39434b7f30eded33e2ced9634ba52b2c25c208
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -101,6 +101,46 @@ spec:
       apiKeySecretRef:
         name: agentgateway-client-pantheon
         key: token
+    roles:
+      chat:
+        primary: sub/agy/gemini-4-neon
+        fallbacks: []
+      code:
+        primary: sub/agy/gemini-4-neon
+        fallbacks:
+          - sub/codex/gpt-6.3-astra
+          - sub/claude/claude-sonnet-5-5
+          - sub/google-ai-ultra/gemini-4-neon
+          - gemini/gemini-4-neon
+          - anthropic/claude-sonnet-5-5
+          - openai/gpt-6.2-sol
+          - alibaba/deepseek-v4.1-flash
+      fast:
+        primary: alibaba/qwen3.8-flash
+        fallbacks:
+          - sub/google-ai-ultra/gemini-3.5-flash-lite
+          - minimax/MiniMax-M3.1-Flash
+          - gemini/gemini-3.5-flash-lite
+          - opencode-go/deepseek-v4.1-flash
+          - local/qwen3-1.7b
+      deep:
+        primary: sub/claude/claude-opus-5-5
+        fallbacks:
+          - sub/agy/gemini-4-neon
+          - sub/codex/gpt-6.3-astra
+          - gemini/gemini-4-neon
+          - anthropic/claude-sonnet-5-5
+          - openai/gpt-6.2-sol
+      review:
+        enabled: false
+        primary: sub/claude/claude-sonnet-5-5
+        fallbacks:
+          - sub/codex/gpt-6.3-astra
+          - sub/agy/gemini-4-neon
+          - anthropic/claude-sonnet-5-5
+          - openai/gpt-6.2-sol
+          - gemini/gemini-4-neon
+      microTask: local/qwen3-1.7b
     brain:
       embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
       rerankUrl: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
