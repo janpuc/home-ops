@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v0.5.2@sha256:fab4421732dda5f3f8a0ef70c658fe0ba542ecb64db3807537cc62fe40777b53
+      tag: v0.6.0@sha256:e3bbb1393b35dbee64dc59128c05fe551cff5408d156d5809854c5890bae19a7
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: k8s-job
-      image: ghcr.io/janpuc/pantheon-worker:v0.5.2@sha256:e586efe2a6841a24079974fd77acc82aaa391426088b1fa43cd5c9fc5ea02084
+      image: ghcr.io/janpuc/pantheon-worker:v0.6.0@sha256:fac167398cf93ccb1e542feeb87b276e41873107c7525a32a49d1f0a6b38d799
       toolCache:
         enabled: true
         storageClass: miroir-fast-local
@@ -54,7 +54,7 @@ spec:
         - sub/codex/gpt-6.3-astra
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v0.5.2@sha256:4875dbd3cc1134bdb2578784462abcc481a215dac2625a282b3625ee0ea3bdf1
+        tag: v0.6.0@sha256:7cda88a7d45bf3ce7b7c6f19fd0548471f8922d6d3ec6f554a82cc2e0aa4ea35
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -64,6 +64,14 @@ spec:
         size: 1Gi
     notifications:
       publicUrl: https://pantheon.janpuc.com
+    quotaProbes:
+      refreshMinutes: 5
+      minimaxApiKeySecretRef:
+        name: agentgateway-minimax
+        key: Authorization
+      opencodeApiKeySecretRef:
+        name: agentgateway-opencode
+        key: Authorization
     gateway:
       llmUrl: http://agentgateway.ai.svc.cluster.local:8080/v1
       mcpBaseUrl: http://agentgateway.ai.svc.cluster.local:8081
