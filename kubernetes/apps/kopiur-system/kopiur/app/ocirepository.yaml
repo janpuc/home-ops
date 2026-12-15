@@ -10,5 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.11.2
+    # Note: patch bump 0.11.2 -> 0.11.6; upstream diff shows no chart value/schema or env migrations needed.
+    tag: 0.11.6
   url: oci://ghcr.io/home-operations/charts/kopiur
