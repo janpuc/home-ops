@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 1.16.8
-    digest: sha256:8d78257b5c81705eeb331f7e5f27ae4729fbec81e098b08e2b852fcc6c10f2d4
+    tag: 1.16.9
+    digest: sha256:dd420a7262a59f2ff8f2c7231d96a6daf76c0787444569ef4a4f9c629ed01a8a
   url: oci://ghcr.io/janpuc/charts/pantheon
