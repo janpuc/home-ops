@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.35.1@sha256:99029960bc4f17d0aa22cfd3582647b7e07c314b90900c553c26f6c3807d77a1
+      tag: v1.36.0@sha256:5dff602a00f36bcc84e15f8aee39d92e0444b887bfaf9c8dcac02d1479e0f924
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.35.1@sha256:935a270ead24ca8dce33c61aced567619125e48871b96d944b140c4c47d9f4bf
+      image: ghcr.io/janpuc/pantheon-worker:v1.36.0@sha256:e551b75de1bd7648734e19dd80b5311f568c0cdd811a5269771260c0599f42cc
       landlock: true
       toolCache:
         enabled: true
@@ -68,7 +68,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.35.1@sha256:3098dd503efd712cec4a4e3171be2c038e2d8df11f75b0c1f8399998c95ffb85
+        tag: v1.36.0@sha256:1e745af832b230521330ac6f3e8876a49db6a3b1906c9b4a974582f8234338b4
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -76,6 +76,12 @@ spec:
         enabled: true
         storageClass: miroir-fast-local
         size: 1Gi
+      resources:
+        requests:
+          cpu: 50m
+          memory: 768Mi
+        limits:
+          memory: 3Gi
     notifications:
       publicUrl: https://pantheon.janpuc.com
       webPush:
@@ -114,30 +120,43 @@ spec:
         key: token
     models:
       - id: sub/claude/claude-fable-5-2
+        displayName: fable-5.2
         tier: frontier
       - id: sub/codex/gpt-6.3-astra
+        displayName: astra-6.3
         tier: frontier
       - id: sub/google-ai-ultra/gemini-4-carbon
+        displayName: carbon-4
         tier: frontier
       - id: sub/codex/gpt-6.2-sol
+        displayName: sol-6.2
         tier: workhorse
       - id: opencode-go/deepseek-v4.1-flash
+        displayName: deepseek-flash
         tier: workhorse
       - id: sub/agy/gemini-4-neon
+        displayName: neon-4
         tier: workhorse
       - id: sub/claude/claude-opus-5-5
+        displayName: opus-5.5
         tier: workhorse
       - id: minimax/MiniMax-M3.1-Flash
+        displayName: minimax-flash
         tier: fast
       - id: sub/agy/gemini-4-hydrogen
+        displayName: hydrogen-4
         tier: fast
       - id: sub/claude/claude-sonnet-5-5
+        displayName: sonnet-5.5
         tier: fast
       - id: sub/google-ai-ultra/gemini-3.5-flash-lite
+        displayName: flash-lite ultra
         tier: fast
       - id: gemini/gemini-3.5-flash-lite
+        displayName: flash-lite api
         tier: fast
       - id: local/qwen3-1.7b
+        displayName: qwen3 local
         tier: micro
     roles:
       chat:
@@ -200,6 +219,9 @@ spec:
       enabled: true
     grafanaDashboard:
       enabled: true
+    extraEnv:
+      - name: PANTHEON_DEFAULT_TIMEZONE
+        value: Europe/Warsaw
     resources:
       requests:
         cpu: 50m
