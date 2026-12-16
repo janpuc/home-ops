@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.34.0@sha256:b79a6bb418ab206800e160d683a148ffbc91033ebca2f256675f5d78c7a37907
+      tag: v1.35.0@sha256:c117dc37c46dd1f4cfb5d2a984f39fbade00cd6e091cd01f2447175c88d70686
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.34.0@sha256:a06ba5cd6d995e494b11173193f915ab50f4b486634f2e19e768f50dea3ac044
+      image: ghcr.io/janpuc/pantheon-worker:v1.35.0@sha256:075e50c315c0ff3da26177acb7d7f14c0eaf29e8c2c226a43168af68a417d680
       landlock: true
       toolCache:
         enabled: true
@@ -61,12 +61,14 @@ spec:
         - sub/google-ai-ultra/gemini-4-hydrogen
         - sub/google-ai-ultra/gemini-4-carbon
         - sub/google-ai-ultra/gemini-3.5-flash-lite
+        - sub/claude/claude-fable-5-2
         - sub/claude/claude-opus-5-5
         - sub/claude/claude-sonnet-5-5
         - sub/codex/gpt-6.3-astra
+        - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.34.0@sha256:6d4d7c55f1e24539032ab433b208e0a3077ee2b8b090765ad67bc1da8e267c93
+        tag: v1.35.0@sha256:24d2349a4ef5b581ccaa41b100c07d1285a58b78a669c0253e97c907a8085402
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -115,38 +117,32 @@ spec:
         primary: sub/agy/gemini-4-neon
         fallbacks: []
       code:
-        primary: sub/agy/gemini-4-neon
+        primary: sub/codex/gpt-6.2-sol
         fallbacks:
-          - sub/codex/gpt-6.3-astra
-          - sub/claude/claude-sonnet-5-5
-          - sub/google-ai-ultra/gemini-4-neon
-          - gemini/gemini-4-neon
-          - anthropic/claude-sonnet-5-5
-          - openai/gpt-6.2-sol
-      fast:
-        primary: gemini/gemini-3.5-flash-lite
-        fallbacks:
-          - sub/google-ai-ultra/gemini-3.5-flash-lite
-          - minimax/MiniMax-M3.1-Flash
           - opencode-go/deepseek-v4.1-flash
-          - local/qwen3-1.7b
-      deep:
-        primary: sub/claude/claude-opus-5-5
-        fallbacks:
           - sub/agy/gemini-4-neon
+          - sub/claude/claude-opus-5-5
+          - sub/agy/gemini-4-hydrogen
+          - sub/claude/claude-sonnet-5-5
+      fast:
+        primary: opencode-go/deepseek-v4.1-flash
+        fallbacks:
+          - minimax/MiniMax-M3.1-Flash
+          - sub/agy/gemini-4-hydrogen
+          - sub/google-ai-ultra/gemini-3.5-flash-lite
+          - gemini/gemini-3.5-flash-lite
+      deep:
+        primary: sub/claude/claude-fable-5-2
+        fallbacks:
           - sub/codex/gpt-6.3-astra
-          - gemini/gemini-4-neon
-          - anthropic/claude-sonnet-5-5
-          - openai/gpt-6.2-sol
+          - sub/google-ai-ultra/gemini-4-carbon
+          - sub/claude/claude-opus-5-5
       review:
         enabled: false
-        primary: sub/claude/claude-sonnet-5-5
+        primary: sub/claude/claude-opus-5-5
         fallbacks:
-          - sub/codex/gpt-6.3-astra
+          - sub/codex/gpt-6.2-sol
           - sub/agy/gemini-4-neon
-          - anthropic/claude-sonnet-5-5
-          - openai/gpt-6.2-sol
-          - gemini/gemini-4-neon
       microTask: local/qwen3-1.7b
     brain:
       embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
@@ -173,6 +169,8 @@ spec:
         - name: envoy-internal
           namespace: network
     serviceMonitor:
+      enabled: true
+    grafanaDashboard:
       enabled: true
     resources:
       requests:
