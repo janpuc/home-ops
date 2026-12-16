@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.36.0@sha256:5dff602a00f36bcc84e15f8aee39d92e0444b887bfaf9c8dcac02d1479e0f924
+      tag: v1.36.1@sha256:f731309a79c6698d0198f01e84c1e02cfe8db8d6e3fdd8b4b2686dede56dd32b
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.36.0@sha256:e551b75de1bd7648734e19dd80b5311f568c0cdd811a5269771260c0599f42cc
+      image: ghcr.io/janpuc/pantheon-worker:v1.36.1@sha256:8e6d202d0ca5324b6a23b756c4e387a5e9b27f3a7af306850768d04660f5de65
       landlock: true
       toolCache:
         enabled: true
@@ -68,7 +68,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.36.0@sha256:1e745af832b230521330ac6f3e8876a49db6a3b1906c9b4a974582f8234338b4
+        tag: v1.36.1@sha256:703ba9f170c49263a87caf484391f0c2016c3903b9a9a9a727b189914b3a7449
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -219,6 +219,7 @@ spec:
       enabled: true
     grafanaDashboard:
       enabled: true
+    selectorIncludesComponent: true
     extraEnv:
       - name: PANTHEON_DEFAULT_TIMEZONE
         value: Europe/Warsaw
