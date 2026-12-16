@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.35.0@sha256:c117dc37c46dd1f4cfb5d2a984f39fbade00cd6e091cd01f2447175c88d70686
+      tag: v1.35.1@sha256:99029960bc4f17d0aa22cfd3582647b7e07c314b90900c553c26f6c3807d77a1
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.35.0@sha256:075e50c315c0ff3da26177acb7d7f14c0eaf29e8c2c226a43168af68a417d680
+      image: ghcr.io/janpuc/pantheon-worker:v1.35.1@sha256:935a270ead24ca8dce33c61aced567619125e48871b96d944b140c4c47d9f4bf
       landlock: true
       toolCache:
         enabled: true
@@ -68,7 +68,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.35.0@sha256:24d2349a4ef5b581ccaa41b100c07d1285a58b78a669c0253e97c907a8085402
+        tag: v1.35.1@sha256:3098dd503efd712cec4a4e3171be2c038e2d8df11f75b0c1f8399998c95ffb85
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -112,6 +112,33 @@ spec:
       apiKeySecretRef:
         name: agentgateway-client-pantheon
         key: token
+    models:
+      - id: sub/claude/claude-fable-5-2
+        tier: frontier
+      - id: sub/codex/gpt-6.3-astra
+        tier: frontier
+      - id: sub/google-ai-ultra/gemini-4-carbon
+        tier: frontier
+      - id: sub/codex/gpt-6.2-sol
+        tier: workhorse
+      - id: opencode-go/deepseek-v4.1-flash
+        tier: workhorse
+      - id: sub/agy/gemini-4-neon
+        tier: workhorse
+      - id: sub/claude/claude-opus-5-5
+        tier: workhorse
+      - id: minimax/MiniMax-M3.1-Flash
+        tier: fast
+      - id: sub/agy/gemini-4-hydrogen
+        tier: fast
+      - id: sub/claude/claude-sonnet-5-5
+        tier: fast
+      - id: sub/google-ai-ultra/gemini-3.5-flash-lite
+        tier: fast
+      - id: gemini/gemini-3.5-flash-lite
+        tier: fast
+      - id: local/qwen3-1.7b
+        tier: micro
     roles:
       chat:
         primary: sub/agy/gemini-4-neon
@@ -144,6 +171,7 @@ spec:
           - sub/codex/gpt-6.2-sol
           - sub/agy/gemini-4-neon
       microTask: local/qwen3-1.7b
+      escalateToFrontier: gate
     brain:
       embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
       embedModel: bge-embedding-m3
