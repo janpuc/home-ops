@@ -84,6 +84,11 @@ spec:
           memory: 768Mi
         limits:
           memory: 3Gi
+    git:
+      provider: github
+      tokenSecretRef:
+        name: pantheon-github
+        key: GITHUB_TOKEN
     notifications:
       publicUrl: https://pantheon.janpuc.com
       webPush:
