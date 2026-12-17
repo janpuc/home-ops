@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.36.5@sha256:7f7feecd1ca98edf803fb634f6929717abc68ea3f7070d36249460b2be0e673c
+      tag: v1.36.6@sha256:ed41ba5208d0cd769d89c8db0e9133fe6d1f46f01ce72eb7f3e8a6e4c909333d
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.36.5@sha256:f775a319e7f75a8209f3085369d8f2b86cf90a27af713720950f92d43693424f
+      image: ghcr.io/janpuc/pantheon-worker:v1.36.6@sha256:f92d2673dea35a8574f98149b508ff2f8eab19a0e17fdebd599b1de57cb273ad
       landlock: true
       toolCache:
         enabled: true
@@ -70,7 +70,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.36.5@sha256:d5046cabbffba7acbdd723f8698293d8987bfd025aa4293d7b1f5972bb7220aa
+        tag: v1.36.6@sha256:a7a22470d8ae163d4448ee76f2950a636b19b4ed1474efc4d925f49a01e32c5f
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
