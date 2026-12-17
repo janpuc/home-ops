@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v1.36.2@sha256:20826df2855521dc6cd3914595fb1bb09f75e49f7156f81971253a2aec048731
+      tag: v1.36.3@sha256:fc9959b19dc186c14f3c29fff332c0d126f09afeabad87f262d3464aaf2220c5
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v1.36.2@sha256:e2cec33b864a1444e48bf39a30b5c86e85a144b6d92b6ba1f4ac9f035e3378d8
+      image: ghcr.io/janpuc/pantheon-worker:v1.36.3@sha256:48ae8fac51a4d5b48a93ca0f55323fe5f3c658090b2cc3396d09db7c1cfc23e3
       landlock: true
       toolCache:
         enabled: true
@@ -55,6 +55,8 @@ spec:
     subscriptionRunner:
       enabled: true
       models:
+        - sub/agy/claude-opus-5-5
+        - sub/agy/claude-sonnet-5-5
         - sub/agy/gemini-4-neon
         - sub/agy/gemini-4-hydrogen
         - sub/google-ai-ultra/gemini-4-neon
@@ -68,7 +70,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v1.36.2@sha256:5ff77232460a26d3fb9f432ef2ecdaad0a29db20a9e737ac8e52d1d17323ce48
+        tag: v1.36.3@sha256:6cad351ab699014de08d2d67e26b2e069b757664adc75c8aec89f86b7c86af34
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -104,21 +106,34 @@ spec:
         - prometheus
         - victoria-logs
         - home-assistant
-      defaultModel: sub/agy/gemini-4-neon
+      defaultModel: sub/agy/claude-opus-5-5
       models:
         - local/qwen3-1.7b
+        - alibaba/deepseek-v4.1-flash
+        - alibaba/qwen4-max
+        - alibaba/deepseek-v4-pro
+        - alibaba/glm-5.4
+        - alibaba/glm-5.3
+        - minimax/MiniMax-M4
+        - minimax/MiniMax-M3.1-Flash
+        - opencode-go/deepseek-v4.1-flash
+        - opencode-go/glm-5.3
+        - opencode-go/glm-5.4
+        - opencode-go/kimi-k3.1-pro
+        - opencode-go/minimax-m4
+        - opencode-go/deepseek-v4-pro
+        - anthropic/claude-opus-5-5
+        - anthropic/claude-sonnet-5-5
+        - anthropic/claude-haiku-5-5
         - gemini/gemini-4-neon
         - gemini/gemini-4-hydrogen
         - gemini/gemini-3.5-flash-lite
-        - anthropic/claude-sonnet-5-5
-        - anthropic/claude-haiku-5-5
         - openai/gpt-6.2-sol
-        - minimax/MiniMax-M3.1-Flash
-        - opencode-go/deepseek-v4.1-flash
       apiKeySecretRef:
         name: agentgateway-client-pantheon
         key: token
     models:
+      # Tier 0: Frontier (request-only via /deep, /model, or Forge gate)
       - id: sub/claude/claude-fable-5-2
         displayName: fable-5.2
         tier: frontier
@@ -128,18 +143,71 @@ spec:
       - id: sub/google-ai-ultra/gemini-4-carbon
         displayName: carbon-4
         tier: frontier
-      - id: sub/codex/gpt-6.2-sol
-        displayName: sol-6.2
+      # Tier 1: Abundant flat workhorses (Alibaba Token Plan, MiniMax legacy, OpenCode Go)
+      - id: alibaba/deepseek-v4.1-flash
+        displayName: deepseek-flash ali
+        tier: workhorse
+      - id: alibaba/qwen4-max
+        displayName: qwen4-max ali
+        tier: workhorse
+      - id: alibaba/deepseek-v4-pro
+        displayName: deepseek-pro ali
+        tier: workhorse
+      - id: alibaba/glm-5.4
+        displayName: glm-5.4 ali
+        tier: workhorse
+      - id: alibaba/glm-5.3
+        displayName: glm-5.3 ali
+        tier: workhorse
+      - id: minimax/MiniMax-M4
+        displayName: minimax-m4
+        tier: workhorse
+      - id: opencode-go/glm-5.3
+        displayName: glm-5.3 opencode
+        tier: workhorse
+      - id: opencode-go/glm-5.4
+        displayName: glm-5.4 opencode
         tier: workhorse
       - id: opencode-go/deepseek-v4.1-flash
-        displayName: deepseek-flash
+        displayName: deepseek-flash opencode
+        tier: workhorse
+      - id: opencode-go/deepseek-v4-pro
+        displayName: deepseek-pro opencode
+        tier: workhorse
+      - id: opencode-go/kimi-k3.1-pro
+        displayName: kimi-k3.1-pro
+        tier: workhorse
+      - id: opencode-go/minimax-m4
+        displayName: minimax-m4 opencode
+        tier: workhorse
+      # Tier 1: Idle Google AI Ultra Claude/GPT pool
+      - id: sub/agy/claude-opus-5-5
+        displayName: opus-5.5 ultra
+        tier: workhorse
+      - id: sub/agy/claude-sonnet-5-5
+        displayName: sonnet-5.5 ultra
         tier: workhorse
       - id: sub/agy/gemini-4-neon
         displayName: neon-4
         tier: workhorse
+      # Tier 1: 5h-tight pools (protected behind flat + idle Ultra)
+      - id: sub/codex/gpt-6.2-sol
+        displayName: sol-6.2
+        tier: workhorse
       - id: sub/claude/claude-opus-5-5
         displayName: opus-5.5
         tier: workhorse
+      # Tier 1: Metered free-credit overflow (strictly last)
+      - id: anthropic/claude-opus-5-5
+        displayName: opus-5.5 api
+        tier: workhorse
+      - id: anthropic/claude-sonnet-5-5
+        displayName: sonnet-5.5 api
+        tier: workhorse
+      - id: gemini/gemini-4-neon
+        displayName: neon-4 api
+        tier: workhorse
+      # Tier 2: Fast (background sparks, titles, compaction, strictly off Alibaba)
       - id: minimax/MiniMax-M3.1-Flash
         displayName: minimax-flash
         tier: fast
@@ -152,24 +220,45 @@ spec:
       - id: sub/google-ai-ultra/gemini-3.5-flash-lite
         displayName: flash-lite ultra
         tier: fast
+      - id: gemini/gemini-4-hydrogen
+        displayName: hydrogen-4 api
+        tier: fast
       - id: gemini/gemini-3.5-flash-lite
         displayName: flash-lite api
         tier: fast
+      - id: anthropic/claude-haiku-5-5
+        displayName: haiku-5.5 api
+        tier: fast
+      # Tier 3: Micro (local GPU)
       - id: local/qwen3-1.7b
         displayName: qwen3 local
         tier: micro
     roles:
       chat:
-        primary: sub/agy/gemini-4-neon
+        primary: sub/agy/claude-opus-5-5
         fallbacks: []
       code:
-        primary: sub/codex/gpt-6.2-sol
+        primary: alibaba/deepseek-v4.1-flash
         fallbacks:
+          - alibaba/qwen4-max
+          - alibaba/deepseek-v4-pro
+          - minimax/MiniMax-M4
+          - alibaba/glm-5.4
+          - opencode-go/glm-5.3
           - opencode-go/deepseek-v4.1-flash
+          - opencode-go/kimi-k3.1-pro
+          - opencode-go/minimax-m4
+          - opencode-go/deepseek-v4-pro
+          - opencode-go/glm-5.4
+          - minimax/MiniMax-M3.1-Flash
+          - sub/agy/claude-sonnet-5-5
+          - sub/agy/claude-opus-5-5
           - sub/agy/gemini-4-neon
-          - sub/claude/claude-opus-5-5
-          - sub/agy/gemini-4-hydrogen
+          - sub/codex/gpt-6.2-sol
           - sub/claude/claude-sonnet-5-5
+          - sub/claude/claude-opus-5-5
+          - anthropic/claude-sonnet-5-5
+          - gemini/gemini-4-neon
       fast:
         primary: opencode-go/deepseek-v4.1-flash
         fallbacks:
@@ -182,15 +271,21 @@ spec:
         fallbacks:
           - sub/codex/gpt-6.3-astra
           - sub/google-ai-ultra/gemini-4-carbon
+          - sub/agy/claude-opus-5-5
           - sub/claude/claude-opus-5-5
       review:
         enabled: false
-        primary: sub/claude/claude-opus-5-5
+        primary: sub/agy/claude-opus-5-5
         fallbacks:
+          - sub/claude/claude-opus-5-5
           - sub/codex/gpt-6.2-sol
-          - sub/agy/gemini-4-neon
+          - alibaba/qwen4-max
       microTask: local/qwen3-1.7b
       escalateToFrontier: gate
+      poolConcurrency:
+        alibaba: 3
+        chatgpt: 1
+        claude: 1
     brain:
       embedUrl: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
       embedModel: bge-embedding-m3
