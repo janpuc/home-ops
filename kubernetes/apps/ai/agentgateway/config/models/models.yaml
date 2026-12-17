@@ -84,6 +84,27 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: anthropic-claude-opus-5-5
+spec:
+  match:
+    model: anthropic/claude-opus-5-5
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-anthropic
+    transformations:
+      - expression: '"claude-opus-5-5"'
+        field: model
+  provider: Anthropic
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: anthropic-claude-sonnet-5-5
 spec:
   match:
@@ -213,6 +234,116 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: alibaba-qwen4-max
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/qwen4-max
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"qwen4-max"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-deepseek-v4-pro
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/deepseek-v4-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"deepseek-v4-pro"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-glm-5-4
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/glm-5.4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"glm-5.4"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: alibaba-glm-5-3
+spec:
+  baseURL: https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+  match:
+    model: alibaba/glm-5.3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-alibaba
+    transformations:
+      - expression: '"glm-5.3"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: minimax-m4
+spec:
+  baseURL: https://api.minimax.io/v1
+  match:
+    model: minimax/MiniMax-M4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-minimax
+    transformations:
+      - expression: '"MiniMax-M4"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: minimax-m3-1-flash
 spec:
   baseURL: https://api.minimax.io/v1
@@ -251,5 +382,115 @@ spec:
         name: agentgateway-opencode
     transformations:
       - expression: '"deepseek-v4.1-flash"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-glm-5-3
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/glm-5.3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"glm-5.3"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-glm-5-4
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/glm-5.4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"glm-5.4"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-kimi-k3-1-pro
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/kimi-k3.1-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"kimi-k3.1-pro"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-minimax-m4
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/minimax-m4
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"minimax-m4"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: opencode-go-deepseek-v4-pro
+spec:
+  baseURL: https://opencode.ai/inference/go/openai/v1
+  match:
+    model: opencode-go/deepseek-v4-pro
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-opencode
+    transformations:
+      - expression: '"deepseek-v4-pro"'
         field: model
   provider: OpenAI
