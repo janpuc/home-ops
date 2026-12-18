@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v2.2.2@sha256:5b197d60b2d3e6506c3858b49ec244d3740713405bc7c035b3abb13b837a8859
+      tag: v2.3.0@sha256:fd0dc642603bafb7d1311b8072062aef4248e492b98fa1d6bbf64c7f5c52f5be
     database:
       driver: postgres
       dsnSecretRef:
@@ -34,7 +34,7 @@ spec:
         size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v2.2.2@sha256:24c48c77ab82b289f543900fc06b943b24045bdc02f58a934902e6afd5783c1f
+      image: ghcr.io/janpuc/pantheon-worker:v2.3.0@sha256:a1cc606f228f70fddf3bb6a79701aaa8ab70bda6e4d61dd670d0b4bfb5bc83d3
       landlock: true
       toolCache:
         enabled: true
@@ -70,7 +70,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v2.2.2@sha256:28f58b61f63e2572fc7cdb1f1d350e4ef673e1558f874558b51e3de563e0c6e7
+        tag: v2.3.0@sha256:79d97fc476d12377c812d8316a62efc0e26ad1a1604450607f98b0b7d8e32c6c
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -276,6 +276,7 @@ spec:
         fallbacks:
           - sub/codex/gpt-6.3-astra
           - sub/google-ai-ultra/gemini-4-carbon
+          - sub/claude/claude-opus-5-5
       review:
         enabled: false
         primary: sub/agy/claude-opus-5-5
@@ -284,7 +285,7 @@ spec:
           - sub/codex/gpt-6.2-sol
           - alibaba/qwen4-max
       microTask: local/qwen3-1.7b
-      escalateToFrontier: never
+      escalateToFrontier: auto
       poolConcurrency:
         alibaba: 3
         chatgpt: 1
