@@ -8,7 +8,7 @@ spec:
   dnsNames:
     - janpuc.com
     - "*.janpuc.com"
-- "*.apps.pantheon.janpuc.com"
+    - "*.apps.pantheon.janpuc.com"
   duration: 160h
   issuerRef:
     name: letsencrypt-production
