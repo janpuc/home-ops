@@ -272,12 +272,10 @@ spec:
           - sub/google-ai-ultra/gemini-3.5-flash-lite
           - gemini/gemini-3.5-flash-lite
       deep:
-        primary: sub/claude/claude-fable-5-2
+        primary: sub/agy/claude-opus-5-5
         fallbacks:
           - sub/codex/gpt-6.3-astra
           - sub/google-ai-ultra/gemini-4-carbon
-          - sub/agy/claude-opus-5-5
-          - sub/claude/claude-opus-5-5
       review:
         enabled: false
         primary: sub/agy/claude-opus-5-5
@@ -286,7 +284,7 @@ spec:
           - sub/codex/gpt-6.2-sol
           - alibaba/qwen4-max
       microTask: local/qwen3-1.7b
-      escalateToFrontier: gate
+      escalateToFrontier: never
       poolConcurrency:
         alibaba: 3
         chatgpt: 1
