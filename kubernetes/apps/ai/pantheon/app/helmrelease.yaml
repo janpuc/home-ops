@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v2.7.0@sha256:e95204c4f50994e0a39897401e243f1f0f03f8fd08d2c21948442cdc9da3b64c
+      tag: v2.7.1@sha256:02ee8c2ba9dfb4229f3018caec86c9edb1030f0256f2e8fbe1fafb8a69472d05
     database:
       driver: postgres
       dsnSecretRef:
@@ -25,7 +25,7 @@ spec:
       size: 2Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v2.7.0@sha256:3d558eb32b62e5269bf29304f5eb4e6c048ee358a0efa7c6d4f4659ce49cdd53
+      image: ghcr.io/janpuc/pantheon-worker:v2.7.1@sha256:1bfffbf190fd5995c1245841ad9fc0fefc4f583303130ee6702b927e673be873
       landlock: true
       toolCache:
         enabled: true
@@ -61,7 +61,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v2.7.0@sha256:1b7545dbd86490298194e6e02634299f70d197085a46e1737d8f1d258fbfddca
+        tag: v2.7.1@sha256:56fdf35af6dae4dbca8aab10866f35e6decf2f8ed69b43cd006e490a7d790d15
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -237,6 +237,11 @@ spec:
         tier: workhorse
         family: gemini
         pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
+      - id: sub/google-ai-ultra/gemini-4-neon
+        displayName: neon-4 pi
+        tier: workhorse
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       # Tier 1: 5h-tight pools (protected behind flat + idle Ultra)
       - id: sub/codex/gpt-6.2-sol
         displayName: sol-6.2
@@ -278,6 +283,11 @@ spec:
         pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: sub/agy/gemini-4-hydrogen
         displayName: hydrogen-4
+        tier: fast
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
+      - id: sub/google-ai-ultra/gemini-4-hydrogen
+        displayName: hydrogen-4 pi
         tier: fast
         family: gemini
         pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
