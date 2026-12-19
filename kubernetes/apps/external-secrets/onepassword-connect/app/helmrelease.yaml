@@ -13,11 +13,13 @@ spec:
     connect:
       annotations:
         reloader.stakater.com/auto: "true"
+      # 1Password publishes to Docker Hub first and mirrors to GHCR late or not at all
+      # (1.8.5 from chart 2.4.4 was Hub only on 2026-12-19, so the GHCR pull 404ed).
       api:
         httpPort: 80
-        imageRepository: ghcr.io/1password/connect-api
+        imageRepository: docker.io/1password/connect-api
         serviceMonitor:
           enabled: true
       credentialsName: onepassword-connect-credentials-secret
       sync:
-        imageRepository: ghcr.io/1password/connect-sync
+        imageRepository: docker.io/1password/connect-sync
