@@ -75,13 +75,32 @@ spec:
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
+            # Without probes a dead tunnel loops forever unnoticed (2026-12-18: an
+            # expired Proton WireGuard certificate kept qBittorrent offline for 26h
+            # and earned hit and run pre-warnings). Liveness restarts gluetun, which
+            # reruns the ip rule cleanup above, and readiness feeds GluetunVPNDown.
             probes:
-              liveness:
-                enabled: false
-              readiness:
-                enabled: false
+              liveness: &gProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /check
+                    port: 9999
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 4
+              readiness: *gProbes
               startup:
-                enabled: false
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /check
+                    port: 9999
+                  initialDelaySeconds: 10
+                  periodSeconds: 10
+                  failureThreshold: 30
             resources:
               requests:
                 cpu: 10m

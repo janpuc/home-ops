@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gluetun
+spec:
+  groups:
+    - name: gluetun.rules
+      rules:
+        # Private trackers count seed time only while the client announces. A VPN
+        # that stays down for hours turns every recent download into a hit and run.
+        - alert: GluetunVPNDown
+          expr: |-
+            max by (namespace, pod) (
+              kube_pod_container_status_ready{namespace="downloads", container="gluetun"} == 0
+              or kube_pod_init_container_status_ready{namespace="downloads", container="gluetun"} == 0
+            )
+          for: 15m
+          annotations:
+            summary: >-
+              VPN in {{ $labels.pod }} has been down for 15 minutes
+            description: >-
+              gluetun in {{ $labels.pod }} fails its health check, so torrents stop
+              announcing and private trackers start hit and run warnings. If a restart
+              does not fix it, the ProtonVPN WireGuard certificate has probably expired
+              (they last one year): create a new config with NAT-PMP on and update the
+              1Password item (gluetun for qbittorrent, slskd for slskd).
+          labels:
+            severity: critical
