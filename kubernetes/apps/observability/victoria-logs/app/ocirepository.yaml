@@ -10,5 +10,7 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.13.14
+    # Note: 0.13.15 only bumps appVersion to v1.56.0 and exposes useLegacyNaming (default true);
+    # leave useLegacyNaming unset in the HelmRelease so resource names/PVC StatefulSet stay stable.
+    tag: 0.13.15
   url: oci://ghcr.io/victoriametrics/helm-charts/victoria-logs-single
