@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+# Pantheon sends OpenAI style requests without cache_control markers, so without
+# this every agent turn on a metered Claude route reprocesses the whole prompt.
+# agentgateway v1.8.1 has no AgentgatewayModel policies.promptCaching field, the
+# setting lives on AgentgatewayPolicy backend.ai. Client cache marks take
+# precedence: the gateway adds none to a request that already has some.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: anthropic-prompt-caching
+spec:
+  # targetRefs cannot name an AgentgatewayModel, so attach to the models rule.
+  # promptCaching only acts on Anthropic, Vertex Claude and Bedrock backends.
+  # Every other provider on the route ignores it.
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  backend:
+    ai:
+      promptCaching:
+        cacheSystem: true
+        cacheTools: true
+        cacheMessages: true
