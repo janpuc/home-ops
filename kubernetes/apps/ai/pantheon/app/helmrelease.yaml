@@ -13,7 +13,7 @@ spec:
   values:
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v2.5.1@sha256:d3fa6c2301ea1ac9ca48f03c059f992df7a5a09012ee82850bdca01d13ef6e52
+      tag: v2.6.0@sha256:850b11a30298567732456913f70e65b1ff770531861d19304af674113334e0ac
     database:
       driver: postgres
       dsnSecretRef:
@@ -23,18 +23,9 @@ spec:
       enabled: true
       storageClass: miroir-fast-local
       size: 2Gi
-    restate:
-      enabled: true
-      image:
-        repository: docker.io/restatedev/restate
-        tag: "1.8.1"
-      persistence:
-        enabled: true
-        storageClass: miroir-fast-local
-        size: 1Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v2.5.1@sha256:a9931d984c4854e8b6449463381ccc0e2ed4fa64c01aaf05a05f5ae85b21461e
+      image: ghcr.io/janpuc/pantheon-worker:v2.6.0@sha256:c888ad114ed8c33749c1f5297dd425a8065f163c5dae91691c088c90caf8521e
       landlock: true
       toolCache:
         enabled: true
@@ -70,7 +61,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v2.5.1@sha256:a4e06c9ce91e8db5ad15ad2c86d5da31097261f8ad51b17925f33efcd652f761
+        tag: v2.6.0@sha256:03adcf654766ed6b1078095873fb0250d707556bb415d9938ece5800fc7e25cf
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
@@ -149,102 +140,182 @@ spec:
       - id: sub/claude/claude-fable-5-2
         displayName: fable-5.2
         tier: frontier
+        family: claude
+        anthropicWire: true
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       - id: sub/codex/gpt-6.3-astra
         displayName: astra-6.3
         tier: frontier
+        family: gpt
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       - id: sub/google-ai-ultra/gemini-4-carbon
         displayName: carbon-4
         tier: frontier
+        family: gemini
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       # Tier 1: Abundant flat workhorses (Alibaba Token Plan, MiniMax legacy, OpenCode Go)
       - id: alibaba/deepseek-v4.1-flash
         displayName: deepseek-flash ali
         tier: workhorse
+        family: deepseek
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: alibaba/qwen4-max
         displayName: qwen4-max ali
         tier: workhorse
+        family: qwen
+        pricing: {inputPerMTok: 2, cachedPerMTok: 0.2, outputPerMTok: 8}
       - id: alibaba/deepseek-v4-pro
         displayName: deepseek-pro ali
         tier: workhorse
+        family: deepseek
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: alibaba/glm-5.4
         displayName: glm-5.4 ali
         tier: workhorse
+        family: glm
+        pricing: {inputPerMTok: 2, cachedPerMTok: 0.2, outputPerMTok: 8}
       - id: alibaba/glm-5.3
         displayName: glm-5.3 ali
         tier: workhorse
+        family: glm
+        pricing: {inputPerMTok: 2, cachedPerMTok: 0.2, outputPerMTok: 8}
       - id: minimax/MiniMax-M4
         displayName: minimax-m4
         tier: workhorse
+        family: minimax
+        omitTemperature: true
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: opencode-go/glm-5.3
         displayName: glm-5.3 opencode
         tier: workhorse
+        family: glm
+        pricing: {inputPerMTok: 2, cachedPerMTok: 0.2, outputPerMTok: 8}
       - id: opencode-go/glm-5.4
         displayName: glm-5.4 opencode
         tier: workhorse
+        family: glm
+        pricing: {inputPerMTok: 2, cachedPerMTok: 0.2, outputPerMTok: 8}
       - id: opencode-go/deepseek-v4.1-flash
         displayName: deepseek-flash opencode
         tier: workhorse
+        family: deepseek
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: opencode-go/deepseek-v4-pro
         displayName: deepseek-pro opencode
         tier: workhorse
+        family: deepseek
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: opencode-go/kimi-k3.1-pro
         displayName: kimi-k3.1-pro
         tier: workhorse
+        family: kimi
+        omitTemperature: true
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: opencode-go/minimax-m4
         displayName: minimax-m4 opencode
         tier: workhorse
+        family: minimax
+        omitTemperature: true
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       # Tier 1: Idle Google AI Ultra Claude/GPT pool
       - id: sub/agy/claude-opus-5-5
         displayName: opus-5.5 ultra
         tier: workhorse
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       - id: sub/agy/claude-sonnet-5-5
         displayName: sonnet-5.5 ultra
         tier: workhorse
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: sub/agy/gemini-4-neon
         displayName: neon-4
         tier: workhorse
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       # Tier 1: 5h-tight pools (protected behind flat + idle Ultra)
       - id: sub/codex/gpt-6.2-sol
         displayName: sol-6.2
         tier: workhorse
+        family: gpt
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: sub/claude/claude-opus-5-5
         displayName: opus-5.5
         tier: workhorse
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       # Tier 1: Metered free-credit overflow (strictly last)
       - id: anthropic/claude-opus-5-5
         displayName: opus-5.5 api
         tier: workhorse
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 15, cachedPerMTok: 1.5, outputPerMTok: 75}
       - id: anthropic/claude-sonnet-5-5
         displayName: sonnet-5.5 api
         tier: workhorse
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: gemini/gemini-4-neon
         displayName: neon-4 api
         tier: workhorse
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       # Tier 2: Fast (background sparks, titles, compaction, strictly off Alibaba)
       - id: minimax/MiniMax-M3.1-Flash
         displayName: minimax-flash
         tier: fast
+        family: minimax
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: sub/agy/gemini-4-hydrogen
         displayName: hydrogen-4
         tier: fast
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: sub/claude/claude-sonnet-5-5
         displayName: sonnet-5.5
         tier: fast
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 3, cachedPerMTok: 0.3, outputPerMTok: 15}
       - id: sub/google-ai-ultra/gemini-3.5-flash-lite
         displayName: flash-lite ultra
         tier: fast
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: gemini/gemini-4-hydrogen
         displayName: hydrogen-4 api
         tier: fast
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: gemini/gemini-3.5-flash-lite
         displayName: flash-lite api
         tier: fast
+        family: gemini
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       - id: anthropic/claude-haiku-5-5
         displayName: haiku-5.5 api
         tier: fast
+        family: claude
+        anthropicWire: true
+        omitTemperature: true
+        pricing: {inputPerMTok: 0.25, cachedPerMTok: 0.025, outputPerMTok: 1.25}
       # Tier 3: Micro (local GPU)
       - id: local/qwen3-1.7b
         displayName: qwen3 local
         tier: micro
+        family: qwen
+        chatML: true
     roles:
       chat:
         primary: sub/agy/claude-opus-5-5
