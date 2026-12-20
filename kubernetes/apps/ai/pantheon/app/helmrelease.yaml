@@ -11,6 +11,10 @@ spec:
   interval: 1h
   timeout: 10m
   values:
+    # Defence in depth against the descheduler: the pod is pinned to one node by
+    # its miroir-fast-local RWO PVC, so evicting it only reschedules it right back.
+    podAnnotations:
+      descheduler.alpha.kubernetes.io/evict: "false"
     image:
       repository: ghcr.io/janpuc/pantheon
       tag: v2.8.5@sha256:2bfb2aee49b190517140bdd721fbe19c1536b367f0bcc9027f5be46b94a60564
