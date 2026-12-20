@@ -11,5 +11,5 @@ spec:
     operation: copy
   ref:
     tag: 2.9.1
-    digest: sha256:5f20f13607518c9b5602b8bed2f3bb41bccc13da672677f5de9794c80e7b2f93
+    digest: sha256:dcf26d925bc9eed1fd0694779af26fe60a7c7276daa4be1be699ce26b291024a
   url: oci://ghcr.io/janpuc/charts/pantheon
