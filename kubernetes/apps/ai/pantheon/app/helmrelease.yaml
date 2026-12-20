@@ -38,7 +38,10 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
+          # The request is the scheduler's reservation, not a cap: the limit stays
+          # 4Gi. Warm-pool workers peaked at 96-124 MiB over 30 days, so 256Mi
+          # keeps headroom without reserving 512Mi from each node.
+          memory: 256Mi
         limits:
           memory: 4Gi
     buildkit:

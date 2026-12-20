@@ -22,7 +22,10 @@ spec:
     resources:
       requests:
         cpu: 25m
-        memory: 224Mi
+        # The chart default reserved 224Mi per node. vlagent peaked at 109 MiB
+        # over 30 days across every collector pod (38 to 109 MiB), so 160Mi
+        # keeps headroom above the peak. The limit stays 320Mi.
+        memory: 160Mi
       limits:
         memory: 320Mi
     collector:

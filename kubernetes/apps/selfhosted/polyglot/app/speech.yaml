@@ -41,7 +41,9 @@ spec:
           resources:
             requests:
               cpu: 500m
-              memory: 512Mi
+              # The header's draft value, now set from the measured peak: the
+              # container peaked at 301 MiB over 30 days. The limit stays 1Gi.
+              memory: 384Mi
             limits:
               memory: 1Gi
           securityContext:

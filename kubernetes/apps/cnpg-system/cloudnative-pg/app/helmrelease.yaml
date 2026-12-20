@@ -17,5 +17,10 @@ spec:
     resources:
       requests:
         cpu: 10m
+        # The chart sets only a limit, so the request defaulted to that 512Mi and
+        # reserved it from the node. The manager peaked at 78 MiB over 30 days
+        # (586 MiB was the flux manager, not this one), so 192Mi is a reservation
+        # with headroom. The limit stays 512Mi.
+        memory: 192Mi
       limits:
         memory: 512Mi

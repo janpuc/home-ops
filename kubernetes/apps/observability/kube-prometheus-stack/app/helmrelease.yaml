@@ -11,6 +11,13 @@ spec:
   interval: 1h
   values:
     cleanPrometheusOperatorObjectNames: true
+    defaultRules:
+      disabled:
+        # Upstream KubeHpaMaxedOut fires for every HPA sitting at its ceiling, but the
+        # NFS-gated scale-to-zero switches (minReplicas 0, maxReplicas 1, external
+        # probe_success metric) are pinned at max by design, so being there is healthy.
+        # hpa-rules below re-adds the alert for HPAs that can actually grow past one.
+        KubeHpaMaxedOut: true
     alertmanager:
       route:
         main:
@@ -210,6 +217,32 @@ spec:
                     added to its Talos config, or Talos did not honour the
                     option. Reboot the node to pick up the new module
                     parameters.
+      hpa-rules:
+        groups:
+          - name: hpa
+            rules:
+              # Replacement for the disabled upstream KubeHpaMaxedOut, which
+              # ignores that an HPA capped at one replica cannot scale further.
+              - alert: KubeHpaMaxedOut
+                annotations:
+                  summary: HPA {{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }} is running at max replicas
+                  description: |
+                    HPA {{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }}
+                    has been at its ceiling ({{ $value }} replicas) for 15
+                    minutes. HPAs capped at a single replica are excluded: the
+                    NFS-gated scale-to-zero switches sit at their max by design.
+                expr: |-
+                  (
+                    kube_horizontalpodautoscaler_status_current_replicas
+                      >=
+                    kube_horizontalpodautoscaler_spec_max_replicas
+                  )
+                  and on (namespace, horizontalpodautoscaler) (
+                    kube_horizontalpodautoscaler_spec_max_replicas > 1
+                  )
+                for: 15m
+                labels:
+                  severity: warning
       dockerhub-rules:
         groups:
           - name: dockerhub
