@@ -17,7 +17,7 @@ spec:
       descheduler.alpha.kubernetes.io/evict: "false"
     image:
       repository: ghcr.io/janpuc/pantheon
-      tag: v2.8.6@sha256:3f3143ae0cdb5a4568293d13a3ed66e73ba7fd062ccae935f5b9033f21e4480e
+      tag: v2.9.0@sha256:664910d06b3db32ad1550a3160ac8f0417965a56adc79ee975219abddab6caa9
     database:
       driver: postgres
       dsnSecretRef:
@@ -29,7 +29,7 @@ spec:
       size: 2Gi
     worker:
       driver: agent-sandbox
-      image: ghcr.io/janpuc/pantheon-worker:v2.8.6@sha256:8ae96980a541c1a069891511d0a58e2e9b5b8e80afc490a8547c2284a9426e75
+      image: ghcr.io/janpuc/pantheon-worker:v2.9.0@sha256:1f9111ba608b99c704be15fa9116b0e49bdb0773fb608eef9a90983d7c35b83c
       landlock: true
       toolCache:
         enabled: true
@@ -68,7 +68,7 @@ spec:
         - sub/codex/gpt-6.2-sol
       image:
         repository: ghcr.io/janpuc/pantheon-sub-runner
-        tag: v2.8.6@sha256:dad5f672df1f10f2150be45f2a4bef834a2398035edd572176ce805dbbe8bb37
+        tag: v2.9.0@sha256:7121118701d700b4c32bbd6abecf3946604709c4ebea463a842df4358cf6cbd9
       tokenSecretRef:
         name: agentgateway-client-pantheon
         key: token
