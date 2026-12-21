@@ -25,9 +25,10 @@ install -m 0644 /bootstrap/agent-guard.ts /home/paseo/.pi/agent/local/agent-guar
 install -m 0644 /bootstrap/paseo-orchestrator-SKILL.md /home/paseo/.pi/agent/skills/paseo-orchestrator/SKILL.md
 install -m 0644 /bootstrap/gitconfig /home/paseo/.gitconfig
 
-# Ensure login shells (sh -lc / bash -lc) preserve the PVC tool PATH.
+# Ensure login shells (sh -lc / bash -lc) preserve the PVC tool PATH and mise trust scope.
 cat > /home/paseo/.profile <<'EOF'
 export PATH="/home/paseo/.local/bin:/home/paseo/.npm-global/bin:/home/paseo/.local/share/mise/shims:$PATH"
+export MISE_TRUSTED_CONFIG_PATHS="/workspace:/home/paseo"
 EOF
 cp /home/paseo/.profile /home/paseo/.bashrc
 
