@@ -10,7 +10,9 @@ spec:
       rules:
         - alert: GatusEndpointDown
           expr: |-
-            gatus_results_endpoint_success{group=~"external|services"} == 0
+            min by (group, key, name, type, namespace, service, job) (
+              gatus_results_endpoint_success{group=~"external|services"}
+            ) == 0
           for: 5m
           annotations:
             summary: >-
@@ -23,7 +25,9 @@ spec:
         # when that alert is first sent: one outage, one page.
         - alert: GatusLanEndpointDown
           expr: |-
-            gatus_results_endpoint_success{group="lan"} == 0
+            min by (group, key, name, type, namespace, service, job) (
+              gatus_results_endpoint_success{group="lan"}
+            ) == 0
           for: 4m
           annotations:
             summary: >-
@@ -33,7 +37,9 @@ spec:
 
         - alert: GatusEndpointExposed
           expr: |-
-            gatus_results_endpoint_success{group="internal"} == 0
+            min by (group, key, name, type, namespace, service, job) (
+              gatus_results_endpoint_success{group="internal"}
+            ) == 0
           for: 5m
           annotations:
             summary: >-

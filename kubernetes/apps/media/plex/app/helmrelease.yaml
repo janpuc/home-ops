@@ -106,6 +106,9 @@ spec:
                 port: *port
       internal:
         # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+        # Disable Gatus guarded DNS check since plex.janpuc.com is intentionally public via route.app.
+        annotations:
+          gatus.home-operations.com/enabled: "false"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:
