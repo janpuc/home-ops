@@ -96,6 +96,8 @@ spec:
     route:
       app:
         annotations:
+          # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
+          external-dns.kubernetes.io/controller: none
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /stats
@@ -103,6 +105,15 @@ spec:
           - search.janpuc.com
         parentRefs:
           - name: envoy-external
+            namespace: network
+      internal:
+        # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+        hostnames:
+          - search.janpuc.com
+        parentRefs:
+          - name: envoy-internal
             namespace: network
     service:
       app:

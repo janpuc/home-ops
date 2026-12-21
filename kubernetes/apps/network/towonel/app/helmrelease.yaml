@@ -20,6 +20,8 @@ spec:
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: photos.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
+        - hostname: search.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
     controllers:
       main:
         replicas: 2

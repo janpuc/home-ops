@@ -27,3 +27,10 @@ spec:
       providerSpecific:
         - name: cloudflare/proxied
           value: "false"
+    - dnsName: search.janpuc.com
+      recordType: CNAME
+      targets:
+        - towonel.janpuc.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
