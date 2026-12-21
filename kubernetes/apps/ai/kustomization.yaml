@@ -12,11 +12,13 @@ resources:
   - ./namespace.yaml
   - ./agentgateway/ks.yaml
   - ./flux-mcp/ks.yaml
+  - ./ha-mcp/ks.yaml
   - ./kubectl-mcp/ks.yaml
   - ./kubesearch-mcp/ks.yaml
-  - ./litellm-operator/ks.yaml
   - ./llmkube/ks.yaml
   - ./memini/ks.yaml
   - ./open-webui/ks.yaml
   - ./paseo/ks.yaml
+  - ./prometheus-mcp/ks.yaml
   - ./unifi-mcp/ks.yaml
+  - ./victoria-logs-mcp/ks.yaml

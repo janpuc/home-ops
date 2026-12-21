@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: prometheus-mcp
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: prometheus-mcp
+  interval: 1h
+  values:
+    controllers:
+      prometheus-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          automountServiceAccountToken: false
+        containers:
+          app:
+            image:
+              repository: ghcr.io/pab1it0/prometheus-mcp-server
+              tag: 1.6.2
+            env:
+              TZ: Europe/Warsaw
+              PROMETHEUS_URL: http://prometheus-operated.observability.svc.cluster.local:9090
+              PROMETHEUS_DISABLE_LINKS: "true"
+              PROMETHEUS_MCP_SERVER_TRANSPORT: http
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    service:
+      app:
+        ports:
+          http:
+            port: 8080
