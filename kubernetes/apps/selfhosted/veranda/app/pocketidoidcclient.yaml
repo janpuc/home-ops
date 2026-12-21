@@ -1,0 +1,19 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: veranda
+spec:
+  name: Veranda
+  callbackUrls:
+    - https://home.janpuc.com/auth/callback
+  pkceEnabled: true
+  allowedUserGroups:
+    - name: id-users
+      namespace: security
+    - name: id-admin
+      namespace: security
+  secret:
+    keys:
+      clientID: VERANDA_OIDC_CLIENT_ID
+      clientSecret: VERANDA_OIDC_CLIENT_SECRET

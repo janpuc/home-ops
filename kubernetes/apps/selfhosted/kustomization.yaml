@@ -22,3 +22,4 @@ resources:
   - ./polished/ks.yaml
   - ./polyglot/ks.yaml
   - ./searxng/ks.yaml
+  - ./veranda/ks.yaml

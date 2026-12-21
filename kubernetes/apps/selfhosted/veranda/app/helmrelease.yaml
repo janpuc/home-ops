@@ -1,0 +1,131 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: veranda
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: veranda
+  interval: 1h
+  values:
+    controllers:
+      veranda:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Single writer on the SQLite database.
+        strategy: Recreate
+        serviceAccount:
+          name: veranda
+        pod:
+          automountServiceAccountToken: true
+        containers:
+          app:
+            image:
+              repository: ghcr.io/janpuc/veranda
+              tag: 0.1.1@sha256:e8a88d641df248e1991133cd5e2c4fa906311175eb8aa37211d7862645ee57c6
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+              - secretRef:
+                  name: "{{ .Release.Name }}-oidc-credentials"
+              - secretRef:
+                  name: "{{ .Release.Name }}-agentgateway"
+            env:
+              TZ: Europe/Warsaw
+              GOMEMLIMIT: 20MiB
+              VERANDA_LISTEN_ADDR: ":8080"
+              VERANDA_DATA_DIR: /data
+              VERANDA_PUBLIC_URL: https://home.janpuc.com
+              VERANDA_DISCOVER_DEFAULT: httproute,ingress
+              # Pocket ID OIDC
+              VERANDA_OIDC_ISSUER: https://id.janpuc.com
+              VERANDA_OIDC_ALLOWED_GROUPS: ID-Users,ID-Admin
+              # Search + autocomplete via SearXNG (in-cluster for fast suggest)
+              VERANDA_SEARCH_URL: "https://search.janpuc.com/search?q={query}"
+              VERANDA_SUGGEST_URL: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
+              # Small LLM via AgentGateway
+              VERANDA_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
+              VERANDA_LLM_MODEL: local/qwen3-1.7b
+              VERANDA_LLM_AMBIENT_BRIEF: "true"
+              # Kraków weather (Open-Meteo) + Gatus health overlay
+              VERANDA_WEATHER_LAT: "50.0647"
+              VERANDA_WEATHER_LON: "19.9450"
+              VERANDA_WEATHER_LOCATION: Kraków
+              VERANDA_GATUS_URL: http://gatus-sidecar.observability.svc.cluster.local:8080
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  periodSeconds: 20
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probe
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    serviceMonitor:
+      app:
+        serviceName: "{{ .Release.Name }}"
+        endpoints:
+          - port: http
+            path: /metrics
+            interval: 1m
+    route:
+      app:
+        annotations:
+          # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
+          external-dns.kubernetes.io/controller: none
+          veranda.janpuc.com/hidden: "true"
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 200"]
+            path: /healthz
+        hostnames:
+          - home.janpuc.com
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+      internal:
+        # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+          veranda.janpuc.com/hidden: "true"
+        hostnames:
+          - home.janpuc.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

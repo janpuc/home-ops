@@ -34,3 +34,17 @@ spec:
       providerSpecific:
         - name: cloudflare/proxied
           value: "false"
+    - dnsName: home.janpuc.com
+      recordType: CNAME
+      targets:
+        - towonel.janpuc.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
+    - dnsName: veranda.janpuc.com
+      recordType: CNAME
+      targets:
+        - towonel.janpuc.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"

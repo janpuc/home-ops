@@ -12,5 +12,6 @@ resources:
   - ./clients/memini
   - ./clients/pantheon
   - ./clients/polyglot
+  - ./clients/veranda
   - ./models
   - ./mcp

@@ -22,6 +22,10 @@ spec:
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: search.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
+        - hostname: home.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: veranda.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
     controllers:
       main:
         replicas: 2
