@@ -19,7 +19,7 @@ spec:
       name: agent-sandbox-system
     image:
       repository: registry.k8s.io/agent-sandbox/agent-sandbox-controller
-      tag: v1.0.12
+      tag: v1.0.15
       pullPolicy: IfNotPresent
     controller:
       # Serves the v1beta1 SandboxTemplate, SandboxClaim and SandboxWarmPool CRDs.

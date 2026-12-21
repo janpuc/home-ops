@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/victoriametrics/mcp-victorialogs
-              tag: v1.11.0
+              tag: v1.12.0
             env:
               TZ: Europe/Warsaw
               MCP_SERVER_MODE: http
