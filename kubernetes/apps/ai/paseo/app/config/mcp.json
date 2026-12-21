@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "prometheus": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/prometheus",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Cluster Prometheus metrics and alert queries"
+    },
+    "victoria-logs": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/victoria-logs",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Cluster log queries via VictoriaLogs"
+    },
+    "home-assistant": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/home-assistant",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Home Assistant entities, states, and automations"
+    },
+    "kubesearch": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/kubesearch",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Search homelab Kubernetes manifests on kubesearch"
+    }
+  }
+}

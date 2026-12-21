@@ -1,0 +1,7 @@
+[user]
+	name = janpuc
+	email = contact@janpuc.com
+[init]
+	defaultBranch = main
+[credential "https://github.com"]
+	helper = "!f() { test \"$1\" = get && printf 'username=x-access-token\npassword=%s\n' \"$GITHUB_TOKEN\"; }; f"

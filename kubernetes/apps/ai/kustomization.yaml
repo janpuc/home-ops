@@ -20,3 +20,4 @@ resources:
   - ./memini/ks.yaml
   - ./open-webui/ks.yaml
   - ./pantheon/ks.yaml
+  - ./paseo/ks.yaml
