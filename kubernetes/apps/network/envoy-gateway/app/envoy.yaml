@@ -213,7 +213,7 @@ spec:
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
-  name: envoy
+  name: envoy-external
 spec:
   proxyProtocol:
     optional: true
@@ -236,9 +236,10 @@ spec:
   # No HTTP/3: every Immich upload from iOS over it stalled with no body bytes
   # (9 of 9 on 2026-11-03) while 915 over HTTP/2 went through. Remote
   # clients come through Cloudflare, which speaks HTTP/3 to them anyway.
-  targetSelectors:
+  targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
+      name: envoy-external
   tcpKeepalive:
     idleTime: 60s
     interval: 10s
@@ -246,12 +247,63 @@ spec:
   timeout:
     http:
       idleTimeout: 600s
-  # Note: TLS 1.3 only with hybrid post-quantum key exchange (NSA PP-26-4956 / CNSA 2.0).
+  # Note: TLS 1.3 only on envoy-external with hybrid post-quantum key exchange (NSA PP-26-4956 / CNSA 2.0).
   # X25519MLKEM768 is offered first; classical X25519/P-256 remain as fallbacks so
   # older clients can still negotiate. ALPN h2 + http/1.1 are both valid under TLS 1.3.
   tls:
     minVersion: "1.3"
     maxVersion: "1.3"
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
+    alpnProtocols:
+      - h2
+      - http/1.1
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy-internal
+spec:
+  proxyProtocol:
+    optional: true
+  clientIPDetection:
+    xForwardedFor:
+      trustedCIDRs:
+        - 10.42.0.0/16
+  connection:
+    bufferLimit: 1Mi
+  http2:
+    onInvalidMessage: TerminateStream
+    initialStreamWindowSize: 1Mi
+    initialConnectionWindowSize: 8Mi
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-internal
+  tcpKeepalive:
+    idleTime: 60s
+    interval: 10s
+    probes: 3
+  timeout:
+    http:
+      idleTimeout: 600s
+  # Intentional TLS 1.2 AEAD fallback on envoy-internal only (do not tighten back to 1.3-only):
+  # native iOS React Native / SocketRocket WebSocket clients (e.g. Paseo iOS app) use CFStream,
+  # which caps at TLS 1.2 and fails with OSStatus -9836 against TLS 1.3-only listeners.
+  # Modern clients still negotiate TLS 1.3 with X25519MLKEM768 first.
+  tls:
+    minVersion: "1.2"
+    maxVersion: "1.3"
+    ciphers:
+      - ECDHE-ECDSA-AES128-GCM-SHA256
+      - ECDHE-ECDSA-CHACHA20-POLY1305
+      - ECDHE-ECDSA-AES256-GCM-SHA384
+      - ECDHE-RSA-AES128-GCM-SHA256
+      - ECDHE-RSA-CHACHA20-POLY1305
+      - ECDHE-RSA-AES256-GCM-SHA384
     ecdhCurves:
       - X25519MLKEM768
       - X25519
