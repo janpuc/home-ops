@@ -197,10 +197,7 @@ spec:
             karakeep:
               - path: /data
       meilisearch:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteOnce
-        size: 2Gi
-        storageClass: miroir-fast-local
+        existingClaim: karakeep-meilisearch
         advancedMounts:
           meilisearch:
             meilisearch:
