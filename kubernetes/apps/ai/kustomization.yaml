@@ -21,3 +21,4 @@ resources:
   - ./open-webui/ks.yaml
   - ./pantheon/ks.yaml
   - ./paseo/ks.yaml
+  - ./unifi-mcp/ks.yaml

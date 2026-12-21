@@ -27,6 +27,13 @@
         "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
       },
       "description": "Search homelab Kubernetes manifests on kubesearch"
+    },
+    "unifi": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/unifi",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Read-only UniFi Network controller inventory and diagnostics"
     }
   }
 }
