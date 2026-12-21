@@ -4,7 +4,7 @@
   "enabledModels": [
     "claude-bridge/claude-opus-5-5",
     "claude-bridge/claude-sonnet-5-5",
-    "antigravity/gemini-4-hydrogen",
+    "antigravity/gemini-4-neon",
     "alibaba/deepseek-v4.1-flash",
     "openai/gpt-6.3-astra"
   ],
@@ -70,6 +70,30 @@
         "thinking": "high",
         "defaultContext": "fresh",
         "machine": "local"
+      },
+      "delegate": {
+        "disabled": true
+      },
+      "evidence-auditor": {
+        "disabled": true
+      },
+      "claude-code": {
+        "disabled": true
+      },
+      "claude-code-writer": {
+        "disabled": true
+      },
+      "codex-exec": {
+        "disabled": true
+      },
+      "codex-exec-writer": {
+        "disabled": true
+      },
+      "cursor-agent": {
+        "disabled": true
+      },
+      "cursor-agent-writer": {
+        "disabled": true
       }
     }
   },
