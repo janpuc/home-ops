@@ -4,10 +4,11 @@
   "enabledModels": [
     "claude-bridge/claude-opus-5-5",
     "claude-bridge/claude-sonnet-5-5",
-    "antigravity/gemini-4-neon",
+    "antigravity/gemini-4-hydrogen",
     "alibaba/deepseek-v4.1-flash",
     "openai/gpt-6.3-astra"
   ],
+  "extensions": ["-builtin:mcp"],
   "subagents": {
     "modelScope": {
       "enforce": true,
