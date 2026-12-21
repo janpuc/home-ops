@@ -204,7 +204,6 @@ spec:
       llmNamespaces:
         - ai
       llmPorts:
-        - 4000
         - 8080
         - 8081
     # Official FaberOps OCI catalog for the /catalog Web GUI browser, anonymous GHCR pull,

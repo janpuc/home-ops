@@ -1,6 +1,6 @@
 ---
-# LiteLLM through the narrow faber virtual key (app/litellmvirtualkey.yaml). The key is mounted
-# in the trusted faber namespace only, never inside the gVisor sandboxes.
+# AgentGateway through the dedicated faber client key (app/externalsecret.yaml). The key is
+# mounted in the trusted faber namespace only, never inside the gVisor sandboxes.
 apiVersion: faberops.dev/v1beta1
 kind: Connector
 metadata:
@@ -8,12 +8,12 @@ metadata:
   namespace: faber
 spec:
   type: llm
-  url: http://litellm.ai.svc.cluster.local:4000/v1
+  url: http://agentgateway.ai.svc.cluster.local:8080/v1
   default: true
   capabilities:
     - read
   secretRef:
-    name: faber-litellm
+    name: faber-agentgateway
     key: apiKey
   config:
     protocol: openai

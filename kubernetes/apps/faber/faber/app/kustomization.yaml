@@ -8,5 +8,4 @@ resources:
   - ./sandbox-namespace-default-deny.yaml
   - ./kopiur-mover-networkpolicy.yaml
   - ./externalsecret.yaml
-  - ./litellmvirtualkey.yaml
   - ./eval-ro.yaml

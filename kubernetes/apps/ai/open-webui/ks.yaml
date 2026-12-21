@@ -12,6 +12,7 @@ spec:
     - ../../../../components/dragonfly
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: agentgateway-config
     - name: kopiur
       namespace: kopiur-system
     - name: dragonfly-operator

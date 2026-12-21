@@ -34,6 +34,7 @@ spec:
               # Both only seed the config: values already saved in the database
               # (Admin Settings) win over these on every start.
               ENABLE_OPENAI_API: true
+              OPENAI_API_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
               TASK_MODEL_EXTERNAL: opencode-go/deepseek-v4.1-flash
               ENABLE_RAG_WEB_SEARCH: true
               ENABLE_SEARCH_QUERY: true
@@ -48,9 +49,9 @@ spec:
             envFrom:
               - secretRef:
                   name: open-webui-secret
-              # OPENAI_API_KEY, the virtual key the operator writes.
+              # OPENAI_API_KEY, the agentgateway client key.
               - secretRef:
-                  name: open-webui-litellm
+                  name: agentgateway-client-open-webui
               - secretRef:
                   name: open-webui-oidc-credentials
             resources:

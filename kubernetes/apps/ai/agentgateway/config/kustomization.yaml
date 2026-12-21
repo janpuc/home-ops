@@ -7,6 +7,10 @@ resources:
   - ./gateway.yaml
   - ./httproute.yaml
   - ./agentgatewaypolicy.yaml
+  - ./clients/faber
+  - ./clients/memini
+  - ./clients/open-webui
   - ./clients/pantheon
+  - ./clients/polyglot
   - ./models
   - ./mcp

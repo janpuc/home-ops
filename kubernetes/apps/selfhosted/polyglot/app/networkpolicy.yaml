@@ -1,5 +1,5 @@
 ---
-# Egress only to what the app needs: DNS, LiteLLM and Pocket ID. id.janpuc.com resolves
+# Egress only to what the app needs: DNS, AgentGateway and Pocket ID. id.janpuc.com resolves
 # in the cluster to envoy-external (192.168.69.54), so the OIDC discovery, token and JWKS
 # calls go through the external gateway. Kubelet probes come from the node and are not
 # affected. Ingress stays open, the internal gateway is the only route in.
@@ -33,10 +33,10 @@ spec:
               kubernetes.io/metadata.name: ai
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: litellm
+              app.kubernetes.io/name: agentgateway
       ports:
         - protocol: TCP
-          port: 4000
+          port: 8080
     - to:
         - namespaceSelector:
             matchLabels:

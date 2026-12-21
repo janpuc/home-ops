@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./litellmvirtualkey.yaml
   - ./networkpolicy.yaml
   - ./networkpolicy-speech.yaml
   - ./ocirepository.yaml

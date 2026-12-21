@@ -59,19 +59,18 @@ spec:
               MEMINI_CHUNK_EMBED: "true"
               MEMINI_LOG_FORMAT: json
               MEMINI_LLM_API: openai
-              MEMINI_LLM_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              MEMINI_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
               # Haiku 5.5 on the Anthropic API credit, chosen after the 2026-11-27 shadow run for
-              # better contradiction handling and tighter distilled facts. LiteLLM falls back to
-              # the Go model and then MiniMax M3.1 Flash. Haiku's default hidden reasoning is
-              # wanted, so no thinking or reasoning_effort is sent (EXTRA_BODY removed). It
-              # needs the 8192 completion budget, outputs reach about 3800 tokens.
+              # better contradiction handling and tighter distilled facts. Haiku's default hidden
+              # reasoning is wanted, so no thinking or reasoning_effort is sent (EXTRA_BODY removed).
+              # It needs the 8192 completion budget, outputs reach about 3800 tokens.
               MEMINI_LLM_MODEL: anthropic/claude-haiku-5-5
               MEMINI_LLM_MAX_TOKENS: "8192"
               MEMINI_LLM_API_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: memini-litellm
-                    key: LITELLM_API_KEY
+                    name: agentgateway-client-memini
+                    key: token
               MEMINI_TOMBSTONE_TTL: 720h
               MEMINI_WRITE_EMBED_TIMEOUT: "30s"
               MEMINI_RECALL_EMBED_TIMEOUT: "5s"

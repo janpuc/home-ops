@@ -31,12 +31,12 @@ spec:
               POLYGLOT_OIDC_ISSUER: https://id.janpuc.com
               # Exact match against the token's groups claim (Pocket ID's names).
               POLYGLOT_OIDC_ALLOWED_GROUPS: ID-Users,ID-Admin
-              # The tutor key, from the LiteLLMVirtualKey in this app. The chart schema has no optional.
-              POLYGLOT_LLM_BASE_URL: http://litellm.ai.svc.cluster.local:4000/v1
+              # The tutor key, from agentgateway-client-polyglot. The chart schema has no optional.
+              POLYGLOT_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
               POLYGLOT_LLM_KEY:
                 valueFrom:
                   secretKeyRef:
-                    name: polyglot-litellm
+                    name: polyglot-agentgateway
                     key: POLYGLOT_LLM_KEY
               # Speech check service in this namespace (speech.yaml). Unset turns the automatic checks off.
               POLYGLOT_SPEECH_URL: http://polyglot-speech.selfhosted.svc.cluster.local:8080

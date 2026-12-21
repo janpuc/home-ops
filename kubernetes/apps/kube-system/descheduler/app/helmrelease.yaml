@@ -23,15 +23,12 @@ spec:
                 # Never evict the 3 single-node DRA GPU pods (plex, bge-embedding-m3,
                 # bge-reranker-v2-m3): every node GPU is claimed, so evicting them just
                 # drops active streams or reloads model weights on the same node.
-                # pantheon is pinned to k8s-1 by its miroir-fast-local RWO PVC and runs
-                # active sandboxes, so an eviction only reschedules it onto k8s-1 again.
                 labelSelector:
                   matchExpressions:
                     - key: app.kubernetes.io/name
                       operator: NotIn
                       values:
                         - plex
-                        - pantheon
                     - key: inference.llmkube.dev/model
                       operator: NotIn
                       values:

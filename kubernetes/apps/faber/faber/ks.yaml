@@ -13,7 +13,7 @@ spec:
   dependsOn:
     - name: agent-sandbox
       namespace: agent-sandbox-system
-    - name: litellm-operator
+    - name: agentgateway-config
       namespace: ai
     - name: gvisor
       namespace: kube-system
