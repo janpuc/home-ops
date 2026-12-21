@@ -54,6 +54,8 @@ spec:
               MEILI_ADDR: http://karakeep-meilisearch.selfhosted.svc.cluster.local:7700
               CRAWLER_DOWNLOAD_BANNER_IMAGE: "true"
               CRAWLER_STORE_SCREENSHOT: "true"
+              CRAWLER_FULL_PAGE_ARCHIVE: "true"
+              CRAWLER_FULL_PAGE_ARCHIVE_MAX_SIZE_MB: "50"
               CRAWLER_ENABLE_ADBLOCKER: "true"
               CRAWLER_ENABLE_AUTOCONSENT: "true"
               # LLM tagging, summarization, vision OCR, and semantic search via AgentGateway.
