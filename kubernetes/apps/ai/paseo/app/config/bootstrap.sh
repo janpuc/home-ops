@@ -16,15 +16,23 @@ mkdir -p \
   /workspace/Development \
   /workspace/Work
 
-# Always refresh declarative configs from the GitOps ConfigMap.
-cp /bootstrap/pi-wrapper.sh /home/paseo/.local/bin/pi
-chmod 0755 /home/paseo/.local/bin/pi
-cp /bootstrap/settings.json /home/paseo/.pi/agent/settings.json
-cp /bootstrap/models.json /home/paseo/.pi/agent/models.json
-cp /bootstrap/mcp.json /home/paseo/.pi/agent/mcp.json
-cp /bootstrap/agent-guard.ts /home/paseo/.pi/agent/local/agent-guard.ts
-cp /bootstrap/paseo-orchestrator-SKILL.md /home/paseo/.pi/agent/skills/paseo-orchestrator/SKILL.md
-cp /bootstrap/gitconfig /home/paseo/.gitconfig
+# Always refresh declarative configs from the GitOps ConfigMap (0644 so Pi can update state files).
+install -m 0755 /bootstrap/pi-wrapper.sh /home/paseo/.local/bin/pi
+install -m 0644 /bootstrap/settings.json /home/paseo/.pi/agent/settings.json
+install -m 0644 /bootstrap/models.json /home/paseo/.pi/agent/models.json
+install -m 0644 /bootstrap/mcp.json /home/paseo/.pi/agent/mcp.json
+install -m 0644 /bootstrap/agent-guard.ts /home/paseo/.pi/agent/local/agent-guard.ts
+install -m 0644 /bootstrap/paseo-orchestrator-SKILL.md /home/paseo/.pi/agent/skills/paseo-orchestrator/SKILL.md
+install -m 0644 /bootstrap/gitconfig /home/paseo/.gitconfig
+
+# Ensure login shells (sh -lc / bash -lc) preserve the PVC tool PATH.
+cat > /home/paseo/.profile <<'EOF'
+export PATH="/home/paseo/.local/bin:/home/paseo/.npm-global/bin:/home/paseo/.local/share/mise/shims:$PATH"
+EOF
+cp /home/paseo/.profile /home/paseo/.bashrc
+
+# Reclaim npm tarball cache if left over from an earlier install.
+rm -rf /home/paseo/.npm/_cacache
 
 # Seed minimal Paseo config only on first boot so UI tweaks persist across restarts.
 if [[ ! -f /home/paseo/.paseo/config.json ]]; then
@@ -80,7 +88,8 @@ fi
   go@latest
 
 # Pre-warm Pi extensions so the first interactive chat turn starts cleanly.
-/home/paseo/.npm-global/bin/pi update || true
+/home/paseo/.local/bin/pi list >/dev/null 2>&1 || true
+rm -rf /home/paseo/.npm/_cacache
 
 printf '%s\n' "$TOOLS_REV" > "$STAMP_FILE"
 echo "[bootstrap] complete (${TOOLS_REV})"

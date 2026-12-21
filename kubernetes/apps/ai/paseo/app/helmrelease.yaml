@@ -34,6 +34,8 @@ spec:
               PASEO_LISTEN: 0.0.0.0:6767
               PASEO_WEB_UI_ENABLED: "true"
               PASEO_HOSTNAMES: paseo.janpuc.com
+              PASEO_APP_BASE_URL: https://paseo.janpuc.com
+              PASEO_RELAY_ENABLED: "false"
               PASEO_LOG_FORMAT: json
               PASEO_LOG_LEVEL: info
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
