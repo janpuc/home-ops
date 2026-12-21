@@ -1,0 +1,115 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: paseo
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: paseo
+  interval: 30m
+  timeout: 15m
+  values:
+    controllers:
+      paseo:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        serviceAccount:
+          name: paseo
+        pod:
+          automountServiceAccountToken: true
+          annotations:
+            descheduler.alpha.kubernetes.io/evict: "false"
+        initContainers:
+          bootstrap-tools:
+            image: &image
+              repository: ghcr.io/getpaseo/paseo
+              tag: 0.22.2@sha256:163ddb560fd4ba411873ce1da1f211a044ca76b2e163b3523a1e59d2c0ad2110
+            command: ["/bin/bash", "/bootstrap/bootstrap.sh"]
+            env: &env
+              TZ: Europe/Warsaw
+              HOME: /home/paseo
+              PASEO_HOME: /home/paseo/.paseo
+              PASEO_LISTEN: 0.0.0.0:6767
+              PASEO_WEB_UI_ENABLED: "true"
+              PASEO_HOSTNAMES: paseo.janpuc.com
+              PASEO_LOG_FORMAT: json
+              PASEO_LOG_LEVEL: info
+              MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
+              MEMINI_HOME: personal/jan
+              NPM_CONFIG_PREFIX: /home/paseo/.npm-global
+              PATH: /home/paseo/.local/bin:/home/paseo/.npm-global/bin:/home/paseo/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+              AGENTGATEWAY_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: agentgateway-client-pantheon
+                    key: token
+            envFrom: &envFrom
+              - secretRef:
+                  name: paseo-secret
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+        containers:
+          app:
+            image: *image
+            env: *env
+            envFrom: *envFrom
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: &port 6767
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probe
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 4Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - paseo.janpuc.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      home:
+        existingClaim: paseo-home
+        globalMounts:
+          - path: /home/paseo
+      workspace:
+        existingClaim: paseo-workspace
+        globalMounts:
+          - path: /workspace
+      bootstrap:
+        type: configMap
+        name: paseo-bootstrap
+        defaultMode: 0o555
+        globalMounts:
+          - path: /bootstrap
+            readOnly: true
