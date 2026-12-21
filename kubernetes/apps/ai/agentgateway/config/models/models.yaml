@@ -84,6 +84,48 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: anthropic-claude-opus-5-6
+spec:
+  match:
+    model: anthropic/claude-opus-5-6
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-anthropic
+    transformations:
+      - expression: '"claude-opus-5-6"'
+        field: model
+  provider: Anthropic
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
+  name: anthropic-claude-sonnet-5-6
+spec:
+  match:
+    model: anthropic/claude-sonnet-5-6
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-anthropic
+    transformations:
+      - expression: '"claude-sonnet-5-6"'
+        field: model
+  provider: Anthropic
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: anthropic-claude-opus-5-5
 spec:
   match:
