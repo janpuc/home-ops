@@ -9,98 +9,9 @@
     "openai/gpt-6.3-astra"
   ],
   "extensions": ["-builtin:mcp"],
-  "subagents": {
-    "modelScope": {
-      "enforce": true,
-      "strict": true,
-      "allow": [
-        "minimax/MiniMax-M3.1-Flash",
-        "opencode-go/deepseek-v4.1-flash",
-        "openai/gpt-6.2-sol",
-        "openai/gpt-6.3-astra",
-        "claude-bridge/claude-sonnet-5-5",
-        "claude-bridge/claude-opus-5-5",
-        "claude-bridge/claude-fable-5-2",
-        "claude-bridge/claude-haiku-5-5",
-        "alibaba/qwen3.8-max",
-        "alibaba/deepseek-v4-pro",
-        "alibaba/deepseek-v4.1-flash",
-        "antigravity/gemini-4-neon",
-        "google-ai-ultra/gemini-4-neon",
-        "google-ai-ultra/gemini-4-hydrogen",
-        "google-ai-ultra/gemini-4-carbon"
-      ]
-    },
-    "agentOverrides": {
-      "scout": {
-        "model": "alibaba/deepseek-v4.1-flash",
-        "thinking": "medium",
-        "description": "Fast recon in a repo, cluster, GitHub, or the web; returns compressed context for handoff",
-        "tools": [
-          "read",
-          "grep",
-          "find",
-          "ls",
-          "bash",
-          "write",
-          "contact_supervisor",
-          "web_search",
-          "fetch_content",
-          "get_search_content"
-        ],
-        "machine": "local"
-      },
-      "researcher": {
-        "model": "alibaba/deepseek-v4.1-flash",
-        "thinking": "medium",
-        "machine": "local"
-      },
-      "worker": {
-        "model": "alibaba/deepseek-v4.1-flash",
-        "thinking": "medium",
-        "machine": "local"
-      },
-      "reviewer": {
-        "model": "alibaba/deepseek-v4.1-flash",
-        "thinking": "high",
-        "machine": "local"
-      },
-      "oracle": {
-        "model": "openai/gpt-6.3-astra",
-        "thinking": "high",
-        "defaultContext": "fresh",
-        "machine": "local"
-      },
-      "delegate": {
-        "disabled": true
-      },
-      "evidence-auditor": {
-        "disabled": true
-      },
-      "claude-code": {
-        "disabled": true
-      },
-      "claude-code-writer": {
-        "disabled": true
-      },
-      "codex-exec": {
-        "disabled": true
-      },
-      "codex-exec-writer": {
-        "disabled": true
-      },
-      "cursor-agent": {
-        "disabled": true
-      },
-      "cursor-agent-writer": {
-        "disabled": true
-      }
-    }
-  },
   "packages": [
     "npm:pi-claude-bridge@0.13.2",
     "npm:@eleboucher/pi-memini@0.7.41",
-    "npm:pi-subagents@0.90.0",
     "npm:pi-web-access@0.48.0",
     "npm:pi-mcp-adapter@7.0.1",
     "git:github.com/janpuc/pi-usage@v0.3.2",

@@ -18,6 +18,7 @@ mkdir -p \
 
 # Always refresh declarative configs from the GitOps ConfigMap (0644 so Pi can update state files).
 install -m 0755 /bootstrap/pi-wrapper.sh /home/paseo/.local/bin/pi
+install -m 0755 /bootstrap/delegate.sh /home/paseo/.local/bin/delegate
 install -m 0644 /bootstrap/settings.json /home/paseo/.pi/agent/settings.json
 install -m 0644 /bootstrap/models.json /home/paseo/.pi/agent/models.json
 install -m 0644 /bootstrap/mcp.json /home/paseo/.pi/agent/mcp.json
