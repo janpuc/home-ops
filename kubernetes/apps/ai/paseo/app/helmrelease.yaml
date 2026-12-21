@@ -40,6 +40,7 @@ spec:
               PASEO_LOG_LEVEL: info
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
               MEMINI_HOME: personal/jan
+              MISE_TRUSTED_CONFIG_PATHS: /workspace:/home/paseo
               NPM_CONFIG_PREFIX: /home/paseo/.npm-global
               PATH: /home/paseo/.local/bin:/home/paseo/.npm-global/bin:/home/paseo/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
               AGENTGATEWAY_TOKEN:
