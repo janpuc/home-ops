@@ -2,6 +2,25 @@
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: local-bge-embedding-m3
+spec:
+  baseURL: http://bge-embedding-m3.ai.svc.cluster.local:8080/v1
+  match:
+    model: local/bge-embedding-m3
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    transformations:
+      - expression: '"bge-m3"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: local-qwen3-1-7b
 spec:
   baseURL: http://qwen3-1-7b.ai.svc.cluster.local:8080/v1

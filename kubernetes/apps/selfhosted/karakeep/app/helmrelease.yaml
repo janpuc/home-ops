@@ -1,0 +1,219 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: karakeep
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: karakeep
+  interval: 1h
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    controllers:
+      karakeep:
+        forceRename: karakeep
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # Single writer on the SQLite database.
+        strategy: Recreate
+        containers:
+          karakeep:
+            image:
+              repository: ghcr.io/karakeep-app/karakeep
+              tag: 0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+              - secretRef:
+                  name: "{{ .Release.Name }}-oidc-credentials"
+              - secretRef:
+                  name: "{{ .Release.Name }}-agentgateway"
+            env:
+              TZ: Europe/Warsaw
+              DATA_DIR: /data
+              DB_WAL_MODE: "true"
+              COREPACK_INTEGRITY_KEYS: "0"
+              DISABLE_NEW_RELEASE_CHECK: "true"
+              NEXTAUTH_URL: https://karakeep.janpuc.com
+              # OIDC via Pocket ID (group gating enforced on the PocketIDOIDCClient).
+              DISABLE_PASSWORD_AUTH: "true"
+              OAUTH_AUTO_REDIRECT: "true"
+              OAUTH_WELLKNOWN_URL: https://id.janpuc.com/.well-known/openid-configuration
+              OAUTH_PROVIDER_NAME: Pocket ID
+              OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: "true"
+              # Crawler & Meilisearch
+              BROWSER_WEB_URL: http://karakeep-chrome.selfhosted.svc.cluster.local:9222
+              MEILI_ADDR: http://karakeep-meilisearch.selfhosted.svc.cluster.local:7700
+              CRAWLER_DOWNLOAD_BANNER_IMAGE: "true"
+              CRAWLER_STORE_SCREENSHOT: "true"
+              CRAWLER_ENABLE_ADBLOCKER: "true"
+              CRAWLER_ENABLE_AUTOCONSENT: "true"
+              # LLM tagging, summarization, vision OCR, and semantic search via AgentGateway.
+              OPENAI_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
+              INFERENCE_TEXT_MODEL: alibaba/qwen3.8-flash
+              INFERENCE_IMAGE_MODEL: alibaba/qwen3.8-flash
+              INFERENCE_ENABLE_AUTO_TAGGING: "true"
+              INFERENCE_ENABLE_AUTO_SUMMARIZATION: "true"
+              INFERENCE_OUTPUT_SCHEMA: structured
+              INFERENCE_CONTEXT_LENGTH: "16384"
+              INFERENCE_MAX_OUTPUT_TOKENS: "4096"
+              INFERENCE_JOB_TIMEOUT_SEC: "90"
+              OCR_USE_LLM: "true"
+              SEMANTIC_SEARCH_ENABLED: "true"
+              EMBEDDING_ENABLE_AUTO_INDEXING: "true"
+              EMBEDDING_TEXT_MODEL: local/bge-embedding-m3
+              EMBEDDING_DIMENSIONS: "1024"
+              # Keep embedding inputs inside bge-embedding-m3's 1024-token ubatch cap.
+              EMBEDDING_CONTEXT_LENGTH: "1800"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: &port 3000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 25m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+      chrome:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          chrome:
+            image:
+              repository: ghcr.io/karakeep-app/karakeep-chrome
+              tag: release@sha256:262d67285177e3cb00dd3746a5eb863330847f4826fb1888624396eeea6a78fc
+            args:
+              - --headless
+              - --disable-gpu
+              - --disable-dev-shm-usage
+              - --hide-scrollbars
+              - --disable-blink-features=AutomationControlled
+              - --window-size=1440,900
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              capabilities:
+                drop:
+                  - ALL
+      meilisearch:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          meilisearch:
+            image:
+              repository: mirror.gcr.io/getmeili/meilisearch
+              tag: v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
+            args:
+              - /bin/meilisearch
+              - --upgrade-db
+            env:
+              MEILI_NO_ANALYTICS: "true"
+              MEILI_MASTER_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: MEILI_MASTER_KEY
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 2Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    service:
+      karakeep:
+        controller: karakeep
+        primary: true
+        ports:
+          http:
+            port: *port
+      chrome:
+        controller: chrome
+        ports:
+          http:
+            port: 9222
+      meilisearch:
+        controller: meilisearch
+        ports:
+          http:
+            port: 7700
+    route:
+      karakeep:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 200"]
+            path: /api/health
+        hostnames:
+          - "{{ .Release.Name }}.janpuc.com"
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: karakeep
+                port: http
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          karakeep:
+            karakeep:
+              - path: /data
+      meilisearch:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 2Gi
+        storageClass: miroir-fast-local
+        advancedMounts:
+          meilisearch:
+            meilisearch:
+              - path: /meili_data
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          karakeep:
+            karakeep:
+              - path: /tmp
+          chrome:
+            chrome:
+              - path: /tmp
+          meilisearch:
+            meilisearch:
+              - path: /tmp
