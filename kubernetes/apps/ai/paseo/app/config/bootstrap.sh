@@ -42,6 +42,19 @@ if [[ ! -f /home/paseo/.paseo/config.json ]]; then
     "tools": {
       "enabled": false
     }
+  },
+  "agents": {
+    "providers": {
+      "codex": {
+        "enabled": false
+      },
+      "claude": {
+        "enabled": false
+      },
+      "antigravity": {
+        "enabled": false
+      }
+    }
   }
 }
 EOF
