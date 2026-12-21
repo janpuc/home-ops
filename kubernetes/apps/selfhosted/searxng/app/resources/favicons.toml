@@ -1,0 +1,12 @@
+[favicons]
+
+cfg_schema = 1
+
+[favicons.proxy]
+
+max_age = 604800
+
+[favicons.cache]
+
+db_url = "/tmp/faviconcache.db"
+LIMIT_TOTAL_BYTES = 52428800

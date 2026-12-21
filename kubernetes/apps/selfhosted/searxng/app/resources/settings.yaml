@@ -9,7 +9,7 @@ server:
 
 search:
   safe_search: 0
-  autocomplete: duckduckgo
+  autocomplete: google
   favicon_resolver: duckduckgo
   autocomplete_min: 2
   languages:
@@ -51,6 +51,34 @@ enabled_plugins:
   - Tracker URL remover
   - Unit converter plugin
 
+engines:
+  - name: brave
+    disabled: false
+  - name: google
+    disabled: false
+  - name: startpage
+    disabled: false
+  - name: qwant
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: github
+    disabled: false
+  - name: stackoverflow
+    disabled: false
+  - name: arch linux wiki
+    disabled: false
+  - name: openstreetmap
+    disabled: false
+  - name: duckduckgo
+    disabled: true
+  - name: wikidata
+    disabled: true
+  - name: ahmia
+    disabled: true
+  - name: torch
+    disabled: true
+
 hostnames:
   high_priority:
     - (.*)\/blog\/(.*)
@@ -58,7 +86,15 @@ hostnames:
     - (.*\.)?github.com$
     - (.*\.)?reddit.com$
     - (.*\.)?docker.com$
+    - (.*\.)?kubernetes.io$
+    - (.*\.)?developer.mozilla.org$
     - (.*\.)?archlinux.org$
     - (.*\.)?stackoverflow.com$
     - (.*\.)?askubuntu.com$
     - (.*\.)?superuser.com$
+  low_priority:
+    - (.*\.)?pinterest\..*$
+    - (.*\.)?quora.com$
+    - (.*\.)?fandom.com$
+    - (.*\.)?w3schools.com$
+    - (.*\.)?geeksforgeeks.org$

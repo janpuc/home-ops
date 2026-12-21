@@ -9,6 +9,7 @@ resources:
 configMapGenerator:
   - name: searxng-config
     files:
+      - ./resources/favicons.toml
       - ./resources/limiter.toml
       - ./resources/settings.yaml
 generatorOptions:

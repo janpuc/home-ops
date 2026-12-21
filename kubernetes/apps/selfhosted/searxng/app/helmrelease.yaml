@@ -24,13 +24,13 @@ spec:
           main:
             image:
               repository: ghcr.io/searxng/searxng
-              tag: 2026.11.2-d138f443b@sha256:9f59681775ba8d99744796e161d46dfecc771b972572edddb31d92dcfafc12b7
+              tag: 2026.12.20-7338ddb46@sha256:2b47da01dfc34514f5ccd2f1e20e0577393ab357647e1aeeef3154b8b34275e7
             env:
               TZ: Europe/Warsaw
               SEARXNG_BASE_URL: https://search.janpuc.com
               SEARXNG_PORT: &httpPort 8080
               SEARXNG_VALKEY_URL: "redis://searxng-dragonfly.selfhosted.svc.cluster.local:6379"
-              UWSGI_WORKERS: 1
+              UWSGI_WORKERS: 2
               UWSGI_THREADS: 4
             envFrom:
               - secretRef:
@@ -63,7 +63,7 @@ spec:
                 cpu: 10m
                 memory: 192Mi
               limits:
-                memory: 320Mi
+                memory: 512Mi
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -80,6 +80,9 @@ spec:
         type: configMap
         name: searxng-config
         globalMounts:
+          - path: /etc/searxng/favicons.toml
+            subPath: favicons.toml
+            readOnly: true
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml
             readOnly: true
@@ -92,10 +95,14 @@ spec:
           - path: /tmp
     route:
       app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 200"]
+            path: /stats
         hostnames:
           - search.janpuc.com
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
     service:
       app:
