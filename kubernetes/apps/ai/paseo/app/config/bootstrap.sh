@@ -13,8 +13,18 @@ mkdir -p \
   /home/paseo/.paseo \
   /home/paseo/.claude \
   /home/paseo/.codex \
+  /home/paseo/.ssh \
   /workspace/Development \
   /workspace/Work
+
+chmod 0700 /home/paseo/.ssh
+if [[ ! -f /home/paseo/.ssh/id_ed25519_signing ]]; then
+  ssh-keygen -t ed25519 -N "" -C "paseo@janpuc.com" -f /home/paseo/.ssh/id_ed25519_signing >/dev/null
+  chmod 0600 /home/paseo/.ssh/id_ed25519_signing
+  chmod 0644 /home/paseo/.ssh/id_ed25519_signing.pub
+fi
+printf 'contact@janpuc.com %s\n' "$(cat /home/paseo/.ssh/id_ed25519_signing.pub)" > /home/paseo/.ssh/allowed_signers
+chmod 0644 /home/paseo/.ssh/allowed_signers
 
 # Always refresh declarative configs from the GitOps ConfigMap (0644 so Pi can update state files).
 install -m 0755 /bootstrap/pi-wrapper.sh /home/paseo/.local/bin/pi
