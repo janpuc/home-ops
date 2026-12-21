@@ -23,3 +23,4 @@ configMapGenerator:
       - ./config/gitconfig
       - ./config/paseo-orchestrator-SKILL.md
       - ./config/agent-guard.ts
+      - ./config/claude-5-6.ts

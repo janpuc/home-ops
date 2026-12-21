@@ -16,7 +16,7 @@ Run `delegate roles` to inspect live routing. Roles are strictly separated:
 - **`worker`**: focused edits and verification tests (quota-aware: `minimax/MiniMax-M4` medium, auto-falls back to `alibaba/deepseek-v4.1-flash` if MiniMax quota >= 90%).
 - **`reviewer`**: adversarial read-only defect review with `file:line`, failure case, and smallest fix (`alibaba/deepseek-v4.1-flash`, high).
 - **`oracle`**: hard architecture decisions and gnarly debugging (`openai/gpt-6.3-astra`, high).
-- **`handoff <project>`**: cross-project coordination with another Paseo project (`claude-bridge/claude-sonnet-5-5` medium, falls back to `antigravity/gemini-4-neon` high if Claude quota >= 90%).
+- **`handoff <project>`**: cross-project coordination with another Paseo project (`claude-bridge/claude-sonnet-5-6` medium, falls back to `antigravity/gemini-4-neon` high if Claude quota >= 90%).
 
 ## Cross-project coordination (CRITICAL)
 

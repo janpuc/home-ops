@@ -17,6 +17,8 @@ ALLOWED_MODELS=(
   "opencode-go/minimax-m4"
   "openai/gpt-6.3-astra"
   "openai/gpt-6.2-sol"
+  "claude-bridge/claude-sonnet-5-6"
+  "claude-bridge/claude-opus-5-6"
   "claude-bridge/claude-sonnet-5-5"
   "claude-bridge/claude-opus-5-5"
   "claude-bridge/claude-fable-5-2"
@@ -112,7 +114,7 @@ route_role_model() {
       ;;
     handoff)
       if usage_source_healthy claude 90; then
-        echo "claude-bridge/claude-sonnet-5-5|medium"
+        echo "claude-bridge/claude-sonnet-5-6|medium"
       else
         echo "antigravity/gemini-4-neon|high"
       fi

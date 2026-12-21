@@ -33,6 +33,7 @@ install -m 0644 /bootstrap/settings.json /home/paseo/.pi/agent/settings.json
 install -m 0644 /bootstrap/models.json /home/paseo/.pi/agent/models.json
 install -m 0644 /bootstrap/mcp.json /home/paseo/.pi/agent/mcp.json
 install -m 0644 /bootstrap/agent-guard.ts /home/paseo/.pi/agent/local/agent-guard.ts
+install -m 0644 /bootstrap/claude-5-6.ts /home/paseo/.pi/agent/local/claude-5-6.ts
 install -m 0644 /bootstrap/paseo-orchestrator-SKILL.md /home/paseo/.pi/agent/skills/paseo-orchestrator/SKILL.md
 install -m 0644 /bootstrap/gitconfig /home/paseo/.gitconfig
 
