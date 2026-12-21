@@ -15,6 +15,7 @@ configMapGenerator:
       disableNameSuffixHash: true
     files:
       - ./config/bootstrap.sh
+      - ./config/delegate.sh
       - ./config/pi-wrapper.sh
       - ./config/settings.json
       - ./config/models.json

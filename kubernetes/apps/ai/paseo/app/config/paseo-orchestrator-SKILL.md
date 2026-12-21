@@ -1,24 +1,52 @@
 ---
 name: paseo-orchestrator
-description: Spawn child task agents in isolated worktrees and message peer agents via Paseo CLI without eager daemon MCP bloat.
+description: Single-lane delegation and peer agent coordination via `delegate` and `paseo` CLI with role separation and quota-aware model routing.
 ---
 
-# Paseo Orchestration via CLI
+# Single-Lane Delegation (`delegate` + `paseo`)
 
-Use the `paseo` CLI directly in `bash` when you want to delegate a multi-file task to a child task agent nested in the Paseo sidebar, or steer an existing peer agent.
+Use `delegate` in `bash` for all subagent and task-agent delegation. Every child runs as a native Paseo Pi agent nested under you in the Paseo sidebar, with live streaming, tap-to-steer, Memini recall, and isolated worktrees.
 
-## Spawn a child task agent
+## Roles and automatic model routing
+
+Run `delegate roles` to inspect live routing. Roles are strictly separated:
+
+- **`scout`**: fast read-only recon across repo, cluster, GitHub, or web (`alibaba/deepseek-v4.1-flash`, medium).
+- **`researcher`**: deep read-only synthesis, docs, and architecture recon (`alibaba/deepseek-v4.1-flash`, high).
+- **`worker`**: focused edits and verification tests (quota-aware: `minimax/MiniMax-M4` medium, auto-falls back to `alibaba/deepseek-v4.1-flash` if MiniMax quota >= 90%).
+- **`reviewer`**: adversarial read-only defect review with `file:line`, failure case, and smallest fix (`alibaba/deepseek-v4.1-flash`, high).
+- **`oracle`**: hard architecture decisions and gnarly debugging (`openai/gpt-6.3-astra`, high).
+
+## Common commands
 
 ```bash
-paseo run --host 127.0.0.1:6767 --provider pi --worktree "<branch-or-task>" "<clear task brief>"
+# Synchronous recon or review (returns child output directly)
+delegate scout "Map all ExternalSecrets in kubernetes/apps/ai and report missing keys"
+delegate reviewer "Review git diff main..HEAD for defects"
+delegate oracle "Diagnose why Envoy rejects TLS 1.2 on envoy-internal"
+
+# Isolated implementation in its own Git worktree and branch
+delegate worker --worktree feat/my-fix "Implement X and run verification tests"
+
+# Parallel fan-out (launch multiple children without waiting, then wait or inspect)
+delegate scout --no-wait --title "Cluster alerts" "Check firing Prometheus alerts"
+delegate scout --no-wait --title "Flux status" "Check Flux kustomizations and helmreleases"
+paseo wait <agent-id>
+paseo logs <agent-id>
 ```
 
-- Use `--worktree` when editing files in parallel with other agents so each task stays isolated on its own branch.
-- Omit `--worktree` for read-only recon or advisor reviews, or use `pi-subagents` (`scout`, `worker`, `reviewer`, `oracle`) for quick ephemeral work.
-
-## List and message agents
+## Steer, inspect, and clean up
 
 ```bash
-paseo agent ls --host 127.0.0.1:6767
-paseo send --host 127.0.0.1:6767 <agent-id> "<follow-up instruction>"
+delegate ls                        # list active Paseo agents
+paseo send <agent-id> "<message>"  # steer an existing child or peer agent
+paseo logs <agent-id>              # read child output
+paseo stop <agent-id>              # interrupt a running child
+paseo archive <agent-id>           # archive a finished child from the sidebar
 ```
+
+## Rules
+
+- Do not pass `--model` unless the user explicitly asks for a specific model (overrides are validated against the allowlist).
+- Always use `--worktree <branch>` when delegating `worker` edits in parallel with other work.
+- Never pass `--host 127.0.0.1:6767` unless targeting a remote host; local IPC automatically nests children under your `PASEO_AGENT_ID` and inherits your workspace.
