@@ -17,7 +17,6 @@ resources:
   - ./kubesearch-mcp/ks.yaml
   - ./llmkube/ks.yaml
   - ./memini/ks.yaml
-  - ./open-webui/ks.yaml
   - ./paseo/ks.yaml
   - ./prometheus-mcp/ks.yaml
   - ./unifi-mcp/ks.yaml
