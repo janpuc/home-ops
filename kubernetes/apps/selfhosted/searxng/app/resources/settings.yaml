@@ -25,7 +25,7 @@ general:
   instance_name: Janpuc Search
   privacypolicy_url: false
   donation_url: false
-  contact_url: false
+  contact_url: mailto:contact@janpuc.com
   enable_metrics: false
 
 ui:
@@ -54,11 +54,7 @@ enabled_plugins:
 engines:
   - name: brave
     disabled: false
-  - name: google
-    disabled: false
   - name: startpage
-    disabled: false
-  - name: qwant
     disabled: false
   - name: wikipedia
     disabled: false
@@ -70,6 +66,10 @@ engines:
     disabled: false
   - name: openstreetmap
     disabled: false
+  - name: google
+    disabled: true
+  - name: qwant
+    disabled: true
   - name: duckduckgo
     disabled: true
   - name: wikidata
