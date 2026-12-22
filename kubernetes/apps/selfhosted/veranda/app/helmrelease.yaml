@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/veranda
-              tag: 0.3.0@sha256:e090bac3cf8e1c79dde7501989482490a4f770fde9dba07d09cf55af96984176
+              tag: 0.4.0@sha256:3f4f095d022f77da47a2499c7918baeea80129ba828c0d966a7663b7c772848c
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -87,6 +87,11 @@ spec:
                 clientId: "$${VERANDA_OIDC_CLIENT_ID}"
                 clientSecret: "$${VERANDA_OIDC_CLIENT_SECRET}"
                 allowedGroups: ["ID-Users", "ID-Admin"]
+            profiles:
+              - id: chill
+                name: Chill
+              - id: work
+                name: Work
             discovery:
               kubernetes:
                 enabled: true
@@ -121,6 +126,7 @@ spec:
                 baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
                 apiKey: "$${VERANDA_LLM_API_KEY}"
                 model: "local/qwen3-1.7b"
+                searchUrl: "http://searxng.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
     service:
       app:
         ports:
