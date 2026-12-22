@@ -8,7 +8,7 @@ metadata:
   annotations:
     external-dns.kubernetes.io/controller: none
     gatus.home-operations.com/enabled: "false"
-    veranda.janpuc.com/hidden: "true"
+    getveranda.dev/hidden: "true"
 spec:
   hostnames:
     - veranda.janpuc.com
@@ -31,7 +31,7 @@ metadata:
   name: veranda-alias-internal
   annotations:
     gatus.home-operations.com/enabled: "false"
-    veranda.janpuc.com/hidden: "true"
+    getveranda.dev/hidden: "true"
 spec:
   hostnames:
     - veranda.janpuc.com

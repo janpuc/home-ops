@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/veranda
-              tag: 0.1.1@sha256:e8a88d641df248e1991133cd5e2c4fa906311175eb8aa37211d7862645ee57c6
+              tag: 0.3.0@sha256:e090bac3cf8e1c79dde7501989482490a4f770fde9dba07d09cf55af96984176
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
@@ -35,25 +35,7 @@ spec:
             env:
               TZ: Europe/Warsaw
               GOMEMLIMIT: 20MiB
-              VERANDA_LISTEN_ADDR: ":8080"
-              VERANDA_DATA_DIR: /data
-              VERANDA_PUBLIC_URL: https://home.janpuc.com
-              VERANDA_DISCOVER_DEFAULT: httproute,ingress
-              # Pocket ID OIDC
-              VERANDA_OIDC_ISSUER: https://id.janpuc.com
-              VERANDA_OIDC_ALLOWED_GROUPS: ID-Users,ID-Admin
-              # Search + autocomplete via SearXNG (in-cluster for fast suggest)
-              VERANDA_SEARCH_URL: "https://search.janpuc.com/search?q={query}"
-              VERANDA_SUGGEST_URL: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
-              # Small LLM via AgentGateway
-              VERANDA_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
-              VERANDA_LLM_MODEL: local/qwen3-1.7b
-              VERANDA_LLM_AMBIENT_BRIEF: "true"
-              # Kraków weather (Open-Meteo) + Gatus health overlay
-              VERANDA_WEATHER_LAT: "50.0647"
-              VERANDA_WEATHER_LON: "19.9450"
-              VERANDA_WEATHER_LOCATION: Kraków
-              VERANDA_GATUS_URL: http://gatus-sidecar.observability.svc.cluster.local:8080
+              VERANDA_CONFIG: /config/veranda.yaml
             probes:
               liveness: &probe
                 enabled: true
@@ -84,6 +66,46 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+    configMaps:
+      config:
+        data:
+          veranda.yaml: |-
+            server:
+              listenAddr: ":8080"
+              publicUrl: "https://home.janpuc.com"
+              dataDir: "/data"
+              annotationPrefix: "getveranda.dev"
+              searchUrl: "https://search.janpuc.com/search?q={query}"
+              suggestUrl: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
+            auth:
+              mode: oidc
+              sessionSecret: "${VERANDA_SESSION_SECRET}"
+              oidc:
+                issuer: "https://id.janpuc.com"
+                clientId: "${VERANDA_OIDC_CLIENT_ID}"
+                clientSecret: "${VERANDA_OIDC_CLIENT_SECRET}"
+                allowedGroups: ["ID-Users", "ID-Admin"]
+            discovery:
+              kubernetes:
+                enabled: true
+                defaultKinds: ["httproute", "ingress"]
+            dock:
+              maxPinned: 8
+              recentCount: 3
+            plugins:
+              weather:
+                provider: open-meteo
+                lat: "50.0647"
+                lon: "19.9450"
+                location: "Kraków"
+              status:
+                provider: gatus
+                url: "http://gatus-sidecar.observability.svc.cluster.local:8080"
+              ai:
+                provider: openai
+                baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
+                apiKey: "${VERANDA_LLM_API_KEY}"
+                model: "local/qwen3-1.7b"
     service:
       app:
         ports:
@@ -101,7 +123,7 @@ spec:
         annotations:
           # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
           external-dns.kubernetes.io/controller: none
-          veranda.janpuc.com/hidden: "true"
+          getveranda.dev/hidden: "true"
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /healthz
@@ -114,13 +136,20 @@ spec:
         # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
         annotations:
           gatus.home-operations.com/enabled: "false"
-          veranda.janpuc.com/hidden: "true"
+          getveranda.dev/hidden: "true"
         hostnames:
           - home.janpuc.com
         parentRefs:
           - name: envoy-internal
             namespace: network
     persistence:
+      config-file:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /config/veranda.yaml
+            subPath: veranda.yaml
+            readOnly: true
       data:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
