@@ -1,0 +1,42 @@
+---
+apiVersion: getveranda.dev/v1alpha1
+kind: VerandaEntry
+metadata:
+  name: agh-mail
+spec:
+  name: Mail
+  url: https://poczta.agh.edu.pl
+  category: AGH
+  bang: mail
+  dock: include
+  weight: 10
+  profiles:
+    - agh
+---
+apiVersion: getveranda.dev/v1alpha1
+kind: VerandaEntry
+metadata:
+  name: agh-usos
+spec:
+  name: USOS
+  url: https://web.usos.agh.edu.pl
+  category: AGH
+  bang: usos
+  dock: include
+  weight: 20
+  profiles:
+    - agh
+---
+apiVersion: getveranda.dev/v1alpha1
+kind: VerandaEntry
+metadata:
+  name: agh-upel
+spec:
+  name: UPEL
+  url: https://upel.agh.edu.pl
+  category: AGH
+  bang: upel
+  dock: include
+  weight: 30
+  profiles:
+    - agh

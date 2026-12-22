@@ -50,10 +50,16 @@ spec:
           clientSecret: "$${VERANDA_OIDC_CLIENT_SECRET}"
           allowedGroups: ["ID-Users", "ID-Admin"]
       profiles:
-        - id: chill
-          name: Chill
-        - id: work
-          name: Work
+        - id: personal
+          name: Personal
+        - id: work-wbd
+          name: Work (WBD)
+        - id: work-intive
+          name: Work (Intive)
+        - id: agh
+          name: AGH
+        - id: faber
+          name: Faber
       discovery:
         kubernetes:
           enabled: true
