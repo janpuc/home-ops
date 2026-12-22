@@ -262,13 +262,27 @@ body {
   padding-bottom: 0;
 }
 
-#search_logo svg circle,
-#search_logo svg path {
-  stroke: var(--kagi-accent) !important;
+#search_logo svg {
+  display: none !important;
 }
 
-#search_logo svg rect {
-  fill: var(--kagi-accent) !important;
+#search_logo::before {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: url(./img/favicon.svg) center / contain no-repeat;
+  transition: transform 140ms ease;
+}
+
+#search_logo:hover::before {
+  transform: scale(1.06);
+}
+
+.index .title {
+  background: url(./img/logo.svg) center / contain no-repeat !important;
+  min-height: 3.6rem !important;
+  margin: 4.5rem auto 2rem !important;
 }
 
 .search_box {

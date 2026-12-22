@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 56" fill="none">
+  <style>
+    .word { fill: #4c4f69; }
+    .ring-start { stop-color: #df8e1d; }
+    .ring-end { stop-color: #fe640b; }
+    .star-start { stop-color: #df8e1d; }
+    .star-end { stop-color: #8839ef; }
+    .dot { fill: #7287fd; }
+    @media (prefers-color-scheme: dark) {
+      .word { fill: #cdd6f4; }
+      .ring-start { stop-color: #f9e2af; }
+      .ring-end { stop-color: #fab387; }
+      .star-start { stop-color: #f9e2af; }
+      .star-end { stop-color: #cba6f7; }
+      .dot { fill: #b4befe; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="lens" x1="8" y1="8" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" class="ring-start"/>
+      <stop offset="100%" class="ring-end"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="16" y1="14" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" class="star-start"/>
+      <stop offset="100%" class="star-end"/>
+    </linearGradient>
+  </defs>
+  <circle cx="25" cy="25" r="14" stroke="url(#lens)" stroke-width="4"/>
+  <path d="M35.5 35.5L45 45" stroke="url(#lens)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M25 16.8L27 23L33.2 25L27 27L25 33.2L23 27L16.8 25L23 23Z" fill="url(#spark)"/>
+  <circle cx="43.5" cy="12.5" r="2.6" class="dot"/>
+  <text x="60" y="38.5" class="word" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif" font-size="33" font-weight="600" letter-spacing="-0.03em">Search</text>
+</svg>

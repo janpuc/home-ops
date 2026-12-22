@@ -9,9 +9,11 @@ resources:
 configMapGenerator:
   - name: searxng-config
     files:
+      - ./resources/favicon.svg
       - ./resources/favicons.toml
       - ./resources/kagi.css
       - ./resources/limiter.toml
+      - ./resources/logo.svg
       - ./resources/settings.yaml
 generatorOptions:
   disableNameSuffixHash: true

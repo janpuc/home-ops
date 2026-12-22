@@ -28,7 +28,12 @@ spec:
             command:
               - sh
               - -c
-              - rm -rf /tmp/static && cp -r /usr/local/searxng/searx/static /tmp/static && cat /etc/searxng/kagi.css >> /tmp/static/themes/simple/sxng-ltr.min.css
+              - >-
+                rm -rf /tmp/static
+                && cp -r /usr/local/searxng/searx/static /tmp/static
+                && cat /etc/searxng/kagi.css >> /tmp/static/themes/simple/sxng-ltr.min.css
+                && cp /etc/searxng/favicon.svg /tmp/static/themes/simple/img/favicon.svg
+                && cp /etc/searxng/logo.svg /tmp/static/themes/simple/img/logo.svg
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -93,6 +98,9 @@ spec:
         type: configMap
         name: searxng-config
         globalMounts:
+          - path: /etc/searxng/favicon.svg
+            subPath: favicon.svg
+            readOnly: true
           - path: /etc/searxng/favicons.toml
             subPath: favicons.toml
             readOnly: true
@@ -101,6 +109,9 @@ spec:
             readOnly: true
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml
+            readOnly: true
+          - path: /etc/searxng/logo.svg
+            subPath: logo.svg
             readOnly: true
           - path: /etc/searxng/settings.yml
             subPath: settings.yaml
