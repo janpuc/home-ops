@@ -29,7 +29,10 @@ general:
   enable_metrics: false
 
 ui:
+  static_path: /tmp/static
   default_theme: simple
+  center_alignment: true
+  url_formatting: pretty
   infinite_scroll: true
   query_in_title: true
   results_on_new_tab: true

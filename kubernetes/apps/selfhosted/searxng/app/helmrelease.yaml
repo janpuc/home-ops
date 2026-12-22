@@ -20,11 +20,24 @@ spec:
             fsGroupChangePolicy: "OnRootMismatch"
             runAsGroup: 977
             runAsUser: 977
-        containers:
-          main:
-            image:
+        initContainers:
+          theme:
+            image: &image
               repository: ghcr.io/searxng/searxng
               tag: 2026.12.20-7338ddb46@sha256:2b47da01dfc34514f5ccd2f1e20e0577393ab357647e1aeeef3154b8b34275e7
+            command:
+              - sh
+              - -c
+              - rm -rf /tmp/static && cp -r /usr/local/searxng/searx/static /tmp/static && cat /etc/searxng/kagi.css >> /tmp/static/themes/simple/sxng-ltr.min.css
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+        containers:
+          main:
+            image: *image
             env:
               TZ: Europe/Warsaw
               SEARXNG_BASE_URL: https://search.janpuc.com
@@ -45,7 +58,7 @@ spec:
                     port: *httpPort
                   initialDelaySeconds: 0
                   periodSeconds: 10
-                  timeoutSeconds: 1
+                  timeoutSeconds: 3
                   failureThreshold: 3
               readiness:
                 enabled: true
@@ -56,7 +69,7 @@ spec:
                     port: *httpPort
                   initialDelaySeconds: 0
                   periodSeconds: 10
-                  timeoutSeconds: 1
+                  timeoutSeconds: 3
                   failureThreshold: 3
             resources:
               requests:
@@ -82,6 +95,9 @@ spec:
         globalMounts:
           - path: /etc/searxng/favicons.toml
             subPath: favicons.toml
+            readOnly: true
+          - path: /etc/searxng/kagi.css
+            subPath: kagi.css
             readOnly: true
           - path: /etc/searxng/limiter.toml
             subPath: limiter.toml

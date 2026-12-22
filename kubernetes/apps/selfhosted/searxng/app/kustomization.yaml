@@ -10,6 +10,7 @@ configMapGenerator:
   - name: searxng-config
     files:
       - ./resources/favicons.toml
+      - ./resources/kagi.css
       - ./resources/limiter.toml
       - ./resources/settings.yaml
 generatorOptions:
