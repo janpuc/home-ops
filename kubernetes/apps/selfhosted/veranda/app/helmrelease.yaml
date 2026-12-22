@@ -79,11 +79,11 @@ spec:
               suggestUrl: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
             auth:
               mode: oidc
-              sessionSecret: "${VERANDA_SESSION_SECRET}"
+              sessionSecret: "$${VERANDA_SESSION_SECRET}"
               oidc:
                 issuer: "https://id.janpuc.com"
-                clientId: "${VERANDA_OIDC_CLIENT_ID}"
-                clientSecret: "${VERANDA_OIDC_CLIENT_SECRET}"
+                clientId: "$${VERANDA_OIDC_CLIENT_ID}"
+                clientSecret: "$${VERANDA_OIDC_CLIENT_SECRET}"
                 allowedGroups: ["ID-Users", "ID-Admin"]
             discovery:
               kubernetes:
@@ -104,7 +104,7 @@ spec:
               ai:
                 provider: openai
                 baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
-                apiKey: "${VERANDA_LLM_API_KEY}"
+                apiKey: "$${VERANDA_LLM_API_KEY}"
                 model: "local/qwen3-1.7b"
     service:
       app:
