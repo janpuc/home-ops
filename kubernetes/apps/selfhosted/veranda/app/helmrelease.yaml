@@ -24,7 +24,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/veranda
-              tag: 0.4.0@sha256:3f4f095d022f77da47a2499c7918baeea80129ba828c0d966a7663b7c772848c
+              tag: 0.5.0@sha256:a0c158b973a33b170c702614a45941a6cff3794c2efe9c24d25b3ba1f0b920fa
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
