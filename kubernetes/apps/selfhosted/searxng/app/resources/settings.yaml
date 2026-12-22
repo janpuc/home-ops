@@ -52,9 +52,13 @@ enabled_plugins:
   - Unit converter plugin
 
 engines:
-  - name: brave
+  - name: bing
+    disabled: false
+  - name: yahoo
     disabled: false
   - name: startpage
+    disabled: false
+  - name: mojeek
     disabled: false
   - name: wikipedia
     disabled: false
@@ -66,6 +70,10 @@ engines:
     disabled: false
   - name: openstreetmap
     disabled: false
+  - name: brave
+    disabled: true
+  - name: google cse
+    disabled: true
   - name: google
     disabled: true
   - name: qwant
