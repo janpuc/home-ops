@@ -26,7 +26,10 @@ spec:
               PUID: "1000"
               PGID: "1000"
               UMASK: "022"
-              PYTHONPATH: /app
+              # Bound glibc per-thread arenas across SoulSync's background workers.
+              MALLOC_ARENA_MAX: "2"
+              # Prepend /app/patches so sitecustomize.py forces fpcalc subprocesses (Nezreka/SoulSync#2891).
+              PYTHONPATH: /app/patches:/app
               SOULSYNC_CONFIG_PATH: /app/config/config.json
             envFrom:
               - secretRef:
@@ -66,7 +69,7 @@ spec:
                 cpu: 50m
                 memory: 512Mi
               limits:
-                memory: 2Gi
+                memory: 3Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
@@ -97,6 +100,35 @@ spec:
           - name: envoy-internal
             namespace: network
     configMaps:
+      fpcalc-patch:
+        data:
+          sitecustomize.py: |-
+            # Workaround for Nezreka/SoulSync#2891 on 3.7.4 (fixed upstream on dev for 3.7.5).
+            # Both libchromaprint and fpcalc exist in the image, so pyacoustid defaults to
+            # in-process audioread decoding, which leaks audio buffers in gunicorn until OOM.
+            import shutil
+            import sys
+
+            if shutil.which("fpcalc"):
+                try:
+                    import acoustid
+
+                    _orig_fingerprint_file = acoustid.fingerprint_file
+                    _orig_match = acoustid.match
+
+                    def _fingerprint_file(*args, **kwargs):
+                        kwargs.setdefault("force_fpcalc", True)
+                        return _orig_fingerprint_file(*args, **kwargs)
+
+                    def _match(*args, **kwargs):
+                        kwargs.setdefault("force_fpcalc", True)
+                        return _orig_match(*args, **kwargs)
+
+                    acoustid.fingerprint_file = _fingerprint_file
+                    acoustid.match = _match
+                    print("[sitecustomize] pyacoustid forced to fpcalc subprocess (SoulSync#2891)", file=sys.stderr, flush=True)
+                except Exception as exc:
+                    print(f"[sitecustomize] pyacoustid patch skipped: {exc}", file=sys.stderr, flush=True)
       taste-sync:
         data:
           plex_taste_sync.py: |-
@@ -474,6 +506,15 @@ spec:
                 subPath: storage
               - path: /app/scripts
                 subPath: scripts
+      fpcalc-patch:
+        type: configMap
+        identifier: fpcalc-patch
+        advancedMounts:
+          soulsync:
+            app:
+              - path: /app/patches/sitecustomize.py
+                subPath: sitecustomize.py
+                readOnly: true
       taste-sync:
         type: configMap
         identifier: taste-sync
