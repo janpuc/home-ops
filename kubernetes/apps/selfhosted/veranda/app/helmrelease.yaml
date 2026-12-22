@@ -1,5 +1,5 @@
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -9,173 +9,121 @@ spec:
     kind: OCIRepository
     name: veranda
   interval: 1h
+  upgrade:
+    force: true
   values:
-    controllers:
-      veranda:
-        annotations:
-          reloader.stakater.com/auto: "true"
-        # Single writer on the SQLite database.
-        strategy: Recreate
-        serviceAccount:
-          name: veranda
-        pod:
-          automountServiceAccountToken: true
-        containers:
-          app:
-            image:
-              repository: ghcr.io/janpuc/veranda
-              tag: 0.5.0@sha256:a0c158b973a33b170c702614a45941a6cff3794c2efe9c24d25b3ba1f0b920fa
-            envFrom:
-              - secretRef:
-                  name: "{{ .Release.Name }}-secret"
-              - secretRef:
-                  name: "{{ .Release.Name }}-oidc-credentials"
-              - secretRef:
-                  name: "{{ .Release.Name }}-agentgateway"
-              - secretRef:
-                  name: "{{ .Release.Name }}-home-assistant"
-            env:
-              TZ: Europe/Warsaw
-              GOMEMLIMIT: 20MiB
-              VERANDA_CONFIG: /config/veranda.yaml
-            probes:
-              liveness: &probe
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /healthz
-                    port: &port 8080
-                  periodSeconds: 20
-                  timeoutSeconds: 5
-                  failureThreshold: 3
-              readiness: *probe
-            resources:
-              requests:
-                cpu: 10m
-                memory: 16Mi
-              limits:
-                memory: 64Mi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop: ["ALL"]
-    defaultPodOptions:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
-        fsGroupChangePolicy: OnRootMismatch
-    configMaps:
-      config:
-        data:
-          veranda.yaml: |-
-            server:
-              listenAddr: ":8080"
-              publicUrl: "https://home.janpuc.com"
-              dataDir: "/data"
-              annotationPrefix: "getveranda.dev"
-              searchUrl: "https://search.janpuc.com/search?q={query}"
-              suggestUrl: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
-            auth:
-              mode: oidc
-              sessionSecret: "$${VERANDA_SESSION_SECRET}"
-              oidc:
-                issuer: "https://id.janpuc.com"
-                clientId: "$${VERANDA_OIDC_CLIENT_ID}"
-                clientSecret: "$${VERANDA_OIDC_CLIENT_SECRET}"
-                allowedGroups: ["ID-Users", "ID-Admin"]
-            profiles:
-              - id: chill
-                name: Chill
-              - id: work
-                name: Work
-            discovery:
-              kubernetes:
-                enabled: true
-                defaultKinds: ["httproute", "ingress"]
-            dock:
-              maxPinned: 8
-              recentCount: 3
-            plugins:
-              weather:
-                provider: open-meteo
-                lat: "50.0647"
-                lon: "19.9450"
-                location: "Kraków"
-              status:
-                provider: gatus
-                url: "http://gatus-sidecar.observability.svc.cluster.local:8080"
-              actions:
-                provider: home-assistant
-                url: "http://hass.janpuc.internal:8123"
-                token: "$${VERANDA_HA_TOKEN}"
-              media:
-                provider: home-assistant
-                url: "http://hass.janpuc.internal:8123"
-                token: "$${VERANDA_HA_TOKEN}"
-                entities:
-                  - media_player.kitchen_vibes
-                  - media_player.bedroom_speakers
-                  - media_player.bedroom_projector
-                  - media_player.bedroom
-              ai:
-                provider: openai
-                baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
-                apiKey: "$${VERANDA_LLM_API_KEY}"
-                model: "local/qwen3-1.7b"
-                searchUrl: "http://searxng.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
-    service:
-      app:
-        ports:
-          http:
-            port: *port
-    serviceMonitor:
-      app:
-        serviceName: "{{ .Release.Name }}"
-        endpoints:
-          - port: http
-            path: /metrics
-            interval: 1m
-    route:
-      app:
-        annotations:
-          # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
-          external-dns.kubernetes.io/controller: none
-          getveranda.dev/hidden: "true"
-          gatus.home-operations.com/endpoint: |-
-            conditions: ["[STATUS] == 200"]
-            path: /healthz
-        hostnames:
-          - home.janpuc.com
-        parentRefs:
-          - name: envoy-external
-            namespace: network
-      internal:
-        # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
-        annotations:
-          gatus.home-operations.com/enabled: "false"
-          getveranda.dev/hidden: "true"
-        hostnames:
-          - home.janpuc.com
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
+    serviceAccount:
+      create: true
+      automount: true
+    rbac:
+      create: true
+    env:
+      - name: TZ
+        value: Europe/Warsaw
+      - name: GOMEMLIMIT
+        value: "20MiB"
+    envFrom:
+      - secretRef:
+          name: veranda-secret
+      - secretRef:
+          name: veranda-oidc-credentials
+      - secretRef:
+          name: veranda-agentgateway
+      - secretRef:
+          name: veranda-home-assistant
+      - secretRef:
+          name: veranda-karakeep
+    config:
+      server:
+        listenAddr: ":8080"
+        publicUrl: "https://home.janpuc.com"
+        dataDir: "/data"
+        annotationPrefix: "getveranda.dev"
+        searchUrl: "https://search.janpuc.com/search?q={query}"
+        suggestUrl: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
+        nightStartHour: 22
+        nightEndHour: 6
+      auth:
+        mode: oidc
+        sessionSecret: "$${VERANDA_SESSION_SECRET}"
+        oidc:
+          issuer: "https://id.janpuc.com"
+          clientId: "$${VERANDA_OIDC_CLIENT_ID}"
+          clientSecret: "$${VERANDA_OIDC_CLIENT_SECRET}"
+          allowedGroups: ["ID-Users", "ID-Admin"]
+      profiles:
+        - id: chill
+          name: Chill
+        - id: work
+          name: Work
+      discovery:
+        kubernetes:
+          enabled: true
+          defaultKinds: ["httproute", "ingress"]
+          syncCrd: false
+      dock:
+        maxPinned: 8
+        recentCount: 3
+      plugins:
+        weather:
+          provider: open-meteo
+          lat: "50.0647"
+          lon: "19.9450"
+          location: "Kraków"
+        status:
+          provider: gatus
+          url: "http://gatus-sidecar.observability.svc.cluster.local:8080"
+        actions:
+          provider: home-assistant
+          url: "http://hass.janpuc.internal:8123"
+          token: "$${VERANDA_HA_TOKEN}"
+        media:
+          provider: home-assistant
+          url: "http://hass.janpuc.internal:8123"
+          token: "$${VERANDA_HA_TOKEN}"
+          entities:
+            - media_player.kitchen_vibes
+            - media_player.bedroom_speakers
+            - media_player.bedroom_projector
+            - media_player.bedroom
+        bookmarks:
+          provider: karakeep
+          url: "http://karakeep.selfhosted.svc.cluster.local:3000"
+          apiKey: "$${KARAKEEP_API_KEY}"
+        notes:
+          provider: karakeep
+          url: "http://karakeep.selfhosted.svc.cluster.local:3000"
+          apiKey: "$${KARAKEEP_API_KEY}"
+        ai:
+          provider: openai
+          baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
+          apiKey: "$${VERANDA_LLM_API_KEY}"
+          model: "local/qwen3-1.7b"
+          searchUrl: "http://searxng.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
     persistence:
-      config-file:
-        type: configMap
-        identifier: config
-        globalMounts:
-          - path: /config/veranda.yaml
-            subPath: veranda.yaml
-            readOnly: true
-      data:
-        existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /data
-      tmp:
-        type: emptyDir
-        globalMounts:
-          - path: /tmp
+      enabled: true
+      existingClaim: veranda
+    service:
+      port: 8080
+    route:
+      enabled: true
+      annotations:
+        # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
+        external-dns.kubernetes.io/controller: none
+        gatus.home-operations.com/endpoint: |-
+          conditions: ["[STATUS] == 200"]
+          path: /healthz
+      parentRefs:
+        - name: envoy-external
+          namespace: network
+      hostnames:
+        - home.janpuc.com
+    serviceMonitor:
+      enabled: true
+      interval: 1m
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        memory: 64Mi

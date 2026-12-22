@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+# Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: veranda-internal
+  annotations:
+    gatus.home-operations.com/enabled: "false"
+    getveranda.dev/hidden: "true"
+spec:
+  hostnames:
+    - home.janpuc.com
+  parentRefs:
+    - name: envoy-internal
+      namespace: network
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: veranda
+          port: 8080
