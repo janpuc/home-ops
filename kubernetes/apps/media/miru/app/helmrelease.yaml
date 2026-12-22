@@ -38,6 +38,12 @@ spec:
       existingClaim: miru
     httpRoute:
       enabled: true
+      annotations:
+        getveranda.dev/bang: mi
+        getveranda.dev/dock: exclude
+        getveranda.dev/group: Media
+        getveranda.dev/name: Miru
+        getveranda.dev/weight: "120"
       parentRefs:
         - name: envoy-internal
           namespace: network

@@ -32,6 +32,8 @@ spec:
                   name: "{{ .Release.Name }}-oidc-credentials"
               - secretRef:
                   name: "{{ .Release.Name }}-agentgateway"
+              - secretRef:
+                  name: "{{ .Release.Name }}-home-assistant"
             env:
               TZ: Europe/Warsaw
               GOMEMLIMIT: 20MiB
@@ -101,6 +103,19 @@ spec:
               status:
                 provider: gatus
                 url: "http://gatus-sidecar.observability.svc.cluster.local:8080"
+              actions:
+                provider: home-assistant
+                url: "http://hass.janpuc.internal:8123"
+                token: "$${VERANDA_HA_TOKEN}"
+              media:
+                provider: home-assistant
+                url: "http://hass.janpuc.internal:8123"
+                token: "$${VERANDA_HA_TOKEN}"
+                entities:
+                  - media_player.kitchen_vibes
+                  - media_player.bedroom_speakers
+                  - media_player.bedroom_projector
+                  - media_player.bedroom
               ai:
                 provider: openai
                 baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"

@@ -79,6 +79,13 @@ spec:
   versionCheckDisabled: true
   route:
     enabled: true
+    annotations:
+      getveranda.dev/bang: id
+      getveranda.dev/dock: exclude
+      getveranda.dev/group: Ops
+      getveranda.dev/icon: pocket-id
+      getveranda.dev/name: Pocket ID
+      getveranda.dev/weight: "295"
     parentRefs:
       - name: envoy-external
         namespace: network

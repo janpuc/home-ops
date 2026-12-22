@@ -77,6 +77,12 @@ spec:
             port: *ldapPort
     route:
       app:
+        annotations:
+          getveranda.dev/bang: ldap
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Ops
+          getveranda.dev/name: LLDAP
+          getveranda.dev/weight: "300"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

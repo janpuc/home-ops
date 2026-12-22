@@ -132,6 +132,13 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: dw
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Personal
+          getveranda.dev/icon: dawarich
+          getveranda.dev/name: Dawarich
+          getveranda.dev/weight: "190"
         hostnames:
           - timeline.janpuc.com
         parentRefs:

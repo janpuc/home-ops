@@ -183,6 +183,12 @@ spec:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /api/health
+          getveranda.dev/bang: k
+          getveranda.dev/dock: include
+          getveranda.dev/group: Personal
+          getveranda.dev/icon: karakeep
+          getveranda.dev/name: Karakeep
+          getveranda.dev/weight: "40"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

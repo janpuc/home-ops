@@ -48,6 +48,12 @@ spec:
           path: /mnt/Vault/Media/Games/_archives
     httpRoute:
       enabled: true
+      annotations:
+        getveranda.dev/bang: rp
+        getveranda.dev/dock: exclude
+        getveranda.dev/group: Media
+        getveranda.dev/name: RenPlay
+        getveranda.dev/weight: "160"
       hostnames:
         - "{{ .Release.Name }}.janpuc.com"
       parentRefs:

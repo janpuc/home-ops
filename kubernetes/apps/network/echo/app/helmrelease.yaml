@@ -66,6 +66,7 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
+          getveranda.dev/hidden: "true"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

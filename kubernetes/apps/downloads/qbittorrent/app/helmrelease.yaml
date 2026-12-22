@@ -158,6 +158,13 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: qb
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Downloads
+          getveranda.dev/icon: qbittorrent
+          getveranda.dev/name: qBittorrent
+          getveranda.dev/weight: "240"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

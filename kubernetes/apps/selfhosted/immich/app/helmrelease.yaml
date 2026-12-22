@@ -164,6 +164,12 @@ spec:
       app:
         annotations:
           external-dns.kubernetes.io/controller: none
+          getveranda.dev/bang: im
+          getveranda.dev/dock: include
+          getveranda.dev/group: Personal
+          getveranda.dev/icon: immich
+          getveranda.dev/name: Immich
+          getveranda.dev/weight: "30"
         hostnames:
           - photos.janpuc.com
         parentRefs:
@@ -177,6 +183,7 @@ spec:
       internal:
         annotations:
           gatus.home-operations.com/enabled: "false"
+          getveranda.dev/hidden: "true"
         hostnames:
           - photos.janpuc.com
         parentRefs:

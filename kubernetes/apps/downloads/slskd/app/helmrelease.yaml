@@ -124,6 +124,13 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: sl
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Downloads
+          getveranda.dev/icon: slskd
+          getveranda.dev/name: slskd
+          getveranda.dev/weight: "260"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

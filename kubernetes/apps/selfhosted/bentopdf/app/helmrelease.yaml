@@ -55,6 +55,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: pdf
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Personal
+          getveranda.dev/name: BentoPDF
+          getveranda.dev/weight: "200"
         hostnames:
           - pdf.janpuc.com
         parentRefs:

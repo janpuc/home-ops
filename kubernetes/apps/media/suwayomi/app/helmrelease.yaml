@@ -59,6 +59,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: su
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Media
+          getveranda.dev/name: Suwayomi
+          getveranda.dev/weight: "140"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

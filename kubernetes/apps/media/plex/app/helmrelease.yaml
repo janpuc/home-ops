@@ -83,6 +83,12 @@ spec:
           external-dns.kubernetes.io/controller: none
           gatus.home-operations.com/endpoint: |-
             path: /identity
+          getveranda.dev/bang: p
+          getveranda.dev/dock: include
+          getveranda.dev/group: Media
+          getveranda.dev/icon: plex
+          getveranda.dev/name: Plex
+          getveranda.dev/weight: "20"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:
@@ -109,6 +115,7 @@ spec:
         # Disable Gatus guarded DNS check since plex.janpuc.com is intentionally public via route.app.
         annotations:
           gatus.home-operations.com/enabled: "false"
+          getveranda.dev/hidden: "true"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

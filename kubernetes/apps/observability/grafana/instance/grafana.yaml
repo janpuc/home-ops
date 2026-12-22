@@ -67,6 +67,14 @@ spec:
               persistentVolumeClaim:
                 claimName: grafana-pvc
   httpRoute:
+    metadata:
+      annotations:
+        getveranda.dev/bang: gr
+        getveranda.dev/dock: include
+        getveranda.dev/group: Ops
+        getveranda.dev/icon: grafana
+        getveranda.dev/name: Grafana
+        getveranda.dev/weight: "70"
     spec:
       hostnames:
         - grafana.janpuc.com

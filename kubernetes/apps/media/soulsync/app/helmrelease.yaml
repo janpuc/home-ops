@@ -85,6 +85,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: ss
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Media
+          getveranda.dev/name: SoulSync
+          getveranda.dev/weight: "130"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

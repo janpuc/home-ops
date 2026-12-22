@@ -4,6 +4,13 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: flux-operator
+  annotations:
+    getveranda.dev/bang: fl
+    getveranda.dev/dock: exclude
+    getveranda.dev/group: Ops
+    getveranda.dev/icon: flux-cd
+    getveranda.dev/name: Flux
+    getveranda.dev/weight: "290"
 spec:
   hostnames:
     - flux-operator.janpuc.com

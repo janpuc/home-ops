@@ -137,6 +137,7 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 401"]
+          getveranda.dev/hidden: "true"
         hostnames:
           - health.janpuc.com
         parentRefs:

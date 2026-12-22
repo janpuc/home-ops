@@ -81,6 +81,7 @@ spec:
       annotations:
         gatus.home-operations.com/endpoint: |-
           conditions: ["[STATUS] == 200"]
+        getveranda.dev/hidden: "true"
       parentRefs:
         - name: envoy-external
           namespace: network

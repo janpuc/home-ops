@@ -22,6 +22,13 @@ spec:
       route:
         main:
           enabled: true
+          annotations:
+            getveranda.dev/bang: am
+            getveranda.dev/dock: exclude
+            getveranda.dev/group: Ops
+            getveranda.dev/icon: alertmanager
+            getveranda.dev/name: Alertmanager
+            getveranda.dev/weight: "280"
           hostnames:
             - alertmanager.janpuc.com
           parentRefs:
@@ -68,6 +75,13 @@ spec:
       route:
         main:
           enabled: true
+          annotations:
+            getveranda.dev/bang: prom
+            getveranda.dev/dock: exclude
+            getveranda.dev/group: Ops
+            getveranda.dev/icon: prometheus
+            getveranda.dev/name: Prometheus
+            getveranda.dev/weight: "275"
           hostnames:
             - prometheus.janpuc.com
           parentRefs:

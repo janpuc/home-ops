@@ -32,6 +32,13 @@ spec:
       retentionPeriod: 90d
       route:
         enabled: true
+        annotations:
+          getveranda.dev/bang: vl
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Ops
+          getveranda.dev/icon: victoriametrics
+          getveranda.dev/name: VictoriaLogs
+          getveranda.dev/weight: "285"
         hostnames:
           - vlogs.janpuc.com
         parentRefs:

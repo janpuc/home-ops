@@ -93,6 +93,11 @@ spec:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /healthz
+          getveranda.dev/bang: pol
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Personal
+          getveranda.dev/name: Polished
+          getveranda.dev/weight: "220"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

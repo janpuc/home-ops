@@ -54,6 +54,13 @@ spec:
             port: 9000
     route:
       app:
+        annotations:
+          getveranda.dev/bang: irc
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Downloads
+          getveranda.dev/icon: the-lounge
+          getveranda.dev/name: The Lounge
+          getveranda.dev/weight: "265"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

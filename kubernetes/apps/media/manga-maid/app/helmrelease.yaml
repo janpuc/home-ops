@@ -47,6 +47,12 @@ spec:
             port: &port 4649
     route:
       app:
+        annotations:
+          getveranda.dev/bang: mm
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Media
+          getveranda.dev/name: Manga Maid
+          getveranda.dev/weight: "150"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

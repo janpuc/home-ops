@@ -69,6 +69,13 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: kav
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Media
+          getveranda.dev/icon: kavita
+          getveranda.dev/name: Kavita
+          getveranda.dev/weight: "110"
         hostnames:
           - comics.janpuc.com
           - "{{ .Release.Name }}.janpuc.com"

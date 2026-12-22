@@ -28,6 +28,13 @@ spec:
       enabled: true
       annotations:
         gatus.home-operations.com/enabled: "false"
+        getveranda.dev/bang: st
+        getveranda.dev/dock: exclude
+        getveranda.dev/group: Ops
+        getveranda.dev/icon: gatus
+        getveranda.dev/name: Status
+        getveranda.dev/url: https://status.janpuc.com
+        getveranda.dev/weight: "270"
       hostnames:
         - "{{ .Release.Name }}.janpuc.com"
         - status.janpuc.com

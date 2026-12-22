@@ -98,6 +98,13 @@ spec:
             port: ${HTTP_PORT}
     route:
       app:
+        annotations:
+          getveranda.dev/bang: meal
+          getveranda.dev/dock: include
+          getveranda.dev/group: Personal
+          getveranda.dev/icon: mealie
+          getveranda.dev/name: Mealie
+          getveranda.dev/weight: "60"
         hostnames:
           - recipes.janpuc.com
         parentRefs:

@@ -27,6 +27,7 @@ spec:
         annotations:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 404"]
+          getveranda.dev/hidden: "true"
         parentRefs:
           - name: envoy-external
             namespace: network
@@ -251,6 +252,12 @@ spec:
                       - k8s-2
       httpRoute:
         enabled: true
+        annotations:
+          getveranda.dev/bang: fab
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Ops
+          getveranda.dev/name: Faber
+          getveranda.dev/weight: "292"
         parentRefs:
           - name: envoy-internal
             namespace: network

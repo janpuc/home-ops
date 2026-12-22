@@ -95,6 +95,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: pa
+          getveranda.dev/dock: include
+          getveranda.dev/group: Ops
+          getveranda.dev/name: Paseo
+          getveranda.dev/weight: "80"
         hostnames:
           - paseo.janpuc.com
         parentRefs:

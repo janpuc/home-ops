@@ -76,6 +76,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: mb
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Personal
+          getveranda.dev/name: MediBrowserr
+          getveranda.dev/weight: "210"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

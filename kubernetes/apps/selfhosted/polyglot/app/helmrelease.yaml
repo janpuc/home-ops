@@ -79,6 +79,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: pg
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Personal
+          getveranda.dev/name: Polyglot
+          getveranda.dev/weight: "230"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

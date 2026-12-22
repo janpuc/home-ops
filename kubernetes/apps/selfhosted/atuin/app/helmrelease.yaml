@@ -71,6 +71,8 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/hidden: "true"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

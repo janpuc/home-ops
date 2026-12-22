@@ -78,6 +78,13 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: pr
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Downloads
+          getveranda.dev/icon: prowlarr
+          getveranda.dev/name: Prowlarr
+          getveranda.dev/weight: "255"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

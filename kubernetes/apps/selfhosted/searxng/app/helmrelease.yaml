@@ -128,6 +128,7 @@ spec:
           gatus.home-operations.com/endpoint: |-
             conditions: ["[STATUS] == 200"]
             path: /stats
+          getveranda.dev/hidden: "true"
         hostnames:
           - search.janpuc.com
         parentRefs:
@@ -137,6 +138,7 @@ spec:
         # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
         annotations:
           gatus.home-operations.com/enabled: "false"
+          getveranda.dev/hidden: "true"
         hostnames:
           - search.janpuc.com
         parentRefs:

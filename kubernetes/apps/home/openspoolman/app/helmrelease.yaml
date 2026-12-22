@@ -52,6 +52,12 @@ spec:
             port: 8000
     route:
       app:
+        annotations:
+          getveranda.dev/bang: os
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Home
+          getveranda.dev/name: OpenSpoolman
+          getveranda.dev/weight: "180"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:

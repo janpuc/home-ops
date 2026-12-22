@@ -132,6 +132,7 @@ spec:
         enabled: true
         annotations:
           gatus.home-operations.com/enabled: "false"
+          getveranda.dev/hidden: "true"
         parentRefs:
           - name: envoy-internal
             namespace: network

@@ -101,6 +101,12 @@ spec:
             port: *port
     route:
       app:
+        annotations:
+          getveranda.dev/bang: ho
+          getveranda.dev/dock: include
+          getveranda.dev/group: Media
+          getveranda.dev/name: HolyArrs
+          getveranda.dev/weight: "50"
         hostnames:
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:
