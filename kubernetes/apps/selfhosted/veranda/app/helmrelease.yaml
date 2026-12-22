@@ -9,8 +9,6 @@ spec:
     kind: OCIRepository
     name: veranda
   interval: 1h
-  upgrade:
-    force: true
   values:
     serviceAccount:
       create: true
