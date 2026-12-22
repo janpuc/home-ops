@@ -76,7 +76,7 @@
   --color-result-description-highlight-font: var(--ctp-text);
   --color-result-publishdate-font: var(--ctp-overlay2);
   --color-result-engines-font: var(--ctp-overlay2);
-  --color-result-vim-selected: rgb(204 208 218 / 42%);
+  --color-result-vim-selected: rgb(204 208 218 / 24%);
   --color-result-vim-arrow: var(--ctp-yellow);
   --color-toolkit-select-background: transparent;
   --color-toolkit-select-border: transparent;
@@ -163,7 +163,7 @@
     --color-result-description-highlight-font: var(--ctp-text);
     --color-result-publishdate-font: var(--ctp-overlay2);
     --color-result-engines-font: var(--ctp-overlay1);
-    --color-result-vim-selected: rgb(49 50 68 / 45%);
+    --color-result-vim-selected: rgb(49 50 68 / 24%);
     --color-result-vim-arrow: var(--ctp-yellow);
     --color-toolkit-select-background: transparent;
     --color-toolkit-select-border: transparent;
@@ -240,7 +240,7 @@
   --color-result-description-highlight-font: var(--ctp-text);
   --color-result-publishdate-font: var(--ctp-overlay2);
   --color-result-engines-font: var(--ctp-overlay1);
-  --color-result-vim-selected: rgb(49 50 68 / 45%);
+  --color-result-vim-selected: rgb(49 50 68 / 24%);
   --color-result-vim-arrow: var(--ctp-yellow);
   --color-toolkit-select-background: transparent;
   --color-toolkit-select-border: transparent;
@@ -405,28 +405,22 @@ button.category_button.selected svg {
   color: var(--ctp-text);
 }
 
-/* Results list: airy, borderless, Kagi hierarchy */
+/* Results list: flat, borderless typography separated by whitespace */
 article.result {
-  margin: 0 0 0.3rem 0 !important;
-  padding: 0.85rem 1rem !important;
+  margin: 0 0 0.55rem 0 !important;
+  padding: 0.7rem 0.75rem !important;
   border: 0 !important;
-  border-left: 2px solid transparent !important;
-  border-radius: 12px;
+  border-radius: 6px;
   box-shadow: none !important;
-  background: transparent;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-article.result:hover {
-  background: var(--color-result-vim-selected);
+  background: transparent !important;
 }
 
 article.result[data-vim-selected],
 article.result.selected,
 article.result:focus {
   outline: none !important;
-  border-left: 2px solid var(--kagi-accent) !important;
-  background: var(--color-result-vim-selected);
+  border: 0 !important;
+  background: var(--color-result-vim-selected) !important;
 }
 
 article.result .url_header {
@@ -500,24 +494,20 @@ article.result img.thumbnail {
   object-fit: cover;
 }
 
-/* Quiet pill engine badges */
+/* Plain quiet engine metadata, no pills */
 article.result .engines {
-  margin-top: 0.45rem;
-  font-size: 0.72rem;
-  opacity: 0.52;
-  transition: opacity 120ms ease;
-}
-
-article.result:hover .engines {
-  opacity: 0.9;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--ctp-overlay1);
+  opacity: 0.75;
 }
 
 article.result .engines > span {
-  padding: 0.1rem 0.48rem;
-  border-radius: 999px;
-  background: var(--ctp-surface0);
-  color: var(--ctp-subtext0);
-  margin-right: 0.3rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  margin-right: 0.45rem;
 }
 
 /* Clean sidebar cards, hide noisy raw API and search-URL boxes */
