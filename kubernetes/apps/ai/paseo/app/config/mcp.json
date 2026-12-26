@@ -34,6 +34,13 @@
         "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
       },
       "description": "Read-only UniFi Network controller inventory and diagnostics"
+    },
+    "browser": {
+      "url": "http://agentgateway.ai.svc.cluster.local:8081/mcp/browser",
+      "headers": {
+        "Authorization": "Bearer ${AGENTGATEWAY_TOKEN}"
+      },
+      "description": "Real headed Chrome browser via Playwright MCP for interactive web browsing, JS sites, forms, and persistent sessions (live view at https://browser.janpuc.com)"
     }
   }
 }
