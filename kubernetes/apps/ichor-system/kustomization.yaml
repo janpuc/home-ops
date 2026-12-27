@@ -8,3 +8,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./ichor/ks.yaml
+  - ./e2e-test/ks.yaml
