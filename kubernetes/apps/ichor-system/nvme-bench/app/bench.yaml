@@ -36,7 +36,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-nvme-bench-v3
+  name: ichor-nvme-bench-v4
 spec:
   backoffLimit: 0
   template:
@@ -46,7 +46,7 @@ spec:
         kubernetes.io/hostname: k8s-2
       containers:
         - name: bench
-          image: ghcr.io/janpuc/ichor:v0.1.5@sha256:3babadfe74e7d66f3f9530b0637f544b335e504565a58782639ec04e77a5f9f7
+          image: ghcr.io/janpuc/ichor:v0.1.7@sha256:f9fabb2f0abb921fce5ec7f56ddf964b92e1de6c132719502ecfc196b700c3d7
           securityContext:
             privileged: true
           command:
