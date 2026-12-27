@@ -36,7 +36,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-nvme-bench-v4
+  name: ichor-nvme-bench-v5
 spec:
   backoffLimit: 0
   template:
@@ -212,6 +212,7 @@ spec:
               echo ""
               echo "=== FINAL ICHOR NVMe POOL STATS & SCRUB ==="
               ichorctl --sock "$SOCK" pools
+              ichorctl --sock "$SOCK" volumes
               ichorctl --sock "$SOCK" scrub
               echo "=== NVMe APPLES-TO-APPLES BENCH COMPLETE ==="
           volumeDevices:
