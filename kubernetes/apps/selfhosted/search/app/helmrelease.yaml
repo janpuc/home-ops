@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/search
-              tag: 0.1.2@sha256:0647f3cab1ed4903259b95011128999623ec25d5e876661ab2313a735e419e6f
+              tag: 0.1.3@sha256:1a400461d03eda06281fdd8cde0ee1d58022663093df920aa6d17106feaaeb66
             env:
               TZ: Europe/Warsaw
               SEARCH_HOST: "0.0.0.0"
