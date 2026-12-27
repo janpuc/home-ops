@@ -23,8 +23,8 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.2.3
-      digest: sha256:697bbef010203361bc84012014b75fb7806bcdccc2e647c56ae37216a1b3245c
+      tag: v0.2.4
+      digest: sha256:780d98ea2f0d66d6535c875e4d00fa830852ce5b2a229a340dea050d7fc0647a
     encryption:
       enabled: true
     node:
@@ -66,3 +66,9 @@ spec:
         interval: 30s
       prometheusRule:
         enabled: true
+      dashboards:
+        enabled: true
+        grafanaOperator:
+          enabled: true
+          matchLabels:
+            dashboards: grafana
