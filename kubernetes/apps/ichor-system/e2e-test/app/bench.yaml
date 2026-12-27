@@ -32,103 +32,99 @@ spec:
     requests:
       storage: 512Mi
 ---
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: e2e-ichor-snap
+spec:
+  volumeSnapshotClassName: ichor-snapshot
+  source:
+    persistentVolumeClaimName: e2e-ichor-local
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: e2e-miroir-local
+  name: e2e-ichor-restored
 spec:
   accessModes: [ReadWriteOnce]
-  storageClassName: miroir-fast-local
+  storageClassName: ichor-local
   resources:
     requests:
       storage: 512Mi
+  dataSource:
+    name: e2e-ichor-snap
+    kind: VolumeSnapshot
+    apiGroup: snapshot.storage.k8s.io
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-e2e-bench-v2
+  name: ichor-e2e-snap-verify
 spec:
-  backoffLimit: 1
+  backoffLimit: 2
   template:
     spec:
       restartPolicy: Never
       nodeSelector:
         kubernetes.io/hostname: k8s-0
       containers:
-        - name: bench
+        - name: verify
           image: alpine:3.21
           command:
             - /bin/sh
             - -ec
             - |
-              apk add --no-cache fio util-linux coreutils >/dev/null
-              echo "=== MOUNTS ==="
-              df -hT /mnt/ichor-local /mnt/ichor-async /mnt/ichor-sync /mnt/miroir-local
-
-              run_bench() {
-                label="$1"
-                dir="$2"
-                echo ""
-                echo "========== BENCH: ${label} =========="
-                # Deterministic integrity check + sentinel for snapshot/failover tests
-                head -c 4194304 /dev/zero | tr '\0' 'A' > "${dir}/sentinel.bin"
-                sha256sum "${dir}/sentinel.bin"
-
-                # Compressible sequential 64K write + read (32 MiB)
-                fio --name=seq64k --directory="${dir}" --size=32m --bs=64k --rw=write \
-                    --direct=0 --fsync_on_close=1 --buffer_compress_percentage=65 \
-                    --group_reporting --output-format=terse \
-                  | awk -F';' '{printf "seq_write_64k: bw=%.1f MiB/s iops=%.0f lat_avg=%.2f ms\n", $48/1024, $49, $81/1000}'
-
-                fio --name=seq64k --directory="${dir}" --size=32m --bs=64k --rw=read \
-                    --direct=1 --group_reporting --output-format=terse \
-                  | awk -F';' '{printf "seq_read_64k:  bw=%.1f MiB/s iops=%.0f lat_avg=%.2f ms\n", $7/1024, $8, $40/1000}'
-
-                # Random 4K read (direct I/O)
-                fio --name=rand4kr --directory="${dir}" --filename=seq64k.0.0 --size=32m --bs=4k --rw=randread \
-                    --direct=1 --ioengine=psync --runtime=5 --time_based --group_reporting --output-format=terse \
-                  | awk -F';' '{printf "rand_read_4k:  bw=%.1f MiB/s iops=%.0f lat_avg=%.2f ms\n", $7/1024, $8, $40/1000}'
-
-                # Random 4K write (buffered + fsync every 16 ops)
-                fio --name=rand4kw --directory="${dir}" --filename=seq64k.0.0 --size=32m --bs=4k --rw=randwrite \
-                    --direct=1 --ioengine=psync --fsync=16 --runtime=5 --time_based --buffer_compress_percentage=50 \
-                    --group_reporting --output-format=terse \
-                  | awk -F';' '{printf "rand_write_4k: bw=%.1f MiB/s iops=%.0f lat_avg=%.2f ms\n", $48/1024, $49, $81/1000}'
-
-                # Sync 4K fsync every write (DB WAL simulation)
-                fio --name=sync4k --directory="${dir}" --filename=wal.bin --size=4m --bs=4k --rw=randwrite \
-                    --ioengine=sync --fdatasync=1 --runtime=4 --time_based --group_reporting --output-format=terse \
-                  | awk -F';' '{printf "sync_4k_fua:   bw=%.1f MiB/s iops=%.0f lat_avg=%.2f ms\n", $48/1024, $49, $81/1000}'
-
-                rm -f "${dir}/seq64k.0.0" "${dir}/wal.bin"
-                fstrim -v "${dir}" || true
-                sync
-              }
-
-              run_bench "ichor-local" "/mnt/ichor-local"
-              run_bench "ichor-async" "/mnt/ichor-async"
-              run_bench "ichor-sync" "/mnt/ichor-sync"
-              run_bench "miroir-fast-local" "/mnt/miroir-local"
-              echo "=== E2E BENCH COMPLETE ==="
+              echo "=== SNAPSHOT RESTORE VERIFY (k8s-0) ==="
+              ls -lh /mnt/restored/sentinel.bin
+              GOT=$(sha256sum /mnt/restored/sentinel.bin | awk '{print $1}')
+              WANT="a58789e910e5f939afc433a00fef5930702927dc192cb237fd9e7449bd6ffe1d"
+              echo "restored sha256=${GOT}"
+              [ "$GOT" = "$WANT" ]
+              echo "SNAPSHOT RESTORE VERIFIED OK"
           volumeMounts:
-            - name: ichor-local
-              mountPath: /mnt/ichor-local
-            - name: ichor-async
-              mountPath: /mnt/ichor-async
-            - name: ichor-sync
-              mountPath: /mnt/ichor-sync
-            - name: miroir-local
-              mountPath: /mnt/miroir-local
+            - name: restored
+              mountPath: /mnt/restored
       volumes:
-        - name: ichor-local
+        - name: restored
           persistentVolumeClaim:
-            claimName: e2e-ichor-local
-        - name: ichor-async
+            claimName: e2e-ichor-restored
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ichor-e2e-failover-verify
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
+      containers:
+        - name: verify
+          image: alpine:3.21
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              echo "=== CROSS-NODE FAILOVER VERIFY (k8s-1) ==="
+              WANT="a58789e910e5f939afc433a00fef5930702927dc192cb237fd9e7449bd6ffe1d"
+              GOT_ASYNC=$(sha256sum /mnt/async/sentinel.bin | awk '{print $1}')
+              GOT_SYNC=$(sha256sum /mnt/sync/sentinel.bin | awk '{print $1}')
+              echo "failover async sha256=${GOT_ASYNC}"
+              echo "failover sync  sha256=${GOT_SYNC}"
+              [ "$GOT_ASYNC" = "$WANT" ]
+              [ "$GOT_SYNC" = "$WANT" ]
+              echo "CROSS-NODE FAILOVER VERIFIED OK"
+          volumeMounts:
+            - name: async-vol
+              mountPath: /mnt/async
+            - name: sync-vol
+              mountPath: /mnt/sync
+      volumes:
+        - name: async-vol
           persistentVolumeClaim:
             claimName: e2e-ichor-async
-        - name: ichor-sync
+        - name: sync-vol
           persistentVolumeClaim:
             claimName: e2e-ichor-sync
-        - name: miroir-local
-          persistentVolumeClaim:
-            claimName: e2e-miroir-local
