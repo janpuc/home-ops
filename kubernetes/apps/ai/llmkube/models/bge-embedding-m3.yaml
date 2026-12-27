@@ -36,7 +36,7 @@ spec:
   modelCache:
     claimName: bge-embedding-m3-model-cache-replicated
   runtime: llamacpp
-  image: ghcr.io/janpuc/llama.blood:vulkan-sha-a8b11e22a67f76c917797a9375a871d9e3800ced@sha256:b671bec15576c1582c7faedf23939042afd588a53e025ee373a5ad36d2c52a36
+  image: ghcr.io/janpuc/llama.blood:vulkan-sha-08d338b704ab2b77d81b1f704c4088af6d1a124d@sha256:0ca3c740de018a0b3e6a9cd73931ed5238958bd7c7aadc83ba5bbe89497e44ba
   replicas: 1
   contextSize: 8192
   parallelSlots: 2
