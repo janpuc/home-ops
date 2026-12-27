@@ -38,7 +38,7 @@ spec:
         dataDir: "/data"
         annotationPrefix: "getveranda.dev"
         searchUrl: "https://search.janpuc.com/search?q={query}"
-        suggestUrl: "http://searxng.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
+        suggestUrl: "http://search.selfhosted.svc.cluster.local:8080/autocompleter?q={query}"
         nightStartHour: 22
         nightEndHour: 6
       auth:
@@ -103,7 +103,7 @@ spec:
           baseUrl: "http://agentgateway.ai.svc.cluster.local:8080/v1"
           apiKey: "$${VERANDA_LLM_API_KEY}"
           model: "local/qwen3-1.7b"
-          searchUrl: "http://searxng.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
+          searchUrl: "http://search.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
     persistence:
       enabled: true
       existingClaim: veranda

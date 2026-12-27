@@ -13,6 +13,7 @@ resources:
   - ./clients/memini
   - ./clients/pantheon
   - ./clients/polyglot
+  - ./clients/search
   - ./clients/veranda
   - ./models
   - ./mcp

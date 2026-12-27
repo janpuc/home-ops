@@ -21,5 +21,5 @@ resources:
   - ./medibrowserr/ks.yaml
   - ./polished/ks.yaml
   - ./polyglot/ks.yaml
-  - ./searxng/ks.yaml
+  - ./search/ks.yaml
   - ./veranda/ks.yaml

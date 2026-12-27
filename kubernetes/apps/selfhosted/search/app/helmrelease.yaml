@@ -1,0 +1,120 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: search
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: search
+  interval: 30m
+  values:
+    controllers:
+      search:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # One writer on the SQLite volume.
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/janpuc/search
+              tag: 0.1.1@sha256:03be5add928b3cf213ab33954d263700c9fc25eefab2d5f756a8b2fff43235fd
+            env:
+              TZ: Europe/Warsaw
+              SEARCH_HOST: "0.0.0.0"
+              SEARCH_PORT: &httpPort 8080
+              SEARCH_PUBLIC_URL: https://search.janpuc.com
+              SEARCH_DATA_DIR: /data
+              SEARCH_INSTANCE_NAME: Search
+              SEARCH_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
+              SEARCH_LLM_MODEL: alibaba/deepseek-v4.1-flash
+              SEARCH_LLM_PROVIDER: openai
+              SEARCH_LLM_MODE: auto
+              SEARCH_RERANKER_URL: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
+              SEARCH_RERANKER_MODEL: bge-reranker-v2-m3
+              SEARCH_RERANKER_ENABLED: "false"
+            envFrom:
+              - secretRef:
+                  name: search-secret
+              - secretRef:
+                  name: search-agentgateway
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *httpPort
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness: *probe
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    route:
+      app:
+        annotations:
+          # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
+          external-dns.kubernetes.io/controller: none
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 200"]
+            path: /stats
+          getveranda.dev/hidden: "true"
+        hostnames:
+          - search.janpuc.com
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+      internal:
+        # Keeps LAN split-horizon DNS via unifi-dns (envoy-internal 192.168.69.55) while WAN uses towonel.
+        annotations:
+          gatus.home-operations.com/enabled: "false"
+          getveranda.dev/hidden: "true"
+        hostnames:
+          - search.janpuc.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      app:
+        ports:
+          http:
+            port: *httpPort
+    serviceMonitor:
+      app:
+        service:
+          identifier: app
+        endpoints:
+          - port: http
+            path: /metrics
+            interval: 1m
