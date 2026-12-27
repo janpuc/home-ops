@@ -8,6 +8,7 @@ resources:
   - ./httproute.yaml
   - ./agentgatewaypolicy.yaml
   - ./clients/faber
+  - ./clients/holyarrs
   - ./clients/karakeep
   - ./clients/memini
   - ./clients/pantheon
