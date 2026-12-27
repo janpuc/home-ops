@@ -1,0 +1,14 @@
+---
+# Gatus SQLite status history on ichor-sync (2x synchronous quorum with zstd
+# compression and ChaCha20-Poly1305 encrypted replication).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-sidecar-ichor
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: ichor-sync

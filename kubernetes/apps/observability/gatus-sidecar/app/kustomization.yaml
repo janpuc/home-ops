@@ -6,8 +6,10 @@ resources:
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
+  - ./migrate-job.yaml
   - ./ocirepository.yaml
   - ./prometheusrule.yaml
+  - ./pvc.yaml
 configMapGenerator:
   - name: gatus-sidecar-configmap
     files:
