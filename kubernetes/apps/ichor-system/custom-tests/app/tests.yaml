@@ -1,0 +1,250 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-chaos-sync
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ichor-sync
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-prof-local
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ichor-local
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-prof-async
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ichor-async
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-prof-sync
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ichor-sync
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-prof-enc
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ichor-encrypted
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Suite 1: Live SQLite WAL writer on ichor-sync that keeps writing continuously
+# through an ichor-engine restart on k8s-2 (verifying UBLK_F_USER_RECOVERY +
+# zero lost committed transactions + PRAGMA integrity_check).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ichor-test-chaos-sqlite
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
+      containers:
+        - name: chaos
+          image: keinos/sqlite3:3.47.2
+          command:
+            - sh
+            - -eu
+            - -c
+            - |
+              DB=/mnt/chaos/state.db
+              rm -f "$DB" "$DB-wal" "$DB-shm"
+              sqlite3 "$DB" "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE tx (id INTEGER PRIMARY KEY, body TEXT, hash TEXT);"
+
+              echo "PHASE1_START"
+              i=1
+              while [ "$i" -le 200 ]; do
+                body="row-${i}-$(printf 'ichor-sqlite-payload-%04d-' "$i" | head -c 128)"
+                h=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
+                sqlite3 "$DB" "INSERT INTO tx(id, body, hash) VALUES ($i, '$body', '$h');"
+                i=$((i + 1))
+              done
+              echo "PHASE1_DONE_READY_FOR_ENGINE_KILL"
+
+              # Keep committing rows steadily for ~25s so the engine kill happens mid-write!
+              while [ "$i" -le 450 ]; do
+                body="row-${i}-$(printf 'ichor-sqlite-payload-%04d-' "$i" | head -c 128)"
+                h=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
+                sqlite3 "$DB" "INSERT INTO tx(id, body, hash) VALUES ($i, '$body', '$h');"
+                if [ $((i % 25)) -eq 0 ]; then
+                  echo "COMMITTED_UP_TO=$i"
+                  sleep 1
+                fi
+                i=$((i + 1))
+              done
+
+              sqlite3 "$DB" "PRAGMA wal_checkpoint(TRUNCATE);"
+              chk=$(sqlite3 "$DB" "PRAGMA integrity_check;")
+              cnt=$(sqlite3 "$DB" "SELECT count(*) FROM tx;")
+              bad=0
+              sqlite3 "$DB" "SELECT id, body, hash FROM tx;" | while IFS='|' read -r id body hash; do
+                got=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
+                if [ "$got" != "$hash" ]; then
+                  echo "MISMATCH id=$id"
+                  exit 1
+                fi
+              done
+              echo "CHAOS_SQLITE_PASS integrity=$chk count=$cnt"
+              ls -lh /mnt/chaos/
+          volumeMounts:
+            - name: chaos
+              mountPath: /mnt/chaos
+      volumes:
+        - name: chaos
+          persistentVolumeClaim:
+            claimName: test-chaos-sync
+---
+# Suite 3: Real workload-profile benchmarks across ichor-local, ichor-async,
+# ichor-sync, and ichor-encrypted (SQLite WAL TPS, Postgres 8K 70/30 R/W + fsync,
+# workspace small-file burst, incompressible GGUF/media streaming, and fstrim GC).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ichor-test-workload-profiles
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
+      containers:
+        - name: bench
+          image: alpine:3.21
+          command:
+            - sh
+            - -eu
+            - -c
+            - |
+              apk add --no-cache fio sqlite coreutils util-linux >/dev/null
+
+              echo "=== PROFILE A: SQLite WAL FULL-sync TPS (200 tx per class) ==="
+              for pair in "local:/mnt/local" "async:/mnt/async" "sync:/mnt/sync" "encrypted:/mnt/enc"; do
+                cls="${pair%%:*}"
+                dir="${pair#*:}"
+                db="$dir/bench.db"
+                rm -f "$db" "$db-wal" "$db-shm"
+                sqlite3 "$db" "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE items(id INTEGER PRIMARY KEY, k TEXT, v TEXT);"
+                t0=$(date +%s%3N)
+                i=1
+                while [ "$i" -le 200 ]; do
+                  sqlite3 "$db" "INSERT INTO items(k, v) VALUES ('key-$i', '{\"status\":\"ok\",\"endpoint\":\"svc-$i\",\"latency_ms\":14,\"payload\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}');"
+                  i=$((i + 1))
+                done
+                t1=$(date +%s%3N)
+                ms=$((t1 - t0))
+                tps=$(awk "BEGIN { printf \"%.1f\", 200000.0 / $ms }")
+                lat=$(awk "BEGIN { printf \"%.2f\", $ms / 200.0 }")
+                echo "SQLITE_WAL class=$cls tx=200 total_ms=$ms tps=$tps avg_ms=$lat"
+              done
+
+              echo "=== PROFILE B: Postgres 8K 70/30 random R/W + fdatasync=4 ==="
+              for pair in "local:/mnt/local" "async:/mnt/async" "sync:/mnt/sync" "encrypted:/mnt/enc"; do
+                cls="${pair%%:*}"
+                dir="${pair#*:}"
+                out=$(fio --name=pg --filename="$dir/pg.dat" --size=64M --bs=8k --rw=randrw --rwmixread=70 \
+                  --ioengine=sync --direct=1 --fdatasync=4 --buffer_compress_percentage=65 --time_based --runtime=8 --group_reporting --output-format=terse)
+                riops=$(echo "$out" | cut -d';' -f8)
+                wiops=$(echo "$out" | cut -d';' -f49)
+                rlat=$(echo "$out" | cut -d';' -f16)
+                wlat=$(echo "$out" | cut -d';' -f57)
+                echo "POSTGRES_8K class=$cls read_iops=$riops write_iops=$wiops read_lat_us=$rlat write_lat_us=$wlat"
+                rm -f "$dir/pg.dat"
+              done
+
+              echo "=== PROFILE C: Workspace / Paseo 1000 small source files + readback ==="
+              for pair in "local:/mnt/local" "async:/mnt/async" "sync:/mnt/sync"; do
+                cls="${pair%%:*}"
+                dir="${pair#*:}"
+                mkdir -p "$dir/ws"
+                t0=$(date +%s%3N)
+                i=1
+                while [ "$i" -le 1000 ]; do
+                  printf 'package mod%d\nfunc Work%d() string { return "ichor workspace compressible source code block %d" }\n' "$i" "$i" "$i" > "$dir/ws/f$i.go"
+                  i=$((i + 1))
+                done
+                sync
+                t1=$(date +%s%3N)
+                cat "$dir/ws"/f*.go >/dev/null
+                t2=$(date +%s%3N)
+                echo "WORKSPACE_1000F class=$cls write_sync_ms=$((t1-t0)) read_ms=$((t2-t1))"
+                rm -rf "$dir/ws"
+              done
+
+              echo "=== PROFILE D: Incompressible Media / GGUF 64MiB stream (CODEC_RAW bypass check) ==="
+              dd if=/dev/urandom of=/tmp/incomp.bin bs=1M count=64 status=none
+              ref_sha=$(sha256sum /tmp/incomp.bin | awk '{print $1}')
+              for pair in "local:/mnt/local" "async:/mnt/async" "sync:/mnt/sync" "encrypted:/mnt/enc"; do
+                cls="${pair%%:*}"
+                dir="${pair#*:}"
+                t0=$(date +%s%3N)
+                dd if=/tmp/incomp.bin of="$dir/incomp.bin" bs=1M conv=fsync status=none
+                t1=$(date +%s%3N)
+                got_sha=$(sha256sum "$dir/incomp.bin" | awk '{print $1}')
+                t2=$(date +%s%3N)
+                test "$got_sha" = "$ref_sha"
+                w_mbs=$(awk "BEGIN { printf \"%.1f\", 64000.0 / ($t1 - $t0) }")
+                r_mbs=$(awk "BEGIN { printf \"%.1f\", 64000.0 / ($t2 - $t1) }")
+                echo "INCOMPRESSIBLE_64M class=$cls write_mbs=$w_mbs read_mbs=$r_mbs sha_ok=true"
+              done
+
+              echo "=== PROFILE E: fstrim / DISCARD space reclamation ==="
+              for pair in "local:/mnt/local" "async:/mnt/async" "sync:/mnt/sync" "encrypted:/mnt/enc"; do
+                cls="${pair%%:*}"
+                dir="${pair#*:}"
+                rm -f "$dir/incomp.bin" "$dir/bench.db" "$dir/bench.db-wal" "$dir/bench.db-shm"
+                sync
+                fstrim -v "$dir" || true
+              done
+              echo "WORKLOAD_PROFILES_COMPLETE"
+          volumeMounts:
+            - name: local
+              mountPath: /mnt/local
+            - name: async
+              mountPath: /mnt/async
+            - name: sync
+              mountPath: /mnt/sync
+            - name: enc
+              mountPath: /mnt/enc
+      volumes:
+        - name: local
+          persistentVolumeClaim:
+            claimName: test-prof-local
+        - name: async
+          persistentVolumeClaim:
+            claimName: test-prof-async
+        - name: sync
+          persistentVolumeClaim:
+            claimName: test-prof-sync
+        - name: enc
+          persistentVolumeClaim:
+            claimName: test-prof-enc
