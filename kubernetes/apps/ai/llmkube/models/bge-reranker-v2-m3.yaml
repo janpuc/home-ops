@@ -33,7 +33,7 @@ spec:
   modelCache:
     claimName: bge-reranker-v2-m3-model-cache-replicated
   runtime: llamacpp
-  image: ghcr.io/janpuc/llama.blood:vulkan-sha-6fcbec2b3bcef79e255da70723754f4ef99c734b@sha256:06016e9c2f0fcef08bb869d1f964bc95cf8e3ef1f9e23a7fe28e171eb8c14000
+  image: ghcr.io/janpuc/llama.blood:vulkan-sha-335a69bd6b15ac93be94b37c92a6a707ab062f46@sha256:b628d571b810f413ae5d77e069814a0b33ebf82c743993751d079347618a62ca
   replicas: 1
   contextSize: 4096
   parallelSlots: 2
