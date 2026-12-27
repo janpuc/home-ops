@@ -20,8 +20,8 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.1.0
-      digest: sha256:a3671dfba9d0b58e9a91ab590862db8551ddc28bfba4c5210c0c94de819c3822
+      tag: v0.1.1
+      digest: sha256:7fa5c7dff671b76b8c265b1e5c0ddd04f891dc5c0d52f6c82c1415c7880235d4
     node:
       poolPath: /var/lib/ichor/pool
       poolMode: dir
