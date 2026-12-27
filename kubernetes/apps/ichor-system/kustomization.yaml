@@ -8,4 +8,3 @@ components:
 resources:
   - ./namespace.yaml
   - ./ichor/ks.yaml
-  - ./nvme-bench/ks.yaml
