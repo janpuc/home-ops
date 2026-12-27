@@ -58,7 +58,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v020-nvme-bench
+  name: ichor-v022-nvme-bench
 spec:
   backoffLimit: 0
   template:
@@ -68,7 +68,7 @@ spec:
         kubernetes.io/hostname: k8s-2
       containers:
         - name: bench
-          image: ghcr.io/janpuc/ichor:v0.2.1@sha256:4e9504941ebb57cb4961c098c5f10ad253447ecd014bfdb27e1df96d4050802b
+          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
           securityContext:
             privileged: true
           command:
@@ -285,7 +285,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v020-rwx-writer-a
+  name: ichor-v022-rwx-writer-a
 spec:
   backoffLimit: 0
   template:
@@ -295,7 +295,7 @@ spec:
         kubernetes.io/hostname: k8s-0
       containers:
         - name: writer-a
-          image: ghcr.io/janpuc/ichor:v0.2.1@sha256:4e9504941ebb57cb4961c098c5f10ad253447ecd014bfdb27e1df96d4050802b
+          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
           command:
             - /bin/bash
             - -ec
@@ -338,7 +338,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v020-rwx-writer-b
+  name: ichor-v022-rwx-writer-b
 spec:
   backoffLimit: 0
   template:
@@ -348,7 +348,7 @@ spec:
         kubernetes.io/hostname: k8s-1
       containers:
         - name: writer-b
-          image: ghcr.io/janpuc/ichor:v0.2.1@sha256:4e9504941ebb57cb4961c098c5f10ad253447ecd014bfdb27e1df96d4050802b
+          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
           command:
             - /bin/bash
             - -ec

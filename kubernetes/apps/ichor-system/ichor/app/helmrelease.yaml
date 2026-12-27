@@ -10,9 +10,11 @@ spec:
     name: ichor
   interval: 1h
   install:
+    crds: CreateReplace
     remediation:
       retries: 3
   upgrade:
+    crds: CreateReplace
     disableWait: true
     cleanupOnFail: true
     remediation:
@@ -21,8 +23,8 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.2.1
-      digest: sha256:4e9504941ebb57cb4961c098c5f10ad253447ecd014bfdb27e1df96d4050802b
+      tag: v0.2.2
+      digest: sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
     encryption:
       enabled: true
     node:
