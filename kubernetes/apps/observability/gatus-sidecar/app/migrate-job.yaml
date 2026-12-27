@@ -2,13 +2,14 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: gatus-sidecar-migrate-ichor
+  name: gatus-sidecar-migrate-ichor-v2
 spec:
   backoffLimit: 1
   template:
     spec:
       restartPolicy: Never
-      nodeName: k8s-1
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
       securityContext:
         runAsUser: 65532
         runAsGroup: 65532
