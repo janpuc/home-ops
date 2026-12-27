@@ -1,15 +1,15 @@
 ---
 # The machine-learning models (a few GiB), so a restart does not download them
-# again. Nothing here needs a backup. Not a -local class: the pod is not tied
-# to one node, which a local volume would do.
+# again. Nothing here needs a backup. Uses ichor-async (2x replicated with zstd
+# compression) so the pod is not tied to one node.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-ml-cache
+  name: immich-ml-cache-ichor
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 10Gi
-  storageClassName: miroir-slow
+  storageClassName: ichor-async

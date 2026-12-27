@@ -53,6 +53,8 @@ spec:
       namespace: security
     - name: miroir-config
       namespace: miroir-system
+    - name: ichor
+      namespace: ichor-system
   healthCheckExprs:
     - apiVersion: dragonflydb.io/v1alpha1
       kind: Dragonfly
