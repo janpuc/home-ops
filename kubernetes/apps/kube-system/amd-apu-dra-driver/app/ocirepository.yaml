@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.1.3
-    digest: sha256:365b9c6e772caef48b091cb405377e3eace3f047973f5fee77cfba0ae1c88d34
+    tag: 0.2.0
+    digest: sha256:929b68e9d942571309ae2c174fcd33ddae3eb7efe019544f0f285afa620f36bd
   url: oci://ghcr.io/janpuc/charts/amd-apu-dra-driver
