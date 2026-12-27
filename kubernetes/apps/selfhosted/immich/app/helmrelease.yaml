@@ -18,7 +18,7 @@ spec:
         pod:
           resourceClaims:
             - name: gpu
-              resourceClaimTemplateName: immich-server-apu
+              resourceClaimTemplateName: immich-server-apu-v2
         initContainers:
           # Immich reads no environment in its config file, so the Pocket ID
           # client's values are written into a copy of the template.
