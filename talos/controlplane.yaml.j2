@@ -32,7 +32,8 @@ kind: KubeAPIServerConfig
 certExtraSANs:
   - k8s.janpuc.com
 env:
-  GOGC: "25"
+  GOGC: "50"
+  GOMEMLIMIT: "1900MiB"
 extraArgs:
   enable-aggregator-routing: "true"
   event-ttl: 30m
@@ -52,7 +53,31 @@ kind: KubeAuditPolicyConfig
 configuration:
   apiVersion: audit.k8s.io/v1
   kind: Policy
+  omitStages:
+    - RequestReceived
   rules:
+    # Drop high-frequency heartbeat, authz check, and health endpoint noise.
+    - level: None
+      nonResourceURLs:
+        - /healthz*
+        - /livez*
+        - /readyz*
+        - /version
+        - /metrics
+        - /openapi*
+    - level: None
+      verbs: ["watch", "get", "list"]
+      resources:
+        - group: ""
+          resources: ["endpoints", "endpointslices", "services", "events"]
+    - level: None
+      resources:
+        - group: "coordination.k8s.io"
+          resources: ["leases"]
+        - group: "authorization.k8s.io"
+          resources: ["subjectaccessreviews", "selfsubjectaccessreviews", "selfsubjectrulesreviews"]
+        - group: "authentication.k8s.io"
+          resources: ["tokenreviews"]
     - level: Metadata
 ---
 apiVersion: v1alpha1
