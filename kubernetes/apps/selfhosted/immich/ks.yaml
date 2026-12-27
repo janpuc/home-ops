@@ -65,7 +65,7 @@ spec:
     substitute:
       APP: *app
       GPU_GTT: 384Mi
-      GPU_VRAM: 128Mi
+      GPU_VRAM: 64Mi
       GPU_CUS: "0"
       GPU_VCN: "2"
       GPU_PRIORITY: batch
