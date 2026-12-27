@@ -55,6 +55,10 @@ spec:
     kubeProxyReplacementHealthzBindAddr: 0.0.0.0:10256
     l2announcements:
       enabled: true
+      # Relax default 15s/5s/2s lease timers to cut L2 lease PUT traffic on kube-apiserver and etcd WAL.
+      leaseDuration: 30s
+      leaseRenewDeadline: 15s
+      leaseRetryPeriod: 5s
     loadBalancer:
       algorithm: maglev
       mode: dsr

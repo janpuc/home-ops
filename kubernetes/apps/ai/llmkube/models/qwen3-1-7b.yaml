@@ -51,11 +51,11 @@ spec:
   modelCache:
     claimName: qwen3-1-7b-model-cache-replicated
   runtime: llamacpp
-  image: ghcr.io/janpuc/llama.blood:vulkan-sha-fe0a87e5c95399f2035ff086c7a6e13ba5fce107@sha256:f714a722c660fb9147922fe2fa08c1df65962e4a73f37d18620951d1576c7b81
+  image: ghcr.io/janpuc/llama.blood:v0.1.0@sha256:a8d3f8b4d09ad6b38336ee81e1273a6068a678a245add3d2fd7d7f1e357c2214
   replicas: 1
-  # FP16 KV cache in llama.blood: 4096 prefix + 512 tail fits inside the 1792Mi GTT claim
-  # alongside the 1137Mi Q4_K_M weights on Vega 11.
-  contextSize: 4096
+  # Per-head symmetric Q8 KV cache in llama.blood: 8192 prefix + 1024 tail uses ~545 MiB KV
+  # (~1665 MiB total with Q4_K_M weights), fitting inside the 1792Mi GTT claim on Vega 11.
+  contextSize: 8192
   parallelSlots: 1
   batchSize: 512
   uBatchSize: 512
@@ -64,12 +64,10 @@ spec:
     memory: 384Mi
     memoryLimit: 3Gi
   extraArgs:
-    - --tail
-    - "512"
     - --cache-type-k
-    - q4_0
+    - q8_0
     - --cache-type-v
-    - q4_0
+    - q8_0
     - --flash-attn
     - "on"
     - --threads
