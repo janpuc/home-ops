@@ -3,7 +3,9 @@ customization:
   extraKernelArgs:
     - amd_iommu=on
     - iommu=pt
-    - amdgpu.gttsize=2048
+    - amdgpu.gttsize=4096
+    - amdgpu.ppfeaturemask=0xffffffff
+    - mitigations=off
   systemExtensions:
     officialExtensions:
       - siderolabs/amd-ucode

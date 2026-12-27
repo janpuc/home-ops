@@ -150,6 +150,11 @@ params:
   sunrpc.tcp_max_slot_table_entries: "128"
   sunrpc.tcp_slot_table_entries: "128"
   user.max_user_namespaces: "11255"
+  vm.dirty_background_ratio: "5"
+  vm.dirty_expire_centisecs: "1500"
+  vm.dirty_ratio: "15"
+  vm.page-cluster: "0"
+  vm.vfs_cache_pressure: "150"
 ---
 apiVersion: v1alpha1
 kind: SysfsConfig
