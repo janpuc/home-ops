@@ -36,7 +36,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-nvme-bench
+  name: ichor-nvme-bench-v2
 spec:
   backoffLimit: 0
   template:
@@ -91,12 +91,16 @@ spec:
               }
               trap cleanup EXIT
 
-              # Wipe first 2 MiB of raw NVMe LV so PoolStore initializes a fresh block pool
-              dd if=/dev/zero of=/var/tmp/nvme-ichor-raw bs=1M count=2 oflag=direct status=none
+              echo "=== BACKING BLOCK DEVICE CHECK ==="
+              ls -la /ichor-nvme-block
+              blockdev --getsize64 /ichor-nvme-block || true
+
+              # Wipe first 2 MiB of raw NVMe LV without truncating so PoolStore initializes a fresh block pool
+              dd if=/dev/zero of=/ichor-nvme-block bs=1M count=2 conv=notrunc oflag=direct status=none
 
               # Start ichor-engine directly on the raw NVMe block device
               /usr/local/bin/ichor-engine daemon \
-                --pool /var/tmp/nvme-ichor-raw \
+                --pool /ichor-nvme-block \
                 --pool-mode block \
                 --segment-mb 64 \
                 --sock "$SOCK" \
@@ -208,7 +212,7 @@ spec:
               echo "=== NVMe APPLES-TO-APPLES BENCH COMPLETE ==="
           volumeDevices:
             - name: ichor-raw
-              devicePath: /var/tmp/nvme-ichor-raw
+              devicePath: /ichor-nvme-block
           volumeMounts:
             - name: miroir-local
               mountPath: /mnt/miroir-local
