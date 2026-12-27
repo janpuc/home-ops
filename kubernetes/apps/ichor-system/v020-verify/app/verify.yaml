@@ -36,7 +36,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: v020-rwx
+  name: v023-rwx
 spec:
   accessModes: [ReadWriteMany]
   storageClassName: ichor-rwx
@@ -47,7 +47,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: v020-encrypted
+  name: v023-encrypted
 spec:
   accessModes: [ReadWriteOnce]
   storageClassName: ichor-encrypted
@@ -58,7 +58,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v022-nvme-bench
+  name: ichor-v023-nvme-bench
 spec:
   backoffLimit: 0
   template:
@@ -68,7 +68,7 @@ spec:
         kubernetes.io/hostname: k8s-2
       containers:
         - name: bench
-          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
+          image: ghcr.io/janpuc/ichor:v0.2.3@sha256:697bbef010203361bc84012014b75fb7806bcdccc2e647c56ae37216a1b3245c
           securityContext:
             privileged: true
           command:
@@ -285,7 +285,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v022-rwx-writer-a
+  name: ichor-v023-rwx-writer-a
 spec:
   backoffLimit: 0
   template:
@@ -295,7 +295,7 @@ spec:
         kubernetes.io/hostname: k8s-0
       containers:
         - name: writer-a
-          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
+          image: ghcr.io/janpuc/ichor:v0.2.3@sha256:697bbef010203361bc84012014b75fb7806bcdccc2e647c56ae37216a1b3245c
           command:
             - /bin/bash
             - -ec
@@ -330,15 +330,15 @@ spec:
       volumes:
         - name: rwx
           persistentVolumeClaim:
-            claimName: v020-rwx
+            claimName: v023-rwx
         - name: enc
           persistentVolumeClaim:
-            claimName: v020-encrypted
+            claimName: v023-encrypted
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-v022-rwx-writer-b
+  name: ichor-v023-rwx-writer-b
 spec:
   backoffLimit: 0
   template:
@@ -348,7 +348,7 @@ spec:
         kubernetes.io/hostname: k8s-1
       containers:
         - name: writer-b
-          image: ghcr.io/janpuc/ichor:v0.2.2@sha256:935c4280cdaa78875f504ed0944be104b610802aa2f9356738f0d740e0f9ab77
+          image: ghcr.io/janpuc/ichor:v0.2.3@sha256:697bbef010203361bc84012014b75fb7806bcdccc2e647c56ae37216a1b3245c
           command:
             - /bin/bash
             - -ec
@@ -374,4 +374,4 @@ spec:
       volumes:
         - name: rwx
           persistentVolumeClaim:
-            claimName: v020-rwx
+            claimName: v023-rwx
