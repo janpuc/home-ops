@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/search
-              tag: 0.2.2@sha256:03afdf451d2704cd168078aea02510e0b7bed44216c27839eb46880ea03bef1e
+              tag: 0.2.3@sha256:b671064c2e783396a0b71ba8a5684b0127cf666135c9d82ed0dea16bbac6e031
             env:
               TZ: Europe/Warsaw
               SEARCH_HOST: "0.0.0.0"
@@ -29,7 +29,7 @@ spec:
               SEARCH_DATA_DIR: /data
               SEARCH_INSTANCE_NAME: Search
               SEARCH_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
-              SEARCH_LLM_MODEL: gemini/gemini-4-hydrogen
+              SEARCH_LLM_MODEL: anthropic/claude-sonnet-5-6
               SEARCH_LLM_PROVIDER: openai
               SEARCH_LLM_MODE: auto
               SEARCH_RERANKER_URL: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
