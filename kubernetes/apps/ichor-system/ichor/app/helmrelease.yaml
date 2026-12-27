@@ -13,6 +13,7 @@ spec:
     remediation:
       retries: 3
   upgrade:
+    disableWait: true
     cleanupOnFail: true
     remediation:
       retries: 3
@@ -20,8 +21,8 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.1.2
-      digest: sha256:947316c3e1a279da3b9b750d81ae365f086070aeb626a91a66187168a7efc77b
+      tag: v0.1.3
+      digest: sha256:9236c9358f175b0b41756cc38787352ef784a786e7763d6405829f987849172c
     node:
       poolPath: /var/lib/ichor/pool
       poolMode: dir

@@ -46,7 +46,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-e2e-bench
+  name: ichor-e2e-bench-v2
 spec:
   backoffLimit: 1
   template:
