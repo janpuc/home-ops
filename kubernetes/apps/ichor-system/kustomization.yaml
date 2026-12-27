@@ -8,4 +8,3 @@ components:
 resources:
   - ./namespace.yaml
   - ./ichor/ks.yaml
-  - ./v020-verify/ks.yaml
