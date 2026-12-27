@@ -91,22 +91,25 @@ spec:
                 memory: 4Gi
             securityContext: *securityContext
       machine-learning:
+        pod:
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: immich-ml-apu
         containers:
           app:
             image:
-              repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.3.5@sha256:5b28c9352c8374b8a1ed96fbdd8d6755fea6e43510ec43fdf6538aa02ea40f56
+              repository: ghcr.io/janpuc/immich-ml-vulkan
+              tag: v3.3.5-vulkan@sha256:ac961ffcf7e05c8b244306eb373c9748ec7ea9ee77fdf29b043b180ccac768aa
             env:
               TZ: Europe/Warsaw
               MACHINE_LEARNING_CACHE_FOLDER: /cache
               HF_HOME: /cache/hf
+              XDG_CACHE_HOME: /cache/xdg
+              MESA_SHADER_CACHE_DIR: /cache/mesa_shader_cache
               # Gunicorn's control socket needs a writable working directory.
               GUNICORN_CMD_ARGS: --no-control-socket
               ORT_DISABLE_TELEMETRY: "1"
-              # The request pool defaults to one thread per CPU core, so eight
-              # inferences ran at once and each used two intra-op threads.
-              # That alone put about 16 busy threads on the node. Two request
-              # threads match the job concurrency set in immich.json.
+              # Match job concurrency in immich.json and avoid GPU contention.
               MACHINE_LEARNING_REQUEST_THREADS: "2"
             probes:
               liveness: &mlProbes
@@ -120,10 +123,12 @@ spec:
                   timeoutSeconds: 5
                   failureThreshold: 5
               readiness: *mlProbes
-            # Machine learning stays on CPU (Vega 11 gfx902 lacks solid ROCm ONNX support),
-            # while immich-server uses VAAPI on apu.amd.com for video transcoding.
-            # Idles near 160 MiB; models load on demand, up to the limit.
+            # Accelerated on Vega 11 (gfx902) via ONNX Runtime WebGPU EP (Dawn -> Mesa RADV Vulkan)
+            # with a batch-priority DRA claim so realtime Plex and interactive llmkube take precedence.
+            # Models unload after 300s idle.
             resources:
+              claims:
+                - name: gpu
               requests:
                 cpu: 100m
                 memory: 256Mi

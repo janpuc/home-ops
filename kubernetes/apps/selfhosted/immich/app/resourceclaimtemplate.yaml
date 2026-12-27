@@ -1,0 +1,23 @@
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: immich-ml-apu
+  annotations:
+    apu.amd.com/priority: batch
+spec:
+  metadata:
+    annotations:
+      apu.amd.com/priority: batch
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: apu.amd.com
+            capacity:
+              requests:
+                gttMemory: 640Mi
+                vramMemory: 64Mi
+                computeUnits: "4"
+                vcnSessions: "0"
