@@ -12,12 +12,13 @@ spec:
   values:
     controllers:
       server:
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
           resourceClaims:
             - name: gpu
-              resourceClaimTemplateName: immich-apu
+              resourceClaimTemplateName: immich-server-apu
         initContainers:
           # Immich reads no environment in its config file, so the Pocket ID
           # client's values are written into a copy of the template.
@@ -91,6 +92,7 @@ spec:
                 memory: 4Gi
             securityContext: *securityContext
       machine-learning:
+        strategy: Recreate
         pod:
           resourceClaims:
             - name: gpu
