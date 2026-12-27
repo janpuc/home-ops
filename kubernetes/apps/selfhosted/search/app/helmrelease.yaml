@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/janpuc/search
-              tag: 0.2.0@sha256:6ea1e860e7bfed21a844dc3aa748eb325ecb7eb923e5665f6177271f184c50c7
+              tag: 0.2.1@sha256:04a7843270161b5d2303fd80d2924e64921a3c8ec2a94dae016ea95d6bbddec2
             env:
               TZ: Europe/Warsaw
               SEARCH_HOST: "0.0.0.0"
@@ -29,7 +29,7 @@ spec:
               SEARCH_DATA_DIR: /data
               SEARCH_INSTANCE_NAME: Search
               SEARCH_LLM_BASE_URL: http://agentgateway.ai.svc.cluster.local:8080/v1
-              SEARCH_LLM_MODEL: alibaba/deepseek-v4.1-flash
+              SEARCH_LLM_MODEL: gemini/gemini-4-hydrogen
               SEARCH_LLM_PROVIDER: openai
               SEARCH_LLM_MODE: auto
               SEARCH_RERANKER_URL: http://bge-reranker-v2-m3.ai.svc.cluster.local:8080/v1
