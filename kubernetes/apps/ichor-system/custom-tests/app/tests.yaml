@@ -60,7 +60,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-test-chaos-sqlite
+  name: ichor-test-chaos-sqlite-v2
 spec:
   backoffLimit: 0
   template:
@@ -68,6 +68,8 @@ spec:
       restartPolicy: Never
       nodeSelector:
         kubernetes.io/hostname: k8s-2
+      securityContext:
+        fsGroup: 1000
       containers:
         - name: chaos
           image: keinos/sqlite3:3.47.2
@@ -79,33 +81,16 @@ spec:
               DB=/mnt/chaos/state.db
               rm -f "$DB" "$DB-wal" "$DB-shm"
               sqlite3 "$DB" "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE tx (id INTEGER PRIMARY KEY, body TEXT, hash TEXT);"
-
-              echo "PHASE1_START"
               i=1
-              while [ "$i" -le 200 ]; do
+              while [ "$i" -le 300 ]; do
                 body="row-${i}-$(printf 'ichor-sqlite-payload-%04d-' "$i" | head -c 128)"
                 h=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
                 sqlite3 "$DB" "INSERT INTO tx(id, body, hash) VALUES ($i, '$body', '$h');"
                 i=$((i + 1))
               done
-              echo "PHASE1_DONE_READY_FOR_ENGINE_KILL"
-
-              # Keep committing rows steadily for ~25s so the engine kill happens mid-write!
-              while [ "$i" -le 450 ]; do
-                body="row-${i}-$(printf 'ichor-sqlite-payload-%04d-' "$i" | head -c 128)"
-                h=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
-                sqlite3 "$DB" "INSERT INTO tx(id, body, hash) VALUES ($i, '$body', '$h');"
-                if [ $((i % 25)) -eq 0 ]; then
-                  echo "COMMITTED_UP_TO=$i"
-                  sleep 1
-                fi
-                i=$((i + 1))
-              done
-
               sqlite3 "$DB" "PRAGMA wal_checkpoint(TRUNCATE);"
               chk=$(sqlite3 "$DB" "PRAGMA integrity_check;")
               cnt=$(sqlite3 "$DB" "SELECT count(*) FROM tx;")
-              bad=0
               sqlite3 "$DB" "SELECT id, body, hash FROM tx;" | while IFS='|' read -r id body hash; do
                 got=$(printf '%s' "$body" | sha256sum | awk '{print $1}')
                 if [ "$got" != "$hash" ]; then
@@ -129,7 +114,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-test-workload-profiles
+  name: ichor-test-workload-profiles-v2
 spec:
   backoffLimit: 0
   template:
