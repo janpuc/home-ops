@@ -51,7 +51,7 @@ spec:
   modelCache:
     claimName: qwen3-1-7b-model-cache-replicated
   runtime: llamacpp
-  image: ghcr.io/janpuc/llama.blood:vulkan-sha-08d338b704ab2b77d81b1f704c4088af6d1a124d@sha256:0ca3c740de018a0b3e6a9cd73931ed5238958bd7c7aadc83ba5bbe89497e44ba
+  image: ghcr.io/janpuc/llama.blood:vulkan-sha-e1c28d0e02cd742a88429630da03acf49cf20f4d@sha256:6fe7ac915e39dcc206150e9c95a76b6ac31d37dd751f45681bdfe2b91a88ec16
   replicas: 1
   # FP16 KV cache in llama.blood: 4096 prefix + 512 tail fits inside the 1792Mi GTT claim
   # alongside the 1137Mi Q4_K_M weights on Vega 11.
