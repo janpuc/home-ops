@@ -36,7 +36,7 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: ichor-nvme-bench-v2
+  name: ichor-nvme-bench-v3
 spec:
   backoffLimit: 0
   template:
@@ -92,15 +92,19 @@ spec:
               trap cleanup EXIT
 
               echo "=== BACKING BLOCK DEVICE CHECK ==="
-              ls -la /ichor-nvme-block
-              blockdev --getsize64 /ichor-nvme-block || true
+              RAW_DEV="/dev/vg-miroir-fast/pvc-e67f15d8-47a6-4f70-8140-f134f4ea25fb"
+              if [ ! -e "$RAW_DEV" ]; then
+                RAW_DEV="/dev/mapper/vg--miroir--fast-pvc--e67f15d8--47a6--4f70--8140--f134f4ea25fb"
+              fi
+              ls -laL "$RAW_DEV"
+              blockdev --getsize64 "$RAW_DEV"
 
               # Wipe first 2 MiB of raw NVMe LV without truncating so PoolStore initializes a fresh block pool
-              dd if=/dev/zero of=/ichor-nvme-block bs=1M count=2 conv=notrunc oflag=direct status=none
+              dd if=/dev/zero of="$RAW_DEV" bs=1M count=2 conv=notrunc oflag=direct status=none
 
               # Start ichor-engine directly on the raw NVMe block device
               /usr/local/bin/ichor-engine daemon \
-                --pool /ichor-nvme-block \
+                --pool "$RAW_DEV" \
                 --pool-mode block \
                 --segment-mb 64 \
                 --sock "$SOCK" \
