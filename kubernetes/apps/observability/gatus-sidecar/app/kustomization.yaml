@@ -9,7 +9,6 @@ resources:
   - ./ocirepository.yaml
   - ./prometheusrule.yaml
   - ./pvc.yaml
-  - ./reset-db-job.yaml
 configMapGenerator:
   - name: gatus-sidecar-configmap
     files:

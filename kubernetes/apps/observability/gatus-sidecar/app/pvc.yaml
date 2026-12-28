@@ -4,7 +4,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: gatus-sidecar-ichor
+  name: gatus-sidecar-data
 spec:
   accessModes:
     - ReadWriteOnce
