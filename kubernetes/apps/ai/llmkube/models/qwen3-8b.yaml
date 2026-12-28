@@ -8,7 +8,7 @@
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage0-apu
+  name: qwen3-8b-stage0-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -25,13 +25,13 @@ spec:
               requests:
                 gttMemory: 2816Mi
                 vramMemory: 48Mi
-                computeUnits: "4"
+                computeUnits: "3"
                 vcnSessions: "0"
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage1-apu
+  name: qwen3-8b-stage1-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -48,13 +48,13 @@ spec:
               requests:
                 gttMemory: 2240Mi
                 vramMemory: 48Mi
-                computeUnits: "4"
+                computeUnits: "3"
                 vcnSessions: "0"
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage2-apu
+  name: qwen3-8b-stage2-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -69,15 +69,15 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 1280Mi
+                gttMemory: 1216Mi
                 vramMemory: 48Mi
-                computeUnits: "3"
+                computeUnits: "2"
                 vcnSessions: "0"
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-8b-stage0-cache
+  name: qwen3-8b-k8s0-cache
 spec:
   accessModes:
     - ReadWriteOnce
@@ -89,7 +89,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-8b-stage1-cache
+  name: qwen3-8b-k8s2-cache
 spec:
   accessModes:
     - ReadWriteOnce
@@ -101,7 +101,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-8b-stage2-cache
+  name: qwen3-8b-k8s1-cache
 spec:
   accessModes:
     - ReadWriteOnce
@@ -185,25 +185,11 @@ spec:
         app: qwen3-8b-worker-1
         app.kubernetes.io/part-of: qwen3-8b
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - k8s-2
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/part-of: qwen3-8b
-              topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage1-apu
+          resourceClaimTemplateName: qwen3-8b-stage1-apu-v2
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
@@ -294,7 +280,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-8b-stage1-cache
+            claimName: qwen3-8b-k8s2-cache
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -316,25 +302,11 @@ spec:
         app: qwen3-8b-worker-2
         app.kubernetes.io/part-of: qwen3-8b
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - k8s-1
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/part-of: qwen3-8b
-              topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage2-apu
+          resourceClaimTemplateName: qwen3-8b-stage2-apu-v2
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
@@ -425,7 +397,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-8b-stage2-cache
+            claimName: qwen3-8b-k8s1-cache
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -449,25 +421,11 @@ spec:
         app.kubernetes.io/part-of: qwen3-8b
         inference.llmkube.dev/service: qwen3-8b
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - k8s-0
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app.kubernetes.io/part-of: qwen3-8b
-              topologyKey: kubernetes.io/hostname
+      nodeSelector:
+        kubernetes.io/hostname: k8s-0
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage0-apu
+          resourceClaimTemplateName: qwen3-8b-stage0-apu-v2
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
@@ -565,4 +523,4 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-8b-stage0-cache
+            claimName: qwen3-8b-k8s0-cache
