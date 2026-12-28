@@ -23,6 +23,8 @@ metadata:
 spec:
   dependsOn:
     - name: grafana
+    - name: ichor
+      namespace: ichor-system
   interval: 1h
   path: ./kubernetes/apps/observability/grafana/instance
   prune: true

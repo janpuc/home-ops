@@ -16,9 +16,9 @@ spec:
     keepDaily: 7
   sources:
     - pvc:
-        name: grafana-pvc
+        name: grafana-pvc-ichor
   copyMethod: Direct
-  volumeSnapshotClassName: miroir
+  volumeSnapshotClassName: ichor-snapshot
 ---
 # The kopiur backup component creates a SnapshotSchedule for every policy. This
 # policy is written by hand, so it needs one too or kopiur never runs it.
