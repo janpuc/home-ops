@@ -3,6 +3,8 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: prowlarr-migrate-ichor
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   ttlSecondsAfterFinished: 600
   backoffLimit: 2

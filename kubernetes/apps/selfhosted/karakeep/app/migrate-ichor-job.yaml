@@ -3,6 +3,8 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: karakeep-migrate-ichor
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   ttlSecondsAfterFinished: 600
   backoffLimit: 2
@@ -50,6 +52,8 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: karakeep-meili-migrate-ichor
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   ttlSecondsAfterFinished: 600
   backoffLimit: 2
