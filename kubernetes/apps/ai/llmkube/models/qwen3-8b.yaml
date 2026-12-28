@@ -1,14 +1,14 @@
 ---
 # Distributed 3-node Qwen3-8B Q4_K_M over the llama.blood Blood+Vulkan GPU fabric.
-# Asymmetric layer split sized to each node's free GTT headroom alongside existing GPU workloads:
-#   stage 0 (coordinator, k8s-0): layers [0..17)  + token_embd  (~2507 MiB GPU, 2816Mi claim)
-#   stage 1 (worker-1,    k8s-2): layers [17..32)               (~1933 MiB GPU, 2240Mi claim)
-#   stage 2 (worker-2,    k8s-1): layers [32..36) + lm_head     (~1094 MiB GPU, 1280Mi claim)
+# Asymmetric layer split sized to each node's free GTT, VRAM, and RAM headroom alongside existing GPU workloads:
+#   stage 0 (coordinator, k8s-2): layers [0..16)  + token_embd  (~2304 MiB GPU, 2496Mi GTT, 32Mi VRAM)
+#   stage 1 (worker-1,    k8s-0): layers [16..32)               (~1970 MiB GPU, 2112Mi GTT, 32Mi VRAM)
+#   stage 2 (worker-2,    k8s-1): layers [32..36) + lm_head     (~1073 MiB GPU, 1216Mi GTT, 32Mi VRAM)
 # All three stages sleep to 0 MiB GPU memory after 300s idle and wake together on the next request.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage0-apu-v2
+  name: qwen3-8b-stage0-apu-v3
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -23,15 +23,15 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 2816Mi
-                vramMemory: 48Mi
+                gttMemory: 2496Mi
+                vramMemory: 32Mi
                 computeUnits: "3"
                 vcnSessions: "0"
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage1-apu-v2
+  name: qwen3-8b-stage1-apu-v3
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -46,15 +46,15 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 2240Mi
-                vramMemory: 48Mi
+                gttMemory: 2112Mi
+                vramMemory: 32Mi
                 computeUnits: "3"
                 vcnSessions: "0"
 ---
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-8b-stage2-apu-v2
+  name: qwen3-8b-stage2-apu-v3
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -70,7 +70,7 @@ spec:
             capacity:
               requests:
                 gttMemory: 1216Mi
-                vramMemory: 48Mi
+                vramMemory: 32Mi
                 computeUnits: "2"
                 vcnSessions: "0"
 ---
@@ -186,13 +186,13 @@ spec:
         app.kubernetes.io/part-of: qwen3-8b
     spec:
       nodeSelector:
-        kubernetes.io/hostname: k8s-2
+        kubernetes.io/hostname: k8s-0
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage1-apu-v2
+          resourceClaimTemplateName: qwen3-8b-stage1-apu-v3
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           command:
             - /bin/sh
             - -ec
@@ -217,12 +217,12 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           args:
             - /models/Qwen3-8B-Q4_K_M.gguf
             - --worker
             - --layer-start
-            - "17"
+            - "16"
             - --layer-end
             - "32"
             - --host
@@ -232,9 +232,9 @@ spec:
             - --health-port
             - "8081"
             - --ctx
-            - "4096"
+            - "2048"
             - --tail
-            - "1024"
+            - "512"
             - --agents
             - "1"
             - --kv-q8
@@ -266,9 +266,9 @@ spec:
               - name: gpu
             requests:
               cpu: 100m
-              memory: 384Mi
+              memory: 128Mi
             limits:
-              memory: 3584Mi
+              memory: 3Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -280,7 +280,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-8b-k8s2-cache
+            claimName: qwen3-8b-k8s0-cache
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -306,10 +306,10 @@ spec:
         kubernetes.io/hostname: k8s-1
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage2-apu-v2
+          resourceClaimTemplateName: qwen3-8b-stage2-apu-v3
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           command:
             - /bin/sh
             - -ec
@@ -334,7 +334,7 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           args:
             - /models/Qwen3-8B-Q4_K_M.gguf
             - --worker
@@ -349,9 +349,9 @@ spec:
             - --health-port
             - "8081"
             - --ctx
-            - "4096"
+            - "2048"
             - --tail
-            - "1024"
+            - "512"
             - --agents
             - "1"
             - --kv-q8
@@ -383,7 +383,7 @@ spec:
               - name: gpu
             requests:
               cpu: 100m
-              memory: 320Mi
+              memory: 128Mi
             limits:
               memory: 2560Mi
           volumeMounts:
@@ -422,13 +422,13 @@ spec:
         inference.llmkube.dev/service: qwen3-8b
     spec:
       nodeSelector:
-        kubernetes.io/hostname: k8s-0
+        kubernetes.io/hostname: k8s-2
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-8b-stage0-apu-v2
+          resourceClaimTemplateName: qwen3-8b-stage0-apu-v3
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           command:
             - /bin/sh
             - -ec
@@ -453,13 +453,13 @@ spec:
                 - ALL
       containers:
         - name: llama-server
-          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          image: ghcr.io/janpuc/llama.blood:v0.2.1@sha256:11e81ac3cc284f4c52623c9725c4ab3bfe041fd19b51f0a7dc0868209e9950f4
           args:
             - /models/Qwen3-8B-Q4_K_M.gguf
             - --layer-start
             - "0"
             - --layer-end
-            - "17"
+            - "16"
             - --peers
             - qwen3-8b-worker-1.ai.svc.cluster.local:9000,qwen3-8b-worker-2.ai.svc.cluster.local:9000
             - --host
@@ -467,9 +467,9 @@ spec:
             - --port
             - "8080"
             - --ctx
-            - "4096"
+            - "2048"
             - --tail
-            - "1024"
+            - "512"
             - --agents
             - "1"
             - --kv-q8
@@ -509,9 +509,9 @@ spec:
               - name: gpu
             requests:
               cpu: 100m
-              memory: 384Mi
+              memory: 128Mi
             limits:
-              memory: 4Gi
+              memory: 3584Mi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -523,4 +523,4 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-8b-k8s0-cache
+            claimName: qwen3-8b-k8s2-cache
