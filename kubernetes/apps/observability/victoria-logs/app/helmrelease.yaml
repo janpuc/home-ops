@@ -10,7 +10,9 @@ spec:
     name: victoria-logs
   interval: 1h
   upgrade:
-    force: true
+    remediation:
+      retries: 3
+      strategy: uninstall
   values:
     global:
       image:
