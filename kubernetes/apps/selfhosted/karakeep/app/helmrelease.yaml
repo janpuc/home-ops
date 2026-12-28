@@ -200,13 +200,13 @@ spec:
                 port: http
     persistence:
       data:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: karakeep-ichor
         advancedMounts:
           karakeep:
             karakeep:
               - path: /data
       meilisearch:
-        existingClaim: karakeep-meilisearch
+        existingClaim: karakeep-meilisearch-ichor
         advancedMounts:
           meilisearch:
             meilisearch:

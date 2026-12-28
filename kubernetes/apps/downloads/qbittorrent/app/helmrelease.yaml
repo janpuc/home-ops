@@ -176,7 +176,7 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: qbittorrent-ichor
       incomplete:
         type: custom
         volumeSpec:

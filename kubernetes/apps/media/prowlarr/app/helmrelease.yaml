@@ -92,6 +92,6 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: prowlarr-ichor
       tmp:
         type: emptyDir

@@ -9,14 +9,25 @@ spec:
     - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/downloads/sabnzbd/app
+  patches:
+    - target:
+        kind: SnapshotPolicy
+        name: sabnzbd
+      patch: |-
+        - op: replace
+          path: /spec/sources/0/pvc/name
+          value: sabnzbd-ichor
   postBuild:
     substitute:
       APP: sabnzbd
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

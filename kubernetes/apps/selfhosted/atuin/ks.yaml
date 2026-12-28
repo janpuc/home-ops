@@ -8,15 +8,26 @@ spec:
   components:
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/selfhosted/atuin/app
+  patches:
+    - target:
+        kind: SnapshotPolicy
+        name: atuin
+      patch: |-
+        - op: replace
+          path: /spec/sources/0/pvc/name
+          value: atuin-ichor
   postBuild:
     substitute:
       APP: atuin
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

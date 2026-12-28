@@ -9,4 +9,3 @@ resources:
   - ./pocketidoidcclient.yaml
   - ./pvc.yaml
   - ./pvc-ichor.yaml
-  - ./migrate-ichor-job.yaml
