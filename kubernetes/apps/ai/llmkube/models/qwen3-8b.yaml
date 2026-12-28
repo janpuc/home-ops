@@ -302,6 +302,7 @@ spec:
         app: qwen3-8b-worker-2
         app.kubernetes.io/part-of: qwen3-8b
     spec:
+      terminationGracePeriodSeconds: 5
       nodeSelector:
         kubernetes.io/hostname: k8s-1
       resourceClaims:
