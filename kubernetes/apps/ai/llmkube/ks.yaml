@@ -48,7 +48,7 @@ spec:
   path: ./kubernetes/apps/ai/llmkube/models
   postBuild:
     substitute:
-      APP: llmkube-models
+      APP: llmkube-models-v2
       GPU_GTT: 896Mi
       GPU_VRAM: 48Mi
       GPU_CUS: "4"

@@ -2,7 +2,7 @@
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-1-7b-apu
+  name: qwen3-1-7b-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -37,7 +37,7 @@ spec:
       vendor: amd
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-1-7b-apu
+          resourceClaimTemplateName: qwen3-1-7b-apu-v2
   quantization: Q4_K_M
   source: https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
 ---

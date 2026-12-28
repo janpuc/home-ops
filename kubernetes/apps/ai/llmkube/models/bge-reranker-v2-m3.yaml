@@ -14,7 +14,7 @@ spec:
       vendor: amd
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: llmkube-models-apu
+          resourceClaimTemplateName: llmkube-models-v2-apu
   quantization: Q8_0
   source: https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF/resolve/main/bge-reranker-v2-m3-Q8_0.gguf
 ---
