@@ -9,17 +9,28 @@ spec:
     - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: ichor
+      namespace: ichor-system
     - name: pocket-id-instance
       namespace: security
     - name: miroir-config
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/media/kavita/app
+  patches:
+    - target:
+        kind: SnapshotPolicy
+        name: kavita
+      patch: |-
+        - op: replace
+          path: /spec/sources/0/pvc/name
+          value: kavita-ichor
   postBuild:
     substitute:
       APP: kavita
       KOPIUR_CAPACITY: 20Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

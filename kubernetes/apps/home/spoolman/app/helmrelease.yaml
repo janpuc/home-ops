@@ -85,6 +85,6 @@ spec:
             namespace: network
     persistence:
       data:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
         globalMounts:
           - path: /home/app/.local/share/spoolman

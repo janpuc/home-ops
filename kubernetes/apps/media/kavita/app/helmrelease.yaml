@@ -84,7 +84,7 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
         globalMounts:
           - path: /kavita/config
       media:

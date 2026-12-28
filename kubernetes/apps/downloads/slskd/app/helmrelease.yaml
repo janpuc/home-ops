@@ -211,7 +211,7 @@ spec:
             echo "Updated listenPort to $$PORT in $$OUT"
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
       config-file:
         type: configMap
         identifier: config
