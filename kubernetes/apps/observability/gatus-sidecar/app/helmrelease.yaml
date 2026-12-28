@@ -55,6 +55,8 @@ spec:
     persistence:
       enabled: true
       existingClaim: gatus-sidecar-ichor
+    nodeSelector:
+      kubernetes.io/hostname: k8s-1
     resources:
       requests:
         cpu: 10m
