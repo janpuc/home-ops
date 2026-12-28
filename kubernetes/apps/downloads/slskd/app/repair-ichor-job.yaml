@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: slskd-repair-ichor
+  name: slskd-repair-ichor-v2
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
@@ -12,7 +12,7 @@ spec:
     spec:
       restartPolicy: Never
       nodeSelector:
-        kubernetes.io/hostname: k8s-2
+        kubernetes.io/hostname: k8s-1
       containers:
         - name: repair
           image: alpine:3.21
