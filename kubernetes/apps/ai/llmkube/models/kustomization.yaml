@@ -6,5 +6,6 @@ resources:
   - ./bge-embedding-m3.yaml
   - ./bge-reranker-v2-m3.yaml
   - ./qwen3-1-7b.yaml
+  - ./qwen3-8b.yaml
   - ./model-cache-pvc.yaml
   - ./servicemonitor.yaml

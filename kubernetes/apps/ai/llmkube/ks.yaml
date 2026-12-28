@@ -50,8 +50,8 @@ spec:
     substitute:
       APP: llmkube-models
       GPU_GTT: 896Mi
-      GPU_VRAM: 96Mi
-      GPU_CUS: "5"
+      GPU_VRAM: 48Mi
+      GPU_CUS: "4"
       GPU_VCN: "0"
       GPU_PRIORITY: interactive
   prune: true

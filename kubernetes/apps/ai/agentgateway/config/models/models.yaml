@@ -40,6 +40,25 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
+  name: local-qwen3-8b
+spec:
+  baseURL: http://qwen3-8b.ai.svc.cluster.local:8080/v1
+  match:
+    model: local/qwen3-8b
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway-llm
+      sectionName: models
+  policies:
+    transformations:
+      - expression: '"qwen3-8b"'
+        field: model
+  provider: OpenAI
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
+metadata:
   name: gemini-4-neon
 spec:
   match:

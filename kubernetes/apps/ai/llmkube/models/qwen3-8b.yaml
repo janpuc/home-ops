@@ -1,0 +1,568 @@
+---
+# Distributed 3-node Qwen3-8B Q4_K_M over the llama.blood Blood+Vulkan GPU fabric.
+# Asymmetric layer split sized to each node's free GTT headroom alongside existing GPU workloads:
+#   stage 0 (coordinator, k8s-0): layers [0..17)  + token_embd  (~2507 MiB GPU, 2816Mi claim)
+#   stage 1 (worker-1,    k8s-2): layers [17..32)               (~1933 MiB GPU, 2240Mi claim)
+#   stage 2 (worker-2,    k8s-1): layers [32..36) + lm_head     (~1094 MiB GPU, 1280Mi claim)
+# All three stages sleep to 0 MiB GPU memory after 300s idle and wake together on the next request.
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: qwen3-8b-stage0-apu
+  annotations:
+    apu.amd.com/priority: interactive
+spec:
+  metadata:
+    annotations:
+      apu.amd.com/priority: interactive
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: apu.amd.com
+            capacity:
+              requests:
+                gttMemory: 2816Mi
+                vramMemory: 48Mi
+                computeUnits: "4"
+                vcnSessions: "0"
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: qwen3-8b-stage1-apu
+  annotations:
+    apu.amd.com/priority: interactive
+spec:
+  metadata:
+    annotations:
+      apu.amd.com/priority: interactive
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: apu.amd.com
+            capacity:
+              requests:
+                gttMemory: 2240Mi
+                vramMemory: 48Mi
+                computeUnits: "4"
+                vcnSessions: "0"
+---
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: qwen3-8b-stage2-apu
+  annotations:
+    apu.amd.com/priority: interactive
+spec:
+  metadata:
+    annotations:
+      apu.amd.com/priority: interactive
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: apu.amd.com
+            capacity:
+              requests:
+                gttMemory: 1280Mi
+                vramMemory: 48Mi
+                computeUnits: "3"
+                vcnSessions: "0"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-8b-stage0-cache
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 6Gi
+  storageClassName: ichor-local
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-8b-stage1-cache
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 6Gi
+  storageClassName: ichor-local
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-8b-stage2-cache
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 6Gi
+  storageClassName: ichor-local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen3-8b-worker-1
+  labels:
+    app: qwen3-8b-worker-1
+    app.kubernetes.io/part-of: qwen3-8b
+spec:
+  type: ClusterIP
+  selector:
+    app: qwen3-8b-worker-1
+  ports:
+    - name: fabric
+      port: 9000
+      targetPort: 9000
+    - name: health
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen3-8b-worker-2
+  labels:
+    app: qwen3-8b-worker-2
+    app.kubernetes.io/part-of: qwen3-8b
+spec:
+  type: ClusterIP
+  selector:
+    app: qwen3-8b-worker-2
+  ports:
+    - name: fabric
+      port: 9000
+      targetPort: 9000
+    - name: health
+      port: 8081
+      targetPort: 8081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen3-8b
+  labels:
+    app: qwen3-8b
+    app.kubernetes.io/part-of: qwen3-8b
+    inference.llmkube.dev/service: qwen3-8b
+spec:
+  type: ClusterIP
+  selector:
+    app: qwen3-8b
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-8b-worker-1
+  labels:
+    app: qwen3-8b-worker-1
+    app.kubernetes.io/part-of: qwen3-8b
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qwen3-8b-worker-1
+  template:
+    metadata:
+      labels:
+        app: qwen3-8b-worker-1
+        app.kubernetes.io/part-of: qwen3-8b
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k8s-2
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/part-of: qwen3-8b
+              topologyKey: kubernetes.io/hostname
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: qwen3-8b-stage1-apu
+      initContainers:
+        - name: download-model
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              FILE=/models/Qwen3-8B-Q4_K_M.gguf
+              WANT=5027784512
+              if [ -f "$FILE" ] && [ "$(stat -c %s "$FILE")" = "$WANT" ]; then
+                echo "model cached: $FILE"
+                exit 0
+              fi
+              curl -fL --retry 5 --retry-delay 3 -C - \
+                -o "$FILE.part" \
+                "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf"
+              mv "$FILE.part" "$FILE"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: llama-worker
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          args:
+            - /models/Qwen3-8B-Q4_K_M.gguf
+            - --worker
+            - --layer-start
+            - "17"
+            - --layer-end
+            - "32"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "9000"
+            - --health-port
+            - "8081"
+            - --ctx
+            - "4096"
+            - --tail
+            - "1024"
+            - --agents
+            - "1"
+            - --kv-q8
+          ports:
+            - name: fabric
+              containerPort: 9000
+            - name: health
+              containerPort: 8081
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            claims:
+              - name: gpu
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 3584Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen3-8b-stage1-cache
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-8b-worker-2
+  labels:
+    app: qwen3-8b-worker-2
+    app.kubernetes.io/part-of: qwen3-8b
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qwen3-8b-worker-2
+  template:
+    metadata:
+      labels:
+        app: qwen3-8b-worker-2
+        app.kubernetes.io/part-of: qwen3-8b
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k8s-1
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/part-of: qwen3-8b
+              topologyKey: kubernetes.io/hostname
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: qwen3-8b-stage2-apu
+      initContainers:
+        - name: download-model
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              FILE=/models/Qwen3-8B-Q4_K_M.gguf
+              WANT=5027784512
+              if [ -f "$FILE" ] && [ "$(stat -c %s "$FILE")" = "$WANT" ]; then
+                echo "model cached: $FILE"
+                exit 0
+              fi
+              curl -fL --retry 5 --retry-delay 3 -C - \
+                -o "$FILE.part" \
+                "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf"
+              mv "$FILE.part" "$FILE"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: llama-worker
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          args:
+            - /models/Qwen3-8B-Q4_K_M.gguf
+            - --worker
+            - --layer-start
+            - "32"
+            - --layer-end
+            - "36"
+            - --host
+            - 0.0.0.0
+            - --port
+            - "9000"
+            - --health-port
+            - "8081"
+            - --ctx
+            - "4096"
+            - --tail
+            - "1024"
+            - --agents
+            - "1"
+            - --kv-q8
+          ports:
+            - name: fabric
+              containerPort: 9000
+            - name: health
+              containerPort: 8081
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            claims:
+              - name: gpu
+            requests:
+              cpu: 100m
+              memory: 320Mi
+            limits:
+              memory: 2560Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen3-8b-stage2-cache
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qwen3-8b
+  labels:
+    app: qwen3-8b
+    app.kubernetes.io/part-of: qwen3-8b
+    inference.llmkube.dev/service: qwen3-8b
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: qwen3-8b
+  template:
+    metadata:
+      labels:
+        app: qwen3-8b
+        app.kubernetes.io/part-of: qwen3-8b
+        inference.llmkube.dev/service: qwen3-8b
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k8s-0
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/part-of: qwen3-8b
+              topologyKey: kubernetes.io/hostname
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: qwen3-8b-stage0-apu
+      initContainers:
+        - name: download-model
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              FILE=/models/Qwen3-8B-Q4_K_M.gguf
+              WANT=5027784512
+              if [ -f "$FILE" ] && [ "$(stat -c %s "$FILE")" = "$WANT" ]; then
+                echo "model cached: $FILE"
+                exit 0
+              fi
+              curl -fL --retry 5 --retry-delay 3 -C - \
+                -o "$FILE.part" \
+                "https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf"
+              mv "$FILE.part" "$FILE"
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: llama-server
+          image: ghcr.io/janpuc/llama.blood:v0.2.0@sha256:af8a5c4d35e8f7fa80ab853a6b0cb4c798a5e60872efc2c8a78b5d1369f7dbdd
+          args:
+            - /models/Qwen3-8B-Q4_K_M.gguf
+            - --layer-start
+            - "0"
+            - --layer-end
+            - "17"
+            - --peers
+            - qwen3-8b-worker-1.ai.svc.cluster.local:9000,qwen3-8b-worker-2.ai.svc.cluster.local:9000
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            - --ctx
+            - "4096"
+            - --tail
+            - "1024"
+            - --agents
+            - "1"
+            - --kv-q8
+            - --sleep-idle-seconds
+            - "300"
+            - --alias
+            - qwen3-8b
+            - --metrics
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - >-
+                  curl -sf -m 5 http://localhost:8080/props | grep -q '"is_sleeping":true' ||
+                  curl -sf -m 10 -o /dev/null http://localhost:8080/v1/models
+            periodSeconds: 420
+            timeoutSeconds: 20
+            failureThreshold: 2
+          resources:
+            claims:
+              - name: gpu
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 4Gi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: qwen3-8b-stage0-cache
