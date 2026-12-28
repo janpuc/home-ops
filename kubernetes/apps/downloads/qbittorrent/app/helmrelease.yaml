@@ -187,7 +187,7 @@ spec:
                 resources:
                   requests:
                     storage: 1Mi
-                storageClassName: miroir-slow-local
+                storageClassName: ichor-local
                 volumeMode: Filesystem
       media:
         type: nfs

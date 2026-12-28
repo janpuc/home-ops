@@ -1,0 +1,14 @@
+---
+# VictoriaLogs log store on ichor-local (1x local with RAW auto-bypass on
+# already-compressed log blocks and inline CRC32C/xxHash64 bitrot protection).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: victoria-logs-ichor
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: ichor-local

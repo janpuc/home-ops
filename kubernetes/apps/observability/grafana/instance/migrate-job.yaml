@@ -1,0 +1,52 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grafana-migrate-ichor
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-2
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: migrate
+          image: alpine:3.21
+          command:
+            - sh
+            - -eu
+            - -c
+            - |
+              apk add --no-cache sqlite >/dev/null
+              ls -la /src
+              for item in /src/*; do
+                base=$(basename "$item")
+                case "$base" in
+                  lost+found|grafana.db|grafana.db-wal|grafana.db-shm) continue ;;
+                  *) cp -a "$item" /dst/ ;;
+                esac
+              done
+              if [ -f /src/grafana.db ]; then
+                sqlite3 -cmd ".timeout 15000" /src/grafana.db ".backup '/dst/grafana.db'"
+                chk=$(sqlite3 /dst/grafana.db "PRAGMA integrity_check;")
+                echo "grafana_integrity=$chk"
+                test "$chk" = "ok"
+              fi
+              chown -R 1000:1000 /dst
+              du -sh /src /dst
+              ls -la /dst
+          volumeMounts:
+            - name: src
+              mountPath: /src
+            - name: dst
+              mountPath: /dst
+      volumes:
+        - name: src
+          persistentVolumeClaim:
+            claimName: grafana-pvc
+        - name: dst
+          persistentVolumeClaim:
+            claimName: grafana-pvc-ichor

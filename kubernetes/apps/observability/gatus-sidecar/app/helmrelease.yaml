@@ -10,6 +10,8 @@ spec:
     name: gatus-sidecar
   interval: 59m
   values:
+    podAnnotations:
+      ichor.janpuc.com/remount: "v0.2.8"
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     gatus:

@@ -1,0 +1,14 @@
+---
+# Grafana SQLite database, dashboards cache, and plugins on ichor-async
+# (2x encrypted async replication with zstd compression).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-pvc-ichor
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: ichor-async

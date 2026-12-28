@@ -6,4 +6,6 @@ resources:
   - ./grafanadatasource.yaml
   - ./grafana.yaml
   - ./grafana-backup.yaml
+  - ./migrate-job.yaml
+  - ./pvc.yaml
   - ./servicemonitor.yaml
