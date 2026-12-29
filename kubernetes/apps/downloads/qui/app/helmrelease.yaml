@@ -12,10 +12,11 @@ spec:
   values:
     controllers:
       qui:
+        replicas: 0
         strategy: Recreate
         pod:
           annotations:
-            ichor.janpuc.com/remount: "v0.3.0"
+            ichor.janpuc.com/remount: "v0.3.2"
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
