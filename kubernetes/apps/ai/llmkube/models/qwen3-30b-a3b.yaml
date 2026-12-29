@@ -198,7 +198,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v1
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           command:
             - /bin/sh
             - -ec
@@ -223,7 +223,7 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
@@ -322,7 +322,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v2
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           command:
             - /bin/sh
             - -ec
@@ -347,7 +347,7 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
@@ -448,7 +448,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v2
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           command:
             - /bin/sh
             - -ec
@@ -480,7 +480,7 @@ spec:
                 - ALL
       containers:
         - name: llama-server
-          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
+          image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --layer-start
