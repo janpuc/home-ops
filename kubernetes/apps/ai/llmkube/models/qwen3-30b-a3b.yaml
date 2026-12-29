@@ -189,6 +189,7 @@ spec:
         app.kubernetes.io/part-of: qwen3-30b-a3b
       annotations:
         apu.amd.com/gtt-coupling-ratio: "0.35"
+        llama.blood/rollout: "v0.4.1-r2"
     spec:
       terminationGracePeriodSeconds: 5
       nodeSelector:
