@@ -12,16 +12,6 @@ spec:
   upgrade:
     remediation:
       retries: 3
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: gatus-sidecar
-            patch: |
-              - op: replace
-                path: /spec/replicas
-                value: 0
   values:
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
