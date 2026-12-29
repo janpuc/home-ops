@@ -108,11 +108,11 @@ spec:
             namespace: network
     persistence:
       home:
-        existingClaim: paseo-home-ichor
+        existingClaim: paseo-home
         globalMounts:
           - path: /home/paseo
       workspace:
-        existingClaim: paseo-workspace-ichor
+        existingClaim: paseo-workspace
         globalMounts:
           - path: /workspace
       bootstrap:
