@@ -26,7 +26,6 @@ spec:
       GPU_PRIORITY: realtime
       KOPIUR_CAPACITY: 80Gi
       KOPIUR_COPYMETHOD: Direct
-      KOPIUR_PVC: plex-ichor
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
