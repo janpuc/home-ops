@@ -6,3 +6,5 @@ resources:
   - ./ocirepository.yaml
   - ./pvc.yaml
   - ./helmrelease.yaml
+  - ./pvc-ichor.yaml
+  - ./migrate-ichor-job.yaml
