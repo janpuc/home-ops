@@ -28,8 +28,8 @@ spec:
       limits:
         memory: 128Mi
     prometheus:
-      url: http://prometheus-operated.observability.svc.cluster.local
-      port: 9090
+      url: http://vmsingle-vm.observability.svc.cluster.local
+      port: 8428
     rules:
       default: false
       # The NAS probe (blackbox-exporter's lan-nfs Probe, job nfs_probe) as an

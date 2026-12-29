@@ -1,0 +1,432 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-k8s-stack
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: victoria-metrics-k8s-stack
+  interval: 1h
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 5
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: vm
+    victoria-metrics-operator:
+      enabled: true
+      operator:
+        disable_prometheus_converter: false
+      resources:
+        requests:
+          cpu: 10m
+          memory: 48Mi
+        limits:
+          memory: 128Mi
+    grafana:
+      enabled: false
+    defaultDashboards:
+      enabled: true
+      grafanaOperator:
+        enabled: true
+        spec:
+          instanceSelector:
+            matchLabels:
+              dashboards: grafana
+          allowCrossNamespaceImport: true
+    defaultRules:
+      enabled: true
+      rules:
+        # Upstream KubeHpaMaxedOut fires for every HPA sitting at its ceiling, but the
+        # NFS-gated scale-to-zero switches (minReplicas 0, maxReplicas 1, external
+        # probe_success metric) are pinned at max by design, so being there is healthy.
+        # hpa-rules below re-adds the alert for HPAs that can actually grow past one.
+        KubeHpaMaxedOut:
+          enabled: false
+    vmsingle:
+      enabled: true
+      spec:
+        retentionPeriod: "14d"
+        replicaCount: 1
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        storage:
+          storageClassName: ichor-slow-local
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 20Gi
+      route:
+        enabled: true
+        annotations:
+          getveranda.dev/bang: prom
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Ops
+          getveranda.dev/icon: victoriametrics
+          getveranda.dev/name: VictoriaMetrics
+          getveranda.dev/weight: "275"
+        hostnames:
+          - prometheus.janpuc.com
+          - vm.janpuc.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    vmagent:
+      enabled: true
+      rbac:
+        namespaced: false
+      spec:
+        selectAllByDefault: true
+        scrapeInterval: 30s
+        resources:
+          requests:
+            cpu: 25m
+            memory: 96Mi
+          limits:
+            memory: 512Mi
+    vmalert:
+      enabled: true
+      spec:
+        selectAllByDefault: true
+        evaluationInterval: 30s
+        resources:
+          requests:
+            cpu: 15m
+            memory: 48Mi
+          limits:
+            memory: 192Mi
+    alertmanager:
+      enabled: true
+      useManagedConfig: false
+      spec:
+        replicaCount: 1
+        selectAllByDefault: true
+        externalURL: https://alertmanager.janpuc.com
+        secrets:
+          - alertmanager-secret
+        resources:
+          requests:
+            cpu: 10m
+            memory: 48Mi
+          limits:
+            memory: 96Mi
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: ichor-slow-local
+              resources:
+                requests:
+                  storage: 1Gi
+      config:
+        route:
+          # Only criticals notify anyone (Pushover). Warnings and every other
+          # severity end here in blackhole until a warning receiver is chosen.
+          receiver: blackhole
+          group_by:
+            - alertname
+            - cluster
+            - job
+          group_wait: 1m
+          group_interval: 5m
+          repeat_interval: 12h
+          routes:
+            - receiver: blackhole
+              matchers:
+                - alertname = "Watchdog"
+            - receiver: blackhole
+              matchers:
+                - alertname = "InfoInhibitor"
+            - receiver: pushover
+              matchers:
+                - severity = "critical"
+        inhibit_rules:
+          - equal:
+              - alertname
+              - namespace
+            source_matchers:
+              - severity = "critical"
+            target_matchers:
+              - severity = "warning"
+          # A Gatus LAN probe that is down (e.g. name `home-assistant`, group `lan`)
+          # explains the failing external probe of the same name, so one outage
+          # pages once.
+          - equal:
+              - name
+            source_matchers:
+              - alertname = "GatusLanEndpointDown"
+            target_matchers:
+              - alertname = "GatusEndpointDown"
+              - group = "external"
+        receivers:
+          - name: blackhole
+          - name: pushover
+            pushover_configs:
+              - html: true
+                message: |-
+                  {{- range .Alerts }}
+                    {{- if ne .Annotations.description "" }}
+                      {{ .Annotations.description }}
+                    {{- else if ne .Annotations.summary "" }}
+                      {{ .Annotations.summary }}
+                    {{- else if ne .Annotations.message "" }}
+                      {{ .Annotations.message }}
+                    {{- else }}
+                      Alert description not available
+                    {{- end }}
+                    {{- if gt (len .Labels.SortedPairs) 0 }}
+                      <small>
+                        {{- range .Labels.SortedPairs }}
+                          <b>{{ .Name }}:</b> {{ .Value }}
+                        {{- end }}
+                      </small>
+                    {{- end }}
+                  {{- end }}
+                monospace: false
+                priority: '{{ if eq .Status "firing" }}1{{ else }}0{{ end }}'
+                send_resolved: true
+                sound: gamelan
+                title: '[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }}'
+                ttl: 86400s
+                token_file: /etc/alertmanager/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_TOKEN
+                user_key_file: /etc/alertmanager/secrets/alertmanager-secret/PUSHOVER_USER_KEY
+                url_title: View in Alertmanager
+      route:
+        enabled: true
+        annotations:
+          getveranda.dev/bang: am
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Ops
+          getveranda.dev/icon: alertmanager
+          getveranda.dev/name: Alertmanager
+          getveranda.dev/weight: "280"
+        hostnames:
+          - alertmanager.janpuc.com
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    prometheus-node-exporter:
+      fullnameOverride: node-exporter
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 96Mi
+      extraArgs:
+        - --collector.drm
+    kube-state-metrics:
+      fullnameOverride: kube-state-metrics
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    kubeApiServer:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: https
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                serverName: kubernetes
+              metricRelabelConfigs:
+                # Keep upstream bucket thinning for SLI histograms used by apiserver rules
+                - action: drop
+                  source_labels:
+                    - __name__
+                    - le
+                  regex: apiserver_request_sli_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+                # Drop unused high-cardinality apiserver histogram buckets (~138k active series, zero alert or dashboard refs, _sum and _count stay)
+                - action: drop
+                  source_labels:
+                    - __name__
+                  regex: (apiserver_request_duration_seconds|etcd_request_duration_seconds|apiserver_watch_list_duration_seconds|apiserver_request_body_size_bytes|apiserver_storage_list_duration_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_response_sizes|apiserver_watch_events_sizes|informer_processing_latency_seconds|apiserver_admission_controller_admission_duration_seconds|apiserver_admission_step_admission_duration_seconds|apiserver_admission_webhook_admission_duration_seconds)_bucket
+    kubeEtcd:
+      service:
+        selector:
+          component: kube-apiserver
+    kubeProxy:
+      enabled: false
+    extraRules:
+      amd-gpu-rules:
+        groups:
+          - name: amd-gpu-memory
+            interval: 30s
+            rules:
+              - record: node:amd_gtt_free_bytes
+                expr: node_drm_memory_gtt_size_bytes - node_drm_memory_gtt_used_bytes
+              - record: node:amd_vram_free_bytes
+                expr: node_drm_memory_vram_size_bytes - node_drm_memory_vram_used_bytes
+              - record: node:effective_mem_available_bytes
+                expr: |
+                  node_memory_MemAvailable_bytes
+                    + on(instance) node_drm_memory_gtt_size_bytes
+                    - on(instance) node_drm_memory_gtt_used_bytes
+              - alert: AmdGttRunningLow
+                expr: |
+                  (
+                    node:amd_gtt_free_bytes
+                      / on(instance) node_drm_memory_gtt_size_bytes
+                  ) < 0.15
+                for: 2m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "AMD iGPU GTT free < 15 % of cap on {{ $labels.instance }}"
+                  description: |
+                    Only {{ $value | humanizePercentage }} of the configured GTT
+                    aperture is free on {{ $labels.instance }} (cap =
+                    {{ with query (printf "node_drm_memory_gtt_size_bytes{instance='%s'}" $labels.instance) }}{{ . | first | value | humanize1024 }}B{{ end }}).
+                    A Vulkan/ROCm workload is pulling close to its GTT budget;
+                    further allocations may fail or, if the kernel has not yet
+                    enforced the cap, starve other workloads of memory kubelet
+                    cannot see.
+              - alert: AmdGttCritical
+                expr: |
+                  (
+                    node:amd_gtt_free_bytes
+                      / on(instance) node_drm_memory_gtt_size_bytes
+                  ) < 0.10
+                for: 1m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "AMD iGPU GTT free < 10 % of cap on {{ $labels.instance }}"
+                  description: |
+                    Critical: only {{ $value | humanizePercentage }} of the
+                    configured GTT aperture is free on {{ $labels.instance }}.
+                    Expect allocation failures or, if a misbehaving workload
+                    slipped past the cap, cascading OOMs.
+              - alert: NodeEffectiveMemoryLow
+                expr: node:effective_mem_available_bytes < 2.5 * 1024^3
+                for: 2m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Effective memory low on {{ $labels.instance }} ({{ $value | humanize1024 }}B)"
+                  description: |
+                    cgroup-reclaimable memory + free GTT combined is below 2.5 GiB on
+                    {{ $labels.instance }}. Consider draining the GTT workload.
+              - alert: AmdDrmCollectorMissing
+                expr: absent(node_drm_memory_gtt_size_bytes)
+                for: 5m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "node_exporter drm collector stopped reporting"
+                  description: "Re-apply node-exporter extraArgs in victoria-metrics-k8s-stack HelmRelease."
+              - alert: AmdGttCapMismatch
+                expr: node_drm_memory_gtt_size_bytes != 8589934592
+                for: 10m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "GTT cap on {{ $labels.instance }} doesn't match configured 8 GiB"
+                  description: |
+                    node_drm_memory_gtt_size_bytes = {{ $value | humanize1024 }}B
+                    on {{ $labels.instance }}, which does not match the configured
+                    8 GiB TTM aperture (ttm.pages_limit=2097152 in
+                    talos/schematic.yaml.j2). Reboot the node to pick up the
+                    updated Talos kernel parameters.
+      hpa-rules:
+        groups:
+          - name: hpa
+            rules:
+              # Replacement for the disabled upstream KubeHpaMaxedOut, which
+              # ignores that an HPA capped at one replica cannot scale further.
+              - alert: KubeHpaMaxedOut
+                annotations:
+                  summary: "HPA {{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }} is running at max replicas"
+                  description: |
+                    HPA {{ $labels.namespace }}/{{ $labels.horizontalpodautoscaler }}
+                    has been at its ceiling ({{ $value }} replicas) for 15
+                    minutes. HPAs capped at a single replica are excluded: the
+                    NFS-gated scale-to-zero switches sit at their max by design.
+                expr: |-
+                  (
+                    kube_horizontalpodautoscaler_status_current_replicas
+                      >=
+                    kube_horizontalpodautoscaler_spec_max_replicas
+                  )
+                  and on (namespace, horizontalpodautoscaler) (
+                    kube_horizontalpodautoscaler_spec_max_replicas > 1
+                  )
+                for: 15m
+                labels:
+                  severity: warning
+      dockerhub-rules:
+        groups:
+          - name: dockerhub
+            rules:
+              - alert: DockerhubRateLimitRisk
+                annotations:
+                  summary: "There are {{ $value }} containers pulling from Dockerhub. This may lead to rate limiting."
+                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
+                labels:
+                  severity: critical
+      oom-rules:
+        groups:
+          - name: oom
+            rules:
+              - alert: OomKilled
+                annotations:
+                  summary: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been OOMKilled {{ $value }} times in the last 10 minutes."
+                expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
+                labels:
+                  severity: critical
+      zfs-rules:
+        groups:
+          - name: zfs
+            rules:
+              - alert: ZfsUnexpectedPoolState
+                annotations:
+                  summary: "ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is in an unexpected state {{ $labels.state }}"
+                expr: node_zfs_zpool_state{state!="online"} > 0
+                labels:
+                  severity: critical
+    extraObjects:
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMStaticScrape
+        metadata:
+          name: node-exporter
+        spec:
+          jobName: node-exporter
+          targetEndpoints:
+            - targets:
+                - bigmouth.internal:9100
+                - bc250.internal:9100
+                # DietPi AirPlay speaker node: node_exporter plus speaker_* gauges from speaker-health.
+                - dietpibedroomspeaker.internal:9100
+              path: /metrics
+              relabelConfigs:
+                - action: replace
+                  target_label: job
+                  replacement: node-exporter
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMStaticScrape
+        metadata:
+          name: smartctl-exporter
+        spec:
+          jobName: smartctl-exporter
+          targetEndpoints:
+            - targets:
+                - bigmouth.internal:9633
+              path: /metrics
+              relabelConfigs:
+                - action: replace
+                  target_label: job
+                  replacement: smartctl-exporter

@@ -57,7 +57,7 @@ metadata:
   namespace: faber
 spec:
   type: prometheus
-  url: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+  url: http://vmsingle-vm.observability.svc.cluster.local:8428
   capabilities:
     - read
 ---

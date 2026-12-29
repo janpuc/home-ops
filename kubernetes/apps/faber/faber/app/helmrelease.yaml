@@ -186,10 +186,10 @@ spec:
                   kubernetes.io/metadata.name: observability
               podSelector:
                 matchLabels:
-                  app.kubernetes.io/name: prometheus
+                  app.kubernetes.io/name: vmsingle
           ports:
             - protocol: TCP
-              port: 9090
+              port: 8428
       defaultDenyNamespace: false
       llmNamespaces:
         - ai

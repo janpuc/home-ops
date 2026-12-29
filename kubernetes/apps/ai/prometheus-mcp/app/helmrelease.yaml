@@ -23,7 +23,7 @@ spec:
               tag: 1.6.2
             env:
               TZ: Europe/Warsaw
-              PROMETHEUS_URL: http://prometheus-operated.observability.svc.cluster.local:9090
+              PROMETHEUS_URL: http://vmsingle-vm.observability.svc.cluster.local:8428
               PROMETHEUS_DISABLE_LINKS: "true"
               PROMETHEUS_MCP_SERVER_TRANSPORT: http
             resources:
