@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TOOLS_REV="v1"
+TOOLS_REV="v2"
 STAMP_FILE="/home/paseo/.bootstrap-tools-version"
 
 mkdir -p \
@@ -82,10 +82,10 @@ echo "[bootstrap] installing Pi, Claude Code, Codex, Antigravity CLI, and mise t
 export NPM_CONFIG_PREFIX=/home/paseo/.npm-global
 
 npm install -g --no-audit --no-fund \
-  "@earendil-works/pi-coding-agent@1.10.0" \
-  "@anthropic-ai/claude-code@2.1.352" \
-  "@anthropic-ai/claude-agent-sdk@0.3.352" \
-  "@openai/codex@0.179.0"
+  "@earendil-works/pi-coding-agent@1.12.0" \
+  "@anthropic-ai/claude-code@2.1.358" \
+  "@anthropic-ai/claude-agent-sdk@0.3.358" \
+  "@openai/codex@0.180.0"
 
 ARCH="$(uname -m)"
 case "$ARCH" in
@@ -94,7 +94,7 @@ case "$ARCH" in
   *) echo "[bootstrap] unsupported arch: $ARCH" >&2; exit 1 ;;
 esac
 
-AGY_VERSION="1.6.0"
+AGY_VERSION="1.6.5"
 curl -fsSL "https://github.com/google-antigravity/antigravity-cli/releases/download/${AGY_VERSION}/agy_cli_linux_${AGY_ARCH}.tar.gz" \
   | tar -xz -C /home/paseo/.local/bin antigravity
 mv -f /home/paseo/.local/bin/antigravity /home/paseo/.local/bin/agy
@@ -103,6 +103,8 @@ ln -sf /home/paseo/.local/bin/agy /home/paseo/.local/bin/antigravity
 
 if [[ ! -x /home/paseo/.local/bin/mise ]]; then
   MISE_INSTALL_PATH=/home/paseo/.local/bin/mise curl -fsSL https://mise.run | sh
+else
+  /home/paseo/.local/bin/mise self-update -y || true
 fi
 
 /home/paseo/.local/bin/mise use -g \
@@ -112,9 +114,10 @@ fi
   ripgrep@latest \
   jq@latest \
   go@latest
+(cd /home/paseo && /home/paseo/.local/bin/mise upgrade --prune)
 
 # Pre-warm Pi extensions so the first interactive chat turn starts cleanly.
-/home/paseo/.local/bin/pi list >/dev/null 2>&1 || true
+(cd /home/paseo && /home/paseo/.local/bin/pi --list-models >/dev/null 2>&1 || true)
 rm -rf /home/paseo/.npm/_cacache
 
 printf '%s\n' "$TOOLS_REV" > "$STAMP_FILE"
