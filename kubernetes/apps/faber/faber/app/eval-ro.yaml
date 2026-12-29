@@ -22,6 +22,7 @@ metadata:
   name: faber-eval-ro-kubeconfig
   namespace: faber
 spec:
+  refreshInterval: 1h
   # Pushes a minimal read-only kubeconfig for officina into 1Password vault Kubernetes
   # (item faber-eval-ro-kubeconfig, fields kubeconfig and kubeconfig_b64).
   secretStoreRefs:
