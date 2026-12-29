@@ -53,7 +53,7 @@ spec:
           cpu: 10m
           memory: 16Mi
         limits:
-          memory: 512Mi
+          memory: 768Mi
       csiResources:
         requests:
           cpu: 5m

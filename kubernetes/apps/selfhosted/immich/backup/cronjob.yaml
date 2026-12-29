@@ -71,4 +71,4 @@ spec:
           volumes:
             - name: dumps
               persistentVolumeClaim:
-                claimName: immich-pgdump
+                claimName: immich-pgdump-ichor

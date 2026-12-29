@@ -61,4 +61,4 @@ spec:
           volumes:
             - name: dumps
               persistentVolumeClaim:
-                claimName: dawarich-pgdump
+                claimName: dawarich-pgdump-ichor
