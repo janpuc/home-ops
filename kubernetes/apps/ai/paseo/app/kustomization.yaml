@@ -5,8 +5,10 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./migrate-ichor-job.yaml
   - ./ocirepository.yaml
   - ./pvc.yaml
+  - ./pvc-ichor.yaml
   - ./rbac.yaml
 
 configMapGenerator:
