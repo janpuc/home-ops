@@ -62,11 +62,6 @@ releases:
 
   - name: external-secrets
     namespace: external-secrets
-    needs:
-      - cert-manager/cert-manager
-
-  - name: onepassword-connect
-    namespace: external-secrets
     hooks:
       - # Wait for CRDs to be available
         command: kubectl
@@ -78,23 +73,24 @@ releases:
         events:
           - postsync
         showlogs: true
-      - # Apply Resources
+      - # Apply scoped 1Password SDK and in-cluster ClusterSecretStores
         command: kubectl
         args:
           - apply
           - --server-side
           - --force-conflicts
-          - --filename=../../kubernetes/apps/{{ .Release.Namespace }}/{{ .Release.Name }}/app/clustersecretstore.yaml
+          - -k
+          - ../../kubernetes/apps/external-secrets/stores/app
         events:
           - postsync
         showlogs: true
     needs:
-      - external-secrets/external-secrets
+      - cert-manager/cert-manager
 
   - name: flux-operator
     namespace: flux-system
     needs:
-      - external-secrets/onepassword-connect
+      - external-secrets/external-secrets
 
   - name: flux-instance
     namespace: flux-system
