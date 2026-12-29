@@ -47,6 +47,13 @@ spec:
           segmentMiB: 64
           replPort: 7422
           metricsPort: 9422
+        - name: fast
+          poolPath: /dev/disk/by-partlabel/r-ichor-fast
+          poolMode: block
+          extentKiB: 64
+          segmentMiB: 64
+          replPort: 7424
+          metricsPort: 9424
       engineResources:
         requests:
           cpu: 10m
@@ -70,7 +77,7 @@ spec:
           memory: 128Mi
     storageClasses:
       create: true
-      defaultClass: ""
+      defaultClass: ichor-fast-local
       fsType: ext4
       classes:
         - name: ichor-local
@@ -132,6 +139,45 @@ spec:
           replicas: "2"
           quorumPolicy: auto-failover
           compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-fast-local
+          pool: fast
+          replication: local
+          replicas: "1"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-fast-async
+          pool: fast
+          replication: async
+          replicas: "2"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-fast-sync
+          pool: fast
+          replication: sync
+          replicas: "2"
+          quorumPolicy: auto-failover
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-fast-sync-3
+          pool: fast
+          replication: sync
+          replicas: "3"
+          quorumPolicy: auto-failover
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-fast-encrypted
+          pool: fast
+          replication: sync
+          replicas: "2"
+          quorumPolicy: auto-failover
+          compression: "true"
+          encrypted: "true"
           reclaimPolicy: Delete
           volumeBindingMode: WaitForFirstConsumer
     volumeSnapshotClass:
