@@ -6,7 +6,7 @@
 #   stage 1 (worker-1,    k8s-2): layers [16..32)               (2496Mi GTT, 16Mi VRAM, 1920 MiB expert cache)
 #   stage 2 (worker-2,    k8s-1): layers [32..48) + lm_head     (2112Mi GTT, 16Mi VRAM, 1408 MiB expert cache)
 # Combined GPU Expert Hot-Cache across the 3 mini-PCs: 4864 MiB (~1666 hot experts pinned in DEVICE_LOCAL GTT).
-# Cold experts stream on demand from ichor-local NVMe mmap via batched madvise(MADV_WILLNEED) + 16 MiB DMA ring.
+# Cold experts stream on demand from miroir-fast-local direct NVMe mmap via batched madvise(MADV_WILLNEED) + 16 MiB DMA ring.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
@@ -79,38 +79,38 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s0-cache
+  name: qwen3-30b-a3b-k8s0-nvme
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 22Gi
-  storageClassName: ichor-local
+  storageClassName: miroir-fast-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s2-cache
+  name: qwen3-30b-a3b-k8s2-nvme
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 20Gi
-  storageClassName: ichor-local
+  storageClassName: miroir-fast-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s1-cache
+  name: qwen3-30b-a3b-k8s1-nvme
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 20Gi
-  storageClassName: ichor-local
+  storageClassName: miroir-fast-local
 ---
 apiVersion: v1
 kind: Service
@@ -287,7 +287,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s2-cache
+            claimName: qwen3-30b-a3b-k8s2-nvme
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -409,7 +409,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s1-cache
+            claimName: qwen3-30b-a3b-k8s1-nvme
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -516,18 +516,19 @@ spec:
               path: /health
               port: 8080
             periodSeconds: 10
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 6
           livenessProbe:
             exec:
               command:
                 - sh
                 - -c
                 - >-
-                  curl -sf -m 5 http://localhost:8080/props | grep -q '"is_sleeping":true' ||
-                  curl -sf -m 10 -o /dev/null http://localhost:8080/v1/models
+                  curl -sf -m 10 http://localhost:8080/props | grep -q '"is_sleeping":true' ||
+                  curl -sf -m 35 -o /dev/null http://localhost:8080/v1/models
             periodSeconds: 420
-            timeoutSeconds: 20
-            failureThreshold: 2
+            timeoutSeconds: 45
+            failureThreshold: 3
           resources:
             claims:
               - name: gpu
@@ -547,4 +548,4 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s0-cache
+            claimName: qwen3-30b-a3b-k8s0-nvme
