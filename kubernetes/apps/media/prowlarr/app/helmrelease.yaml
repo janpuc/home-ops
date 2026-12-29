@@ -93,6 +93,6 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: prowlarr-ichor
+        existingClaim: prowlarr
       tmp:
         type: emptyDir

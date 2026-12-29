@@ -106,7 +106,7 @@ spec:
           searchUrl: "http://search.selfhosted.svc.cluster.local:8080/search?q={query}&format=json"
     persistence:
       enabled: true
-      existingClaim: veranda-ichor
+      existingClaim: veranda
     service:
       port: 8080
     route:

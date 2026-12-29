@@ -65,7 +65,7 @@ spec:
             namespace: network
     persistence:
       data:
-        existingClaim: "{{ .Release.Name }}-ichor"
+        existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /home/app/data
       tmpfs:

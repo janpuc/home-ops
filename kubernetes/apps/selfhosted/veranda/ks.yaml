@@ -22,7 +22,6 @@ spec:
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
-      KOPIUR_PVC: veranda-ichor
   prune: true
   sourceRef:
     kind: GitRepository

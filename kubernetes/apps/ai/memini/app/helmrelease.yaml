@@ -109,7 +109,7 @@ spec:
                     key: MEMINI_API_KEY
     persistence:
       data:
-        existingClaim: memini-ichor
+        existingClaim: memini
       # SQLite spills large operations (e.g. DELETE /v1/namespaces) to temp
       # files; with a read-only root filesystem they failed with
       # "sqlite3: disk I/O error".

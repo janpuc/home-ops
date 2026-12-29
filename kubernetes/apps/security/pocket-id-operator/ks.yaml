@@ -37,7 +37,6 @@ spec:
       APP: pocket-id
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_CAPACITY: 1Gi
-      KOPIUR_PVC: pocket-id-ichor
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
