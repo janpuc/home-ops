@@ -1,0 +1,61 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: plex-migrate-ichor
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
+      containers:
+        - name: migrate
+          image: alpine:3.21
+          command:
+            - sh
+            - -ec
+            - |
+              apk add --no-cache rsync sqlite coreutils >/dev/null
+              rc=0
+              rsync -aH --numeric-ids --delete \
+                --exclude='lost+found' \
+                --exclude='*.db-wal' --exclude='*.db-shm' \
+                --exclude='*.sqlite-wal' --exclude='*.sqlite-shm' \
+                --exclude='*.sqlite3-wal' --exclude='*.sqlite3-shm' \
+                /src/ /dst/ || rc=$?
+              if [ "$rc" -ne 0 ] && [ "$rc" -ne 24 ]; then
+                echo "rsync failed with exit $rc"
+                exit "$rc"
+              fi
+              find /src -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) | while read -r f; do
+                if head -c 15 "$f" 2>/dev/null | grep -qx 'SQLite format 3'; then
+                  rel="${f#/src/}"
+                  dst="/dst/$rel"
+                  rm -f "${dst}" "${dst}-wal" "${dst}-shm"
+                  sqlite3 -readonly "$f" ".timeout 30000" ".backup '$dst'"
+                  chk=$(sqlite3 "$dst" "PRAGMA quick_check;")
+                  echo "sqlite quick_check $rel: $chk"
+                  test "$chk" = "ok"
+                  chown --reference="$f" "$dst"
+                  chmod --reference="$f" "$dst"
+                fi
+              done
+              echo "src_files=$(find /src -mindepth 1 ! -path '/src/lost+found*' | wc -l) dst_files=$(find /dst -mindepth 1 ! -path '/dst/lost+found*' | wc -l)"
+              du -sh /src /dst
+          volumeMounts:
+            - name: src
+              mountPath: /src
+            - name: dst
+              mountPath: /dst
+      volumes:
+        - name: src
+          persistentVolumeClaim:
+            claimName: plex
+        - name: dst
+          persistentVolumeClaim:
+            claimName: plex-ichor
