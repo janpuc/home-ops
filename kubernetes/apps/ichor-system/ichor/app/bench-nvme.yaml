@@ -1,0 +1,117 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bench-nvme-local
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ichor-fast-local
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bench-nvme-async
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ichor-fast-async
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bench-nvme-sync
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ichor-fast-sync
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ichor-nvme-bench
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 1
+  template:
+    metadata:
+      annotations:
+        descheduler.alpha.kubernetes.io/evict: "false"
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-0
+      containers:
+        - name: fio
+          image: alpine:3.21
+          resources:
+            requests:
+              cpu: 500m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          command:
+            - sh
+            - -ec
+            - |
+              apk add --no-cache fio jq >/dev/null
+              run_suite() {
+                name="$1"
+                dir="$2"
+                f="$dir/fio.dat"
+                echo "================ $name ================"
+                # Pre-allocate 512 MiB compressible file (buffer_compress_percentage=50, matches real DB/app data)
+                fio --name=prep --filename="$f" --size=512M --rw=write --bs=64k --direct=1 --buffer_compress_percentage=50 --ioengine=psync --output-format=terse >/dev/null
+                for test_spec in \
+                  "rand4k_read_qd1|--rw=randread --bs=4k --iodepth=1 --numjobs=1 --direct=1 --runtime=12 --time_based" \
+                  "rand4k_read_4j|--rw=randread --bs=4k --iodepth=1 --numjobs=4 --direct=1 --runtime=12 --time_based" \
+                  "rand4k_write_qd1|--rw=randwrite --bs=4k --iodepth=1 --numjobs=1 --direct=1 --buffer_compress_percentage=50 --runtime=12 --time_based" \
+                  "sync4k_fdatasync|--rw=randwrite --bs=4k --iodepth=1 --numjobs=1 --fdatasync=1 --buffer_compress_percentage=50 --runtime=12 --time_based" \
+                  "seq64k_write|--rw=write --bs=64k --iodepth=1 --numjobs=1 --direct=1 --buffer_compress_percentage=50 --runtime=12 --time_based" \
+                  "seq64k_read|--rw=read --bs=64k --iodepth=1 --numjobs=1 --direct=1 --runtime=12 --time_based"
+                do
+                  tname="${test_spec%%|*}"
+                  targs="${test_spec#*|}"
+                  out=$(fio --name="$tname" --filename="$f" --size=512M --ioengine=psync --group_reporting --output-format=json $targs)
+                  echo "$out" | jq -r --arg n "$name" --arg t "$tname" '
+                    .jobs[0] |
+                    if (.read.iops > 0) then
+                      "\($n)\t\($t)\tIOPS=\(.read.iops|round)\tBW=\(.read.bw/1024|.*10|round/10) MiB/s\tlat_ms=\(.read.lat_ns.mean/1e6|.*100|round/100)\tp99_ms=\((.read.clat_ns.percentile["99.000000"]//0)/1e6|.*100|round/100)"
+                    else
+                      "\($n)\t\($t)\tIOPS=\(.write.iops|round)\tBW=\(.write.bw/1024|.*10|round/10) MiB/s\tlat_ms=\(.write.lat_ns.mean/1e6|.*100|round/100)\tp99_ms=\((.write.clat_ns.percentile["99.000000"]//0)/1e6|.*100|round/100)"
+                    end'
+                done
+                rm -f "$f"
+              }
+              run_suite "ichor-fast-local" /mnt/local
+              run_suite "ichor-fast-async" /mnt/async
+              run_suite "ichor-fast-sync" /mnt/sync
+              echo "BENCHMARK_DONE"
+          volumeMounts:
+            - name: local
+              mountPath: /mnt/local
+            - name: async
+              mountPath: /mnt/async
+            - name: sync
+              mountPath: /mnt/sync
+      volumes:
+        - name: local
+          persistentVolumeClaim:
+            claimName: bench-nvme-local
+        - name: async
+          persistentVolumeClaim:
+            claimName: bench-nvme-async
+        - name: sync
+          persistentVolumeClaim:
+            claimName: bench-nvme-sync
