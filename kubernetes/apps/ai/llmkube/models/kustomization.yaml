@@ -7,6 +7,5 @@ resources:
   - ./bge-reranker-v2-m3.yaml
   - ./qwen3-1-7b.yaml
   - ./qwen3-30b-a3b.yaml
-  - ./model-cache-pvc.yaml
   - ./servicemonitor.yaml
   - ./pvc-ichor.yaml
