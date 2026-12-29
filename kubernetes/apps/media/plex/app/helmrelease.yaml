@@ -139,7 +139,7 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
       media:
         type: nfs
         server: bigmouth.internal
