@@ -11,3 +11,5 @@ resources:
   - ./pocketidoidcclient.yaml
   - ./speech.yaml
   - ./pvc-ichor.yaml
+  - ./pvc.yaml
+  - ./migrate-clean-job.yaml

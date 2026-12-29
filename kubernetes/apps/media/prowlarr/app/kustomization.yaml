@@ -7,3 +7,5 @@ resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
   - ./pvc-ichor.yaml
+  - ./pvc.yaml
+  - ./migrate-clean-job.yaml

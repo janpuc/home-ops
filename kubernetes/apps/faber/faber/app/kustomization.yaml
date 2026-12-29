@@ -10,3 +10,5 @@ resources:
   - ./externalsecret.yaml
   - ./eval-ro.yaml
   - ./pvc-ichor.yaml
+  - ./pvc.yaml
+  - ./migrate-clean-job.yaml
