@@ -34,7 +34,7 @@ spec:
         memory: 4Gi
     persistence:
       data:
-        existingClaim: renplay-ichor
+        existingClaim: renplay
       games:
         nfs:
           server: bigmouth.internal

@@ -72,7 +72,7 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}-ichor"
+        existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /home/suwayomi/.local/share/Tachidesk
       media:

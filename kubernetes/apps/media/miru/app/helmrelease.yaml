@@ -35,7 +35,7 @@ spec:
       enabled: false
     persistence:
       enabled: true
-      existingClaim: miru-ichor
+      existingClaim: miru
     httpRoute:
       enabled: true
       annotations:

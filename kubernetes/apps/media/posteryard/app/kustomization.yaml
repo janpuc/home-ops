@@ -6,6 +6,4 @@ resources:
   - ./externalsecret.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
-  - ./pvc-ichor.yaml
   - ./pvc.yaml
-  - ./migrate-clean-job.yaml

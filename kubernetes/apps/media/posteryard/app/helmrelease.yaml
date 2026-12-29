@@ -83,7 +83,7 @@ spec:
             port: *port
     persistence:
       data:
-        existingClaim: posteryard-ichor
+        existingClaim: posteryard
         globalMounts:
           - path: /data
       tmp:

@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: immich-pgdump-migrate-clean
+  name: immich-pgdump-migrate-clean-v2
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
@@ -14,8 +14,6 @@ spec:
         descheduler.alpha.kubernetes.io/evict: "false"
     spec:
       restartPolicy: Never
-      nodeSelector:
-        kubernetes.io/hostname: k8s-0
       containers:
         - name: migrate
           image: python:3.12-alpine
