@@ -23,14 +23,30 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.4.7
-      digest: sha256:39d667826aa7f842f606ea347017c6fc0b32c0c7033aef7e24aa8a001ccb181f
+      tag: v0.4.8
+      digest: sha256:ac119e56e8c8c6de87314295efc8c46c62a13bb5152289081e28cab46fb4efd8
     encryption:
       enabled: true
     node:
       poolPath: /var/lib/ichor/pool
       poolMode: dir
+      extentKiB: 64
       segmentMiB: 64
+      pools:
+        - name: default
+          poolPath: /var/lib/ichor/pool
+          poolMode: dir
+          extentKiB: 64
+          segmentMiB: 64
+          replPort: 7420
+          metricsPort: 9420
+        - name: slow
+          poolPath: /dev/disk/by-partlabel/r-miroir-slow
+          poolMode: block
+          extentKiB: 64
+          segmentMiB: 64
+          replPort: 7422
+          metricsPort: 9422
       engineResources:
         requests:
           cpu: 10m
@@ -56,6 +72,68 @@ spec:
       create: true
       defaultClass: ""
       fsType: ext4
+      classes:
+        - name: ichor-local
+          replication: local
+          replicas: "1"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-async
+          replication: async
+          replicas: "2"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-sync
+          replication: sync
+          replicas: "2"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-sync-3
+          replication: sync
+          replicas: "3"
+          quorumPolicy: auto-failover
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-encrypted
+          replication: sync
+          replicas: "2"
+          quorumPolicy: auto-failover
+          compression: "true"
+          encrypted: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-rwx
+          replication: async
+          replicas: "2"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: Immediate
+        - name: ichor-slow-local
+          pool: slow
+          replication: local
+          replicas: "1"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-slow-async
+          pool: slow
+          replication: async
+          replicas: "2"
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
+        - name: ichor-slow-sync
+          pool: slow
+          replication: sync
+          replicas: "2"
+          quorumPolicy: auto-failover
+          compression: "true"
+          reclaimPolicy: Delete
+          volumeBindingMode: WaitForFirstConsumer
     volumeSnapshotClass:
       create: true
       name: ichor-snapshot
