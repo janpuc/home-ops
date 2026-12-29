@@ -89,6 +89,9 @@ spec:
       spec:
         selectAllByDefault: true
         scrapeInterval: 30s
+        extraArgs:
+          promscrape.streamParse: "true"
+          promscrape.maxScrapeSize: "64MB"
         resources:
           requests:
             cpu: 25m
@@ -255,10 +258,35 @@ spec:
                   source_labels:
                     - __name__
                   regex: (apiserver_request_duration_seconds|etcd_request_duration_seconds|apiserver_watch_list_duration_seconds|apiserver_request_body_size_bytes|apiserver_storage_list_duration_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_response_sizes|apiserver_watch_events_sizes|informer_processing_latency_seconds|apiserver_admission_controller_admission_duration_seconds|apiserver_admission_step_admission_duration_seconds|apiserver_admission_webhook_admission_duration_seconds)_bucket
+    kubeControllerManager:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
+    kubeScheduler:
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
     kubeEtcd:
       service:
+        port: 2381
+        targetPort: 2381
         selector:
           component: kube-apiserver
+      vmScrape:
+        spec:
+          endpoints:
+            - port: http-metrics
+              scheme: http
     kubeProxy:
       enabled: false
     extraRules:
