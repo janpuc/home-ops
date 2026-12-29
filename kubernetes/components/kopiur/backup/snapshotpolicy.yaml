@@ -48,4 +48,4 @@ spec:
         # many movers land on one node stays the scheduler's placement
         # decision. `fileParallelism` above is what lowers the load they make.
         jitter: 30m
-  volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=miroir}
+  volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=ichor-snapshot}

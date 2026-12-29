@@ -38,7 +38,7 @@ spec:
       # renew their leases. The class of a claim never changes, so the claims
       # that already exist stay where they are; the services that use them
       # name a claim of their own (see models/model-cache-pvc.yaml).
-      storageClass: miroir-fast-local
+      storageClass: ichor-local
     prometheus:
       inferencePodMonitor:
         enabled: false

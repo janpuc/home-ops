@@ -9,8 +9,8 @@ spec:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
     version: v1.37.3
   healthChecks:
-    - apiVersion: miroir.home-operations.com/v1alpha1
-      kind: MiroirVolume
+    - apiVersion: ichor.janpuc.com/v1alpha1
+      kind: IchorVolume
       expr: |-
         status.phase == 'Ready'
     - apiVersion: kopiur.home-operations.com/v1alpha1
