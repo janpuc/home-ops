@@ -21,6 +21,8 @@ spec:
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_MOVER_UID: "1000"
       KOPIUR_MOVER_GID: "1000"
+      KOPIUR_PVC: memini-ichor
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

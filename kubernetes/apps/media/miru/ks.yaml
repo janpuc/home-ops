@@ -19,20 +19,13 @@ spec:
       namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/media/miru/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: miru
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: miru-ichor
   postBuild:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: miru-ichor
   prune: true
   sourceRef:
     kind: GitRepository

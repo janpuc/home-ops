@@ -19,20 +19,13 @@ spec:
       namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/media/posteryard/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: posteryard
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: posteryard-ichor
   postBuild:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: posteryard-ichor
   prune: true
   sourceRef:
     kind: GitRepository

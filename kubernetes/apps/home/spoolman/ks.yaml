@@ -15,20 +15,13 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/home/spoolman/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: spoolman
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: spoolman-ichor
   postBuild:
     substitute:
       APP: spoolman
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: spoolman-ichor
   prune: true
   sourceRef:
     kind: GitRepository

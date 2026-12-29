@@ -15,19 +15,12 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/downloads/slskd/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: slskd
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: slskd-ichor
   postBuild:
     substitute:
       APP: slskd
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: slskd-ichor
   prune: true
   sourceRef:
     kind: GitRepository

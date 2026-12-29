@@ -17,20 +17,13 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/downloads/qui/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: qui
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: qui-ichor
   postBuild:
     substitute:
       APP: qui
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: qui-ichor
   prune: true
   sourceRef:
     kind: GitRepository

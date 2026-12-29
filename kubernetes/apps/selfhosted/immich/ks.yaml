@@ -100,6 +100,8 @@ spec:
       # Seven dumps of about 75 MB each.
       KOPIUR_CAPACITY: 3Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: immich-pgdump-ichor
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

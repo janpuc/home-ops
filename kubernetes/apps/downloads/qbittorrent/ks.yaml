@@ -15,20 +15,13 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/downloads/qbittorrent/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: qbittorrent
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: qbittorrent-ichor
   postBuild:
     substitute:
       APP: qbittorrent
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: qbittorrent-ichor
   prune: true
   sourceRef:
     kind: GitRepository

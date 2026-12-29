@@ -19,6 +19,8 @@ spec:
       APP: lldap
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: lldap-ichor
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

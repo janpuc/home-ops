@@ -15,20 +15,13 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/media/suwayomi/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: suwayomi
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: suwayomi-ichor
   postBuild:
     substitute:
       APP: suwayomi
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: suwayomi-ichor
   prune: true
   sourceRef:
     kind: GitRepository

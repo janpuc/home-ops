@@ -20,6 +20,7 @@ spec:
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: soulsync-ichor
   prune: true
   sourceRef:
     kind: GitRepository

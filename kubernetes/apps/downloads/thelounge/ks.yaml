@@ -15,20 +15,13 @@ spec:
       namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/downloads/thelounge/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: thelounge
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: thelounge-ichor
   postBuild:
     substitute:
       APP: thelounge
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: thelounge-ichor
   prune: true
   sourceRef:
     kind: GitRepository

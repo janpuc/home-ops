@@ -69,6 +69,7 @@ spec:
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: dawarich-ichor
   prune: true
   sourceRef:
     kind: GitRepository
@@ -103,6 +104,8 @@ spec:
       APP: dawarich-pgdump
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: dawarich-pgdump-ichor
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

@@ -22,7 +22,7 @@ spec:
     keepWeekly: 4
   sources:
     - pvc:
-        name: ${APP}
+        name: ${KOPIUR_PVC:=${APP}}
   verification:
     deep:
       schedule:

@@ -20,6 +20,7 @@ spec:
       APP: medibrowserr
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: medibrowserr-ichor
   prune: true
   sourceRef:
     kind: GitRepository

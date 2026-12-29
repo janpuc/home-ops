@@ -25,6 +25,7 @@ spec:
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: search-ichor
   prune: true
   sourceRef:
     kind: GitRepository

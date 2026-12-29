@@ -18,20 +18,13 @@ spec:
       namespace: security
   interval: 1h
   path: ./kubernetes/apps/selfhosted/karakeep/app
-  patches:
-    - target:
-        kind: SnapshotPolicy
-        name: karakeep
-      patch: |-
-        - op: replace
-          path: /spec/sources/0/pvc/name
-          value: karakeep-ichor
   postBuild:
     substitute:
       APP: karakeep
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_COPYMETHOD: Direct
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+      KOPIUR_PVC: karakeep-ichor
   prune: true
   sourceRef:
     kind: GitRepository
