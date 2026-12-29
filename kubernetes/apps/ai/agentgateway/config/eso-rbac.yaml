@@ -1,0 +1,38 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-k8s-agentgateway
+rules:
+  # Scoped strictly to generated agentgateway client secrets so mirrored namespaces
+  # cannot read upstream LLM provider keys or paseo-secret in the ai namespace.
+  - apiGroups: [""]
+    resources:
+      - secrets
+    resourceNames:
+      - agentgateway-client-faber
+      - agentgateway-client-holyarrs
+      - agentgateway-client-karakeep
+      - agentgateway-client-polyglot
+      - agentgateway-client-search
+      - agentgateway-client-veranda
+    verbs:
+      - get
+  - apiGroups: ["authorization.k8s.io"]
+    resources:
+      - selfsubjectrulesreviews
+    verbs:
+      - create
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-k8s-agentgateway
+subjects:
+  - kind: ServiceAccount
+    name: eso-k8s-agentgateway
+    namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-k8s-agentgateway

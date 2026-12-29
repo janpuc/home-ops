@@ -38,6 +38,8 @@ spec:
                 metadata:
                   name: _
                 spec:
+                  # Cap Helm release history secrets (default 5) to cut etcd Secret bloat.
+                  maxHistory: 2
                   install:
                     crds: CreateReplace
                   rollback:
