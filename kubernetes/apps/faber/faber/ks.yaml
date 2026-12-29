@@ -38,7 +38,6 @@ spec:
       KOPIUR_CAPACITY: 2Gi
       # SQLite in WAL mode, a volume snapshot is crash consistent.
       KOPIUR_COPYMETHOD: Snapshot
-      KOPIUR_PVC: faber-data-ichor
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:

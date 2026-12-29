@@ -47,7 +47,7 @@ spec:
     # It is ReadWriteOnce and the chart Deployment uses the Recreate strategy.
     persistence:
       enabled: true
-      existingClaim: faber-data-ichor
+      existingClaim: faber-data
     # v2 starts on a fresh SQLite file. The v1alpha1 database stays untouched next to it
     # as /data/faber.db, the kopiur snapshots of faber-data cover both.
     store:
