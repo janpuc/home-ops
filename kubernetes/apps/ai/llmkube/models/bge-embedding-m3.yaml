@@ -34,7 +34,7 @@ spec:
   # API server's etcd requests and the controllers that renew their leases.
   # The fast pool is the NVMe disk.
   modelCache:
-    claimName: bge-embedding-m3-model-cache-ichor
+    claimName: bge-embedding-m3-model-cache
   runtime: llamacpp
   image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
   replicas: 1

@@ -1,15 +1,15 @@
 ---
 # The machine-learning models (a few GiB), so a restart does not download them
-# again. Nothing here needs a backup. Uses ichor-async (2x replicated with zstd
-# compression) so the pod is not tied to one node.
+# again. Nothing here needs a backup. Uses ichor-fast-async (NVMe raw block pool,
+# 2x replicated with zstd compression) so the pod is not tied to one node.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: immich-ml-cache-ichor
+  name: immich-ml-cache
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 10Gi
-  storageClassName: ichor-async
+  storageClassName: ichor-fast-async

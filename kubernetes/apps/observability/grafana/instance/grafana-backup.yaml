@@ -17,7 +17,7 @@ spec:
     keepHourly: 24
   sources:
     - pvc:
-        name: grafana-pvc-ichor
+        name: grafana-pvc
   copyMethod: Direct
   volumeSnapshotClassName: ichor-snapshot
 ---

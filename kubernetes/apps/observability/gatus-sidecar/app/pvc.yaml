@@ -1,0 +1,14 @@
+---
+# Gatus SQLite status history on ichor-fast-sync (NVMe raw block pool, 2x
+# synchronous quorum with zstd compression and encrypted replication).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-sidecar-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: ichor-fast-sync

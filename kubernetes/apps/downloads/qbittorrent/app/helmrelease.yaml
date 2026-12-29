@@ -178,7 +178,7 @@ spec:
                 port: *port
     persistence:
       config:
-        existingClaim: qbittorrent-ichor
+        existingClaim: qbittorrent
       incomplete:
         type: custom
         volumeSpec:
@@ -189,7 +189,7 @@ spec:
                 resources:
                   requests:
                     storage: 1Mi
-                storageClassName: ichor-local
+                storageClassName: ichor-fast-local
                 volumeMode: Filesystem
       media:
         type: nfs

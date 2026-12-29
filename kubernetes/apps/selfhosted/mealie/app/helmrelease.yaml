@@ -113,7 +113,7 @@ spec:
             sectionName: https
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}-ichor"
+        existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /app/data
       tmpfs:

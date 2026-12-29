@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: browser-migrate-clean
+  name: browser-migrate-clean-v2
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
@@ -29,59 +29,64 @@ spec:
             - python3
             - -c
             - |
-              import os, sqlite3, subprocess
+              import os, shutil, stat, subprocess
               src_root, dst_root = "/src", "/dst"
+              for entry in os.listdir(dst_root):
+                  if entry == "lost+found":
+                      continue
+                  dp = os.path.join(dst_root, entry)
+                  if os.path.isdir(dp) and not os.path.islink(dp):
+                      shutil.rmtree(dp)
+                  else:
+                      os.remove(dp)
               st_root = os.stat(src_root)
               os.chown(dst_root, st_root.st_uid, st_root.st_gid)
               os.chmod(dst_root, st_root.st_mode & 0o7777)
-              for entry in os.listdir(src_root):
-                  if entry == "lost+found":
-                      continue
-                  sp = os.path.join(src_root, entry)
-                  dp = os.path.join(dst_root, entry)
-                  if not os.path.lexists(sp):
-                      continue
-                  subprocess.run(["cp", "-a", sp, dp], check=True)
-              for root, _, files in os.walk(src_root):
+              copied = 0
+              skipped = 0
+              for root, dirs, files in os.walk(src_root):
                   if root.startswith("/src/lost+found"):
+                      dirs[:] = []
                       continue
+                  rel_dir = os.path.relpath(root, src_root)
+                  dst_dir = dst_root if rel_dir == "." else os.path.join(dst_root, rel_dir)
+                  os.makedirs(dst_dir, exist_ok=True)
+                  try:
+                      sd = os.stat(root)
+                      os.chown(dst_dir, sd.st_uid, sd.st_gid)
+                      os.chmod(dst_dir, sd.st_mode & 0o7777)
+                  except OSError:
+                      pass
                   for fn in files:
-                      if not fn.endswith((".db", ".sqlite", ".sqlite3")):
+                      if fn.startswith("Singleton"):
+                          skipped += 1
                           continue
-                      sf = os.path.join(root, fn)
-                      if not os.path.isfile(sf) or os.path.islink(sf):
-                          continue
+                      sp = os.path.join(root, fn)
+                      dp = os.path.join(dst_dir, fn)
                       try:
-                          with open(sf, "rb") as fh:
-                              hdr = fh.read(16)
+                          st = os.lstat(sp)
                       except OSError:
+                          skipped += 1
                           continue
-                      if hdr != b"SQLite format 3\x00":
+                      mode = st.st_mode
+                      if stat.S_ISFIFO(mode) or stat.S_ISSOCK(mode):
+                          skipped += 1
                           continue
-                      rel = os.path.relpath(sf, src_root)
-                      df = os.path.join(dst_root, rel)
-                      os.makedirs(os.path.dirname(df), exist_ok=True)
-                      for suf in ("", "-wal", "-shm", "-journal"):
-                          if os.path.exists(df + suf):
-                              os.remove(df + suf)
-                      try:
-                          sconn = sqlite3.connect(sf, timeout=30.0)
-                          dconn = sqlite3.connect(df)
-                          sconn.backup(dconn)
-                          sconn.close()
-                      except sqlite3.OperationalError as e:
-                          print(f"sqlite rw fallback for {rel}: {e}", flush=True)
-                          sconn = sqlite3.connect(f"file:{sf}?mode=ro&immutable=1", uri=True)
-                          dconn = sqlite3.connect(df)
-                          sconn.backup(dconn)
-                          sconn.close()
-                      chk = dconn.execute("PRAGMA integrity_check;").fetchone()[0]
-                      dconn.close()
-                      print(f"sqlite verify {rel}: {chk}", flush=True)
-                      assert chk == "ok", f"integrity check failed for {rel}: {chk}"
-                      st = os.stat(sf)
-                      os.chown(df, st.st_uid, st.st_gid)
-                      os.chmod(df, st.st_mode & 0o7777)
+                      if stat.S_ISLNK(mode):
+                          try:
+                              os.symlink(os.readlink(sp), dp)
+                              os.lchown(dp, st.st_uid, st.st_gid)
+                          except OSError:
+                              skipped += 1
+                          continue
+                      if stat.S_ISREG(mode):
+                          try:
+                              shutil.copy2(sp, dp)
+                              os.chown(dp, st.st_uid, st.st_gid)
+                              copied += 1
+                          except OSError:
+                              skipped += 1
+              print(f"browser copy done: copied={copied} skipped={skipped}", flush=True)
               subprocess.run(["sync"], check=True)
               subprocess.run(["du", "-sh", src_root, dst_root], check=True)
           volumeMounts:

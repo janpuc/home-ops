@@ -7,6 +7,4 @@ resources:
   - ./grafana.yaml
   - ./grafana-backup.yaml
   - ./pvc.yaml
-  - ./pvc-clean.yaml
-  - ./migrate-clean-job.yaml
   - ./servicemonitor.yaml

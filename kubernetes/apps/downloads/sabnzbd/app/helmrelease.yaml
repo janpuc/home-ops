@@ -83,7 +83,7 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: sabnzbd-ichor
+        existingClaim: sabnzbd
       media:
         type: nfs
         server: bigmouth.internal

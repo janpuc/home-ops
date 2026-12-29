@@ -200,13 +200,13 @@ spec:
                 port: http
     persistence:
       data:
-        existingClaim: karakeep-ichor
+        existingClaim: karakeep
         advancedMounts:
           karakeep:
             karakeep:
               - path: /data
       meilisearch:
-        existingClaim: karakeep-meilisearch-ichor
+        existingClaim: karakeep-meilisearch
         advancedMounts:
           meilisearch:
             meilisearch:

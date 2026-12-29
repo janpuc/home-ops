@@ -74,7 +74,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
     persistence:
       data:
-        existingClaim: "{{ .Release.Name }}-ichor"
+        existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /data
       tmp:

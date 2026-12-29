@@ -65,7 +65,7 @@ spec:
           volumes:
             - name: grafana-data
               persistentVolumeClaim:
-                claimName: grafana-pvc-ichor
+                claimName: grafana-pvc
   httpRoute:
     metadata:
       annotations:
