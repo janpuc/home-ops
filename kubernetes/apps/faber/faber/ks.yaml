@@ -21,7 +21,7 @@ spec:
       namespace: kopiur-system
     - name: ichor
       namespace: ichor-system
-    - name: onepassword-connect
+    - name: external-secrets-stores
       namespace: external-secrets
   # Ready only once HelmRelease faber is Ready, so faber-config (which dependsOn this)
   # never applies the CRs before the chart has installed their CRDs.

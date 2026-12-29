@@ -23,7 +23,7 @@ spec:
   components:
     - ../../../../components/kopiur/backup
   dependsOn:
-    - name: onepassword-connect
+    - name: external-secrets-stores
       namespace: external-secrets
     - name: pocket-id-operator
     - name: ichor

@@ -13,7 +13,7 @@ spec:
   dependsOn:
     - name: ichor
       namespace: ichor-system
-    - name: onepassword-connect
+    - name: external-secrets-stores
       namespace: external-secrets
   interval: 1h
   path: ./kubernetes/apps/media/posteryard/app
