@@ -9,6 +9,16 @@ spec:
     kind: OCIRepository
     name: gatus-sidecar
   interval: 59m
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: gatus-sidecar
+            patch: |
+              - op: replace
+                path: /spec/replicas
+                value: 0
   upgrade:
     remediation:
       retries: 3
