@@ -21,7 +21,6 @@ spec:
       APP: holyarrs
       KOPIUR_CAPACITY: 20Gi
       KOPIUR_COPYMETHOD: Direct
-      KOPIUR_PVC: holyarrs-ichor
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:

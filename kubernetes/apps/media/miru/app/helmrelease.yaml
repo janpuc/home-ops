@@ -4,6 +4,8 @@ apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: miru
+  annotations:
+    reconcile.fluxcd.io/requestedAt: "2026-12-29T22:33:00Z"
 spec:
   chartRef:
     kind: OCIRepository

@@ -136,7 +136,7 @@ spec:
             subPath: token
             readOnly: true
       config:
-        existingClaim: "{{ .Release.Name }}-ichor"
+        existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /config
       config-file:

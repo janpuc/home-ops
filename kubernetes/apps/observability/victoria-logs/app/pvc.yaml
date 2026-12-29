@@ -1,14 +1,14 @@
 ---
-# VictoriaLogs log store on ichor-local (1x local with RAW auto-bypass on
-# already-compressed log blocks and inline CRC32C/xxHash64 bitrot protection).
+# VictoriaLogs log store on ichor-slow-local (raw SATA block pool, 1x local with
+# RAW auto-bypass on already-compressed log blocks).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: victoria-logs-ichor
+  name: victoria-logs
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 50Gi
-  storageClassName: ichor-local
+  storageClassName: ichor-slow-local

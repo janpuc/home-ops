@@ -25,7 +25,7 @@ spec:
       fullnameOverride: victoria-logs
       persistentVolume:
         enabled: true
-        existingClaim: victoria-logs-ichor
+        existingClaim: victoria-logs
       resources:
         requests:
           cpu: 75m
