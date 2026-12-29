@@ -53,6 +53,15 @@ spec:
   runtime: llamacpp
   image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
   replicas: 1
+  podLabels:
+    llmkube.dev/gpu-spread: dense
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              llmkube.dev/gpu-spread: dense
+          topologyKey: kubernetes.io/hostname
   # Per-head symmetric Q8 KV cache in llama.blood: 8192 prefix + 1024 tail uses ~545 MiB KV
   # (~1665 MiB total with Q4_K_M weights), fitting inside the 1792Mi GTT claim on Vega 11.
   contextSize: 8192

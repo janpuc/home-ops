@@ -5,7 +5,7 @@
 # microbatched 3-GPU pipelined prefill, and zero-GTT Prompt Lookup Decoding.
 # Spread across all 3 GPUs via podAntiAffinity (no explicit hostname pins):
 #   stage 0 (coordinator): layers [0..12)  + token_embd  (2496Mi GTT, 1984 MiB L1 + 2816 MiB L2 RAM)
-#   stage 1 (worker-1):    layers [12..32)               (3840Mi GTT, 3456 MiB L1 + 4096 MiB L2 RAM)
+#   stage 1 (worker-1):    layers [12..32)               (2304Mi GTT, 1920 MiB L1 + 5632 MiB L2 RAM)
 #   stage 2 (worker-2):    layers [32..48) + lm_head     (3456Mi GTT, 2880 MiB L1 + 3584 MiB L2 RAM)
 # Zero NVMe expert paging during inference. Idle sleep releases all GTT and host RAM banks after 5m.
 apiVersion: resource.k8s.io/v1
@@ -34,7 +34,7 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage1-apu-v4
+  name: qwen3-30b-a3b-stage1-apu-v5
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -49,7 +49,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 3840Mi
+                gttMemory: 2304Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -200,7 +200,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v4
+          resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v5
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
@@ -250,9 +250,9 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "3456"
+            - "1920"
             - --expert-ram-mb
-            - "4096"
+            - "5632"
           ports:
             - name: fabric
               containerPort: 9000
@@ -283,7 +283,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 5Gi
+              memory: 7Gi
           volumeMounts:
             - name: models
               mountPath: /models
