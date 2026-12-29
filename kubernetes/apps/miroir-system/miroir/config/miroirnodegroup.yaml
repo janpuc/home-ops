@@ -13,6 +13,3 @@ spec:
       - name: fast
         lvmthin:
           device: /dev/disk/by-partlabel/r-miroir-fast
-      - name: slow
-        lvmthin:
-          device: /dev/disk/by-partlabel/r-miroir-slow
