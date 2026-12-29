@@ -40,11 +40,11 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayModel
 metadata:
-  name: local-qwen3-8b
+  name: local-qwen3-30b-a3b
 spec:
-  baseURL: http://qwen3-8b.ai.svc.cluster.local:8080/v1
+  baseURL: http://qwen3-30b-a3b.ai.svc.cluster.local:8080/v1
   match:
-    model: local/qwen3-8b
+    model: local/qwen3-30b-a3b
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
@@ -52,7 +52,7 @@ spec:
       sectionName: models
   policies:
     transformations:
-      - expression: '"qwen3-8b"'
+      - expression: '"qwen3-30b-a3b"'
         field: model
   provider: OpenAI
 ---
