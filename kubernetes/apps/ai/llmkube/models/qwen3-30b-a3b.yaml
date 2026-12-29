@@ -2,15 +2,15 @@
 # Distributed 3-node Qwen3-30B-A3B-Instruct-2507 (Q4_K_M, 48 layers, 128 experts, top-8)
 # running over the llama.blood v0.3.0 Blood+Vulkan GPU fabric with Strata-inspired GPU Expert LRU Hot-Cache.
 # Asymmetric layer split sized to each node's free GTT alongside existing GPU workloads:
-#   stage 0 (coordinator, k8s-0): layers [0..20)  + token_embd  (2944Mi GTT, 16Mi VRAM, 2176 MiB expert cache)
-#   stage 1 (worker-1,    k8s-2): layers [20..38)               (2496Mi GTT, 16Mi VRAM, 1920 MiB expert cache)
-#   stage 2 (worker-2,    k8s-1): layers [38..48) + lm_head     (1280Mi GTT, 16Mi VRAM,  640 MiB expert cache)
-# Combined GPU Expert Hot-Cache across the 3 mini-PCs: 4736 MiB (~1622 hot experts pinned in DEVICE_LOCAL GTT).
+#   stage 0 (coordinator, k8s-0): layers [0..16)  + token_embd  (2176Mi GTT, 16Mi VRAM, 1536 MiB expert cache)
+#   stage 1 (worker-1,    k8s-2): layers [16..32)               (2496Mi GTT, 16Mi VRAM, 1920 MiB expert cache)
+#   stage 2 (worker-2,    k8s-1): layers [32..48) + lm_head     (2112Mi GTT, 16Mi VRAM, 1408 MiB expert cache)
+# Combined GPU Expert Hot-Cache across the 3 mini-PCs: 4864 MiB (~1666 hot experts pinned in DEVICE_LOCAL GTT).
 # Cold experts stream on demand from ichor-local NVMe mmap via batched madvise(MADV_WILLNEED) + 16 MiB DMA ring.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage0-apu-v1
+  name: qwen3-30b-a3b-stage0-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -25,7 +25,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 2944Mi
+                gttMemory: 2176Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -56,7 +56,7 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage2-apu-v1
+  name: qwen3-30b-a3b-stage2-apu-v2
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -71,9 +71,9 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 1280Mi
+                gttMemory: 2112Mi
                 vramMemory: 16Mi
-                computeUnits: "2"
+                computeUnits: "3"
                 vcnSessions: "0"
 ---
 apiVersion: v1
@@ -227,9 +227,9 @@ spec:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
             - --layer-start
-            - "20"
+            - "16"
             - --layer-end
-            - "38"
+            - "32"
             - --host
             - 0.0.0.0
             - --port
@@ -316,7 +316,7 @@ spec:
         kubernetes.io/hostname: k8s-1
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v1
+          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v2
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
@@ -349,7 +349,7 @@ spec:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
             - --layer-start
-            - "38"
+            - "32"
             - --layer-end
             - "48"
             - --host
@@ -366,7 +366,7 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "640"
+            - "1408"
           ports:
             - name: fabric
               containerPort: 9000
@@ -440,7 +440,7 @@ spec:
         kubernetes.io/hostname: k8s-0
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v1
+          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v2
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
@@ -481,7 +481,7 @@ spec:
             - --layer-start
             - "0"
             - --layer-end
-            - "20"
+            - "16"
             - --peers
             - qwen3-30b-a3b-worker-1.ai.svc.cluster.local:9000,qwen3-30b-a3b-worker-2.ai.svc.cluster.local:9000
             - --host
@@ -496,7 +496,7 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "2176"
+            - "1536"
             - --sleep-idle-seconds
             - "300"
             - --alias
