@@ -1,0 +1,44 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grafana-restore-ichor
+  namespace: observability
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 0
+      containers:
+        - name: restore
+          image: alpine:3.21
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              apk add --no-cache rsync sqlite
+              rsync -a --delete --exclude='lost+found' --exclude='unified-search/bleve' --exclude='grafana.db*' /src/ /dst/
+              if [ -f /src/grafana.db ]; then
+                sqlite3 /src/grafana.db ".backup '/dst/grafana.db'"
+                sqlite3 /dst/grafana.db "PRAGMA integrity_check;"
+              fi
+              chown -R 1000:1000 /dst
+              sync
+              ls -la /dst
+          volumeMounts:
+            - name: src
+              mountPath: /src
+              readOnly: true
+            - name: dst
+              mountPath: /dst
+      volumes:
+        - name: src
+          persistentVolumeClaim:
+            claimName: grafana-pvc
+            readOnly: true
+        - name: dst
+          persistentVolumeClaim:
+            claimName: grafana-pvc-ichor
