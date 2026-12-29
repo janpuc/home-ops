@@ -32,21 +32,23 @@ kind: KubeAPIServerConfig
 certExtraSANs:
   - k8s.janpuc.com
 env:
-  GOGC: "50"
-  GOMEMLIMIT: "1900MiB"
+  GOGC: "20"
+  GOMEMLIMIT: "1050MiB"
 extraArgs:
+  default-watch-cache-size: "50"
   enable-aggregator-routing: "true"
   event-ttl: 30m
   feature-gates: HPAScaleToZero=true
   max-mutating-requests-inflight: "100"
   max-requests-inflight: "200"
+  watch-cache-sizes: "events#50,secrets#50,configmaps#50,replicasets.apps#50"
 image: registry.k8s.io/kube-apiserver:v1.37.3
 resources:
   requests:
     cpu: 200m
-    memory: 1Gi
+    memory: 768Mi
   limits:
-    memory: 2560Mi
+    memory: 1536Mi
 ---
 apiVersion: v1alpha1
 kind: KubeAuditPolicyConfig

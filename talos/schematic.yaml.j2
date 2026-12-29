@@ -6,11 +6,11 @@ customization:
     - ttm.pages_limit=2097152
     - ttm.page_pool_size=2097152
     - amdgpu.ppfeaturemask=0xffffffff
+    - transparent_hugepage=madvise
     - mitigations=off
   systemExtensions:
     officialExtensions:
       - siderolabs/amd-ucode
       - siderolabs/amdgpu
-      - siderolabs/drbd
       - siderolabs/gvisor
       - siderolabs/nfsrahead

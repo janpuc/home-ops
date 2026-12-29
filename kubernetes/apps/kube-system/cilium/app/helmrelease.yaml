@@ -21,7 +21,8 @@ spec:
       # ingress-policed pods (cilium/cilium#47913). onedr0p moved to veth too.
       datapathMode: veth
       masquerade: true
-      preallocateMaps: true
+      # Maps run at <12% pressure; dynamic allocation frees ~100 MiB/node of pinned kernel RAM.
+      preallocateMaps: false
     bpfClockProbe: true
     cgroup:
       autoMount:
@@ -31,7 +32,8 @@ spec:
       exclusive: false
     dashboards:
       enabled: true
-    enableIPv4BIGTCP: true
+    # 1 Gbps NICs (enp2s0f0) gain nothing from BIG TCP and it conflicts with WireGuard MTU.
+    enableIPv4BIGTCP: false
     endpointRoutes:
       enabled: true
     envoy:
@@ -39,6 +41,8 @@ spec:
     extraEnv:
       - name: GOGC
         value: "25"
+      - name: GOMEMLIMIT
+        value: 256MiB
     hubble:
       enabled: false
     ipam:
@@ -94,10 +98,10 @@ spec:
         trustCRDsExist: true
     resources:
       limits:
-        memory: 768Mi
+        memory: 512Mi
       requests:
         cpu: 150m
-        memory: 512Mi
+        memory: 256Mi
     rollOutCiliumPods: true
     routingMode: native
     securityContext:
