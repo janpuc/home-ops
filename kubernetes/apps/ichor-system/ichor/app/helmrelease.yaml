@@ -23,23 +23,16 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.4.9
-      digest: sha256:1a06cbe2a2f9580abdd94f36ea577a5cd5fe11f6a356df992efd2030e355f0ea
+      tag: v0.4.12
+      digest: sha256:82333be3cd06639905722f5ee25e80ec21ab67ea719836369d7704e69c07e48d
     encryption:
       enabled: true
     node:
-      poolPath: /var/lib/ichor/pool
-      poolMode: dir
+      poolPath: /dev/disk/by-partlabel/r-ichor-fast
+      poolMode: block
       extentKiB: 64
       segmentMiB: 64
       pools:
-        - name: default
-          poolPath: /var/lib/ichor/pool
-          poolMode: dir
-          extentKiB: 64
-          segmentMiB: 64
-          replPort: 7420
-          metricsPort: 9420
         - name: slow
           poolPath: /dev/disk/by-partlabel/r-miroir-slow
           poolMode: block
@@ -80,40 +73,8 @@ spec:
       defaultClass: ichor-fast-local
       fsType: ext4
       classes:
-        - name: ichor-local
-          replication: local
-          replicas: "1"
-          compression: "true"
-          reclaimPolicy: Delete
-          volumeBindingMode: WaitForFirstConsumer
-        - name: ichor-async
-          replication: async
-          replicas: "2"
-          compression: "true"
-          reclaimPolicy: Delete
-          volumeBindingMode: WaitForFirstConsumer
-        - name: ichor-sync
-          replication: sync
-          replicas: "2"
-          compression: "true"
-          reclaimPolicy: Delete
-          volumeBindingMode: WaitForFirstConsumer
-        - name: ichor-sync-3
-          replication: sync
-          replicas: "3"
-          quorumPolicy: auto-failover
-          compression: "true"
-          reclaimPolicy: Delete
-          volumeBindingMode: WaitForFirstConsumer
-        - name: ichor-encrypted
-          replication: sync
-          replicas: "2"
-          quorumPolicy: auto-failover
-          compression: "true"
-          encrypted: "true"
-          reclaimPolicy: Delete
-          volumeBindingMode: WaitForFirstConsumer
         - name: ichor-rwx
+          pool: fast
           replication: async
           replicas: "2"
           compression: "true"
