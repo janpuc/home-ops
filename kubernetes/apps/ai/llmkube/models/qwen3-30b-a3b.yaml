@@ -80,38 +80,38 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s0-nvme
+  name: qwen3-30b-a3b-k8s0-ichor
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: miroir-fast-local
+  storageClassName: ichor-slow-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s2-nvme
+  name: qwen3-30b-a3b-k8s2-ichor
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: miroir-fast-local
+  storageClassName: ichor-slow-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s1-nvme
+  name: qwen3-30b-a3b-k8s1-ichor
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: miroir-fast-local
+  storageClassName: ichor-slow-local
 ---
 apiVersion: v1
 kind: Service
@@ -295,7 +295,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s2-nvme
+            claimName: qwen3-30b-a3b-k8s2-ichor
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -424,7 +424,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s1-nvme
+            claimName: qwen3-30b-a3b-k8s1-ichor
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -573,4 +573,4 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s0-nvme
+            claimName: qwen3-30b-a3b-k8s0-ichor

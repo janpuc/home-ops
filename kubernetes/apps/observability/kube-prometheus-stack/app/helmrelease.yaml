@@ -47,7 +47,7 @@ spec:
         storage:
           volumeClaimTemplate:
             spec:
-              storageClassName: miroir-fast-local
+              storageClassName: ichor-slow-local
               resources:
                 requests:
                   storage: 1Gi
@@ -105,7 +105,7 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: miroir-fast-local
+              storageClassName: ichor-slow-local
               resources:
                 requests:
                   storage: 50Gi
