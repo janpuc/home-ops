@@ -1,0 +1,20 @@
+---
+# Canonical GitHub status token fetched once in flux-system via onepassword-infra;
+# all namespaces mirror it in-cluster via ClusterSecretStore/k8s-github-status-secret.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: github-status-token-canonical
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword-infra
+  target:
+    name: github-status-token-canonical
+    template:
+      data:
+        token: "{{ .FLUX_GITHUB_TOKEN }}"
+  dataFrom:
+    - extract:
+        key: flux

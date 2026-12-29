@@ -4,4 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./k8s-agentgateway-clients.yaml
+  - ./k8s-github-status-secret.yaml
   - ./k8s-kopiur-secret.yaml
+  - ./onepassword-apps.yaml
+  - ./onepassword-infra.yaml

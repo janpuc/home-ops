@@ -13,7 +13,16 @@ spec:
       name: k8s-agentgateway-clients
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
+      name: k8s-github-status-secret
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
       name: k8s-kopiur-secret
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      name: onepassword-apps
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      name: onepassword-infra
   healthCheckExprs:
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
