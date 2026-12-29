@@ -279,7 +279,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 6Gi
+              memory: 7Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -403,7 +403,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 5Gi
+              memory: 6Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -547,7 +547,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 5Gi
+              memory: 6Gi
           volumeMounts:
             - name: models
               mountPath: /models
