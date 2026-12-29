@@ -11,8 +11,8 @@ spec:
   dependsOn:
     - name: agentgateway-config
     - name: memini
-    - name: miroir-config
-      namespace: miroir-system
+    - name: ichor
+      namespace: ichor-system
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
