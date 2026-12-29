@@ -1,12 +1,13 @@
 ---
 # Distributed 3-node Qwen3-30B-A3B-Instruct-2507 (Q4_K_M, 48 layers, 128 experts, top-8)
-# running over the llama.blood v0.3.0 Blood+Vulkan GPU fabric with Strata-inspired GPU Expert LRU Hot-Cache.
-# Asymmetric layer split sized to each node's free GTT alongside existing GPU workloads:
-#   stage 0 (coordinator, k8s-0): layers [0..16)  + token_embd  (2176Mi GTT, 16Mi VRAM, 1536 MiB expert cache)
-#   stage 1 (worker-1,    k8s-2): layers [16..32)               (2496Mi GTT, 16Mi VRAM, 1920 MiB expert cache)
-#   stage 2 (worker-2,    k8s-1): layers [32..48) + lm_head     (2112Mi GTT, 16Mi VRAM, 1408 MiB expert cache)
-# Combined GPU Expert Hot-Cache across the 3 mini-PCs: 4864 MiB (~1666 hot experts pinned in DEVICE_LOCAL GTT).
-# Cold experts stream on demand from miroir-fast-local direct NVMe mmap via batched madvise(MADV_WILLNEED) + 16 MiB DMA ring.
+# running over llama.blood v0.4.0 Blood+Vulkan GPU fabric with 100% resident GPU-routed 1-CB
+# fused MoE megakernels (L1 DEVICE_LOCAL GTT + L2 zero-copy VK_EXT_external_memory_host RAM),
+# microbatched 3-GPU pipelined prefill, and zero-GTT Prompt Lookup Decoding.
+# Asymmetric layer split sized to each node's free GTT and host RAM:
+#   stage 0 (coordinator, k8s-0): layers [0..15)  + token_embd  (2176Mi GTT, 1536 MiB L1 + 4096 MiB L2 RAM)
+#   stage 1 (worker-1,    k8s-2): layers [15..33)               (2496Mi GTT, 1920 MiB L1 + 4608 MiB L2 RAM)
+#   stage 2 (worker-2,    k8s-1): layers [33..48) + lm_head     (2112Mi GTT, 1408 MiB L1 + 4096 MiB L2 RAM)
+# Zero NVMe expert paging during inference. Idle sleep releases all GTT and host RAM banks after 5m.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
@@ -197,7 +198,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v1
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           command:
             - /bin/sh
             - -ec
@@ -222,14 +223,14 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
             - --layer-start
-            - "16"
+            - "15"
             - --layer-end
-            - "32"
+            - "33"
             - --host
             - 0.0.0.0
             - --port
@@ -245,6 +246,8 @@ spec:
             - --kv-q8
             - --expert-cache-mb
             - "1920"
+            - --expert-ram-mb
+            - "4608"
           ports:
             - name: fabric
               containerPort: 9000
@@ -275,7 +278,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 5Gi
+              memory: 6Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -319,7 +322,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v2
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           command:
             - /bin/sh
             - -ec
@@ -344,12 +347,12 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --worker
             - --layer-start
-            - "32"
+            - "33"
             - --layer-end
             - "48"
             - --host
@@ -367,6 +370,8 @@ spec:
             - --kv-q8
             - --expert-cache-mb
             - "1408"
+            - --expert-ram-mb
+            - "4096"
           ports:
             - name: fabric
               containerPort: 9000
@@ -397,7 +402,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 3584Mi
+              memory: 5Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -443,7 +448,7 @@ spec:
           resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v2
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           command:
             - /bin/sh
             - -ec
@@ -475,13 +480,13 @@ spec:
                 - ALL
       containers:
         - name: llama-server
-          image: ghcr.io/janpuc/llama.blood:v0.3.0@sha256:092175b3289ac6146836ac80c334d7d297c2d4811c62d4bde08b10064866540a
+          image: ghcr.io/janpuc/llama.blood:v0.4.0@sha256:b0c407bdde1fa87462d666a6a36001e10324b286a23d16e7f2c04e99f88c33b2
           args:
             - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
             - --layer-start
             - "0"
             - --layer-end
-            - "16"
+            - "15"
             - --peers
             - qwen3-30b-a3b-worker-1.ai.svc.cluster.local:9000,qwen3-30b-a3b-worker-2.ai.svc.cluster.local:9000
             - --host
@@ -497,6 +502,11 @@ spec:
             - --kv-q8
             - --expert-cache-mb
             - "1536"
+            - --expert-ram-mb
+            - "4096"
+            - --spec-pld
+            - --spec-pld-k
+            - "4"
             - --sleep-idle-seconds
             - "300"
             - --alias
