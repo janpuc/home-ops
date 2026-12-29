@@ -80,38 +80,38 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s0-ichor
+  name: qwen3-30b-a3b-k8s0-ichor-fast
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: ichor-slow-local
+  storageClassName: ichor-fast-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s2-ichor
+  name: qwen3-30b-a3b-k8s2-ichor-fast
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: ichor-slow-local
+  storageClassName: ichor-fast-local
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: qwen3-30b-a3b-k8s1-ichor
+  name: qwen3-30b-a3b-k8s1-ichor-fast
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
       storage: 24Gi
-  storageClassName: ichor-slow-local
+  storageClassName: ichor-fast-local
 ---
 apiVersion: v1
 kind: Service
@@ -295,7 +295,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s2-ichor
+            claimName: qwen3-30b-a3b-k8s2-ichor-fast
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -424,7 +424,7 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s1-ichor
+            claimName: qwen3-30b-a3b-k8s1-ichor-fast
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -573,4 +573,4 @@ spec:
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: qwen3-30b-a3b-k8s0-ichor
+            claimName: qwen3-30b-a3b-k8s0-ichor-fast
