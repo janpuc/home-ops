@@ -3,7 +3,8 @@ customization:
   extraKernelArgs:
     - amd_iommu=on
     - iommu=pt
-    - amdgpu.gttsize=4096
+    - ttm.pages_limit=2097152
+    - ttm.page_pool_size=2097152
     - amdgpu.ppfeaturemask=0xffffffff
     - mitigations=off
   systemExtensions:
