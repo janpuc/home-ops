@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: faber-migrate-clean-v2
+  name: faber-migrate-clean-v3
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
@@ -39,9 +39,6 @@ spec:
                       shutil.rmtree(dp)
                   else:
                       os.remove(dp)
-              st_root = os.stat(src_root)
-              os.chown(dst_root, st_root.st_uid, st_root.st_gid)
-              os.chmod(dst_root, st_root.st_mode & 0o7777)
               for entry in os.listdir(src_root):
                   if entry == "lost+found":
                       continue
@@ -50,37 +47,38 @@ spec:
                   if not os.path.lexists(sp):
                       continue
                   subprocess.run(["cp", "-a", sp, dp], check=True)
-              for root, _, files in os.walk(src_root):
-                  if root.startswith("/src/lost+found"):
+              # Hot-backup active SQLite DB faber-v2.db cleanly and fix 65532:65532 ownership
+              sf = os.path.join(src_root, "faber-v2.db")
+              df = os.path.join(dst_root, "faber-v2.db")
+              for suf in ("", "-wal", "-shm", "-journal"):
+                  if os.path.exists(df + suf):
+                      os.remove(df + suf)
+              sconn = sqlite3.connect(sf, timeout=30.0)
+              dconn = sqlite3.connect(df)
+              sconn.backup(dconn)
+              sconn.close()
+              chk = dconn.execute("PRAGMA integrity_check;").fetchone()[0]
+              dconn.close()
+              print(f"sqlite verify faber-v2.db: {chk}", flush=True)
+              assert chk == "ok", f"integrity check failed for faber-v2.db: {chk}"
+              # Fix ownership for faber (uid/gid 65532) across /dst
+              os.chown(dst_root, 65532, 65532)
+              os.chmod(dst_root, 0o755)
+              for root, dirs, files in os.walk(dst_root):
+                  if root.startswith("/dst/lost+found"):
                       continue
+                  for d in dirs:
+                      if d == "lost+found" and root == dst_root:
+                          continue
+                      os.chown(os.path.join(root, d), 65532, 65532)
                   for fn in files:
-                      if not fn.endswith((".db", ".sqlite", ".sqlite3")):
-                          continue
-                      sf = os.path.join(root, fn)
-                      if not os.path.isfile(sf) or os.path.islink(sf):
-                          continue
-                      with open(sf, "rb") as fh:
-                          if fh.read(16) != b"SQLite format 3\x00":
-                              continue
-                      rel = os.path.relpath(sf, src_root)
-                      df = os.path.join(dst_root, rel)
-                      print(f"backing up {rel}", flush=True)
-                      os.makedirs(os.path.dirname(df), exist_ok=True)
-                      for suf in ("", "-wal", "-shm", "-journal"):
-                          if os.path.exists(df + suf):
-                              os.remove(df + suf)
-                      sconn = sqlite3.connect(sf, timeout=30.0)
-                      dconn = sqlite3.connect(df)
-                      sconn.backup(dconn)
-                      sconn.close()
-                      chk = dconn.execute("PRAGMA integrity_check;").fetchone()[0]
-                      dconn.close()
-                      print(f"sqlite verify {rel}: {chk}", flush=True)
-                      assert chk == "ok", f"integrity check failed for {rel}: {chk}"
-                      st = os.stat(sf)
-                      os.chown(df, st.st_uid, st.st_gid)
-                      os.chmod(df, st.st_mode & 0o7777)
+                      p = os.path.join(root, fn)
+                      if not os.path.islink(p):
+                          os.chown(p, 65532, 65532)
+                          if fn.endswith(".db"):
+                              os.chmod(p, 0o644)
               subprocess.run(["sync"], check=True)
+              subprocess.run(["ls", "-la", dst_root], check=True)
               subprocess.run(["du", "-sh", src_root, dst_root], check=True)
           volumeMounts:
             - name: src
