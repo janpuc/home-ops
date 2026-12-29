@@ -36,17 +36,21 @@ spec:
   modelCache:
     claimName: bge-embedding-m3-model-cache-ichor
   runtime: llamacpp
-  image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
+  image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
   replicas: 1
   podLabels:
     llmkube.dev/gpu-spread: dense
+  podAnnotations:
+    apu.amd.com/sleep-url: http://bge-embedding-m3.ai.svc.cluster.local:8080/sleep
   affinity:
     podAntiAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        - labelSelector:
-            matchLabels:
-              llmkube.dev/gpu-spread: dense
-          topologyKey: kubernetes.io/hostname
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                llmkube.dev/gpu-spread: dense
+            topologyKey: kubernetes.io/hostname
   contextSize: 8192
   parallelSlots: 2
   # An embedding input must fit in one ubatch, and the non-causal attention
