@@ -19,29 +19,12 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
-  postRenderers:
-    - kustomize:
-        patches:
-          # Avoid false-positive IchorReplicaDrift from Prometheus scrape-time
-          # skew across nodes on actively written volumes (e.g. grafana-pvc-ichor).
-          # Comparing min_over_time vs max_over_time over 2m requires non-overlapping
-          # replica windows, catching any real >=64 KiB persistent drift while
-          # ignoring lockstep writes scraped seconds apart.
-          - target:
-              group: monitoring.coreos.com
-              version: v1
-              kind: PrometheusRule
-              name: ichor
-            patch: |-
-              - op: replace
-                path: /spec/groups/0/rules/6/expr
-                value: (max by (volume) (min_over_time(ichor_volume_logical_bytes[2m])) - min by (volume) (max_over_time(ichor_volume_logical_bytes[2m]))) > 0
   values:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.4.6
-      digest: sha256:bd5e0421deae4f68041a5225189032fb65fcf0e64214f26afcddcfef4b2fb820
+      tag: v0.4.7
+      digest: sha256:39d667826aa7f842f606ea347017c6fc0b32c0c7033aef7e24aa8a001ccb181f
     encryption:
       enabled: true
     node:
