@@ -10,6 +10,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.4.9
-    digest: sha256:c0169b0ecbe05b237b1e1a18ef00dba773aac03898f0281d082268ce9ea12884
+    tag: 0.4.10
+    digest: sha256:610cb9b568669094a6ce08549f0d9a6823de308abc922c978343a2627af5ca2e
   url: oci://ghcr.io/janpuc/charts/ichor
