@@ -9,6 +9,8 @@ spec:
     - ../../../../components/kopiur/backup
   dependsOn:
     - name: agentgateway-config
+    - name: ichor
+      namespace: ichor-system
     - name: kopiur
       namespace: kopiur-system
   interval: 1h

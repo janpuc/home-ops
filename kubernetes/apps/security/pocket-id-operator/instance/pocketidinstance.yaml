@@ -93,7 +93,7 @@ spec:
       - id.janpuc.com
   persistence:
     enabled: true
-    existingClaim: *app
+    existingClaim: pocket-id-ichor
     # The root filesystem is read-only, so geoip.dbPath needs a writable /tmp.
     # Disk-backed on purpose: tmpfs would count the ~60 MB database (twice,
     # mid-refresh) against the 96Mi memory limit.

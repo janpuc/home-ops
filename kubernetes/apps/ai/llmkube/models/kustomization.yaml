@@ -10,4 +10,3 @@ resources:
   - ./model-cache-pvc.yaml
   - ./servicemonitor.yaml
   - ./pvc-ichor.yaml
-  - ./migrate-ichor-jobs.yaml

@@ -8,6 +8,8 @@ spec:
   components:
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   interval: 1h

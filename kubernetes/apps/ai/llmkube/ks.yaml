@@ -39,6 +39,8 @@ spec:
   dependsOn:
     - name: llmkube
       namespace: ai
+    - name: ichor
+      namespace: ichor-system
     - name: amd-apu-dra-driver
       namespace: kube-system
   interval: 1h

@@ -49,7 +49,7 @@ metadata:
 spec:
   modelRef: qwen3-1-7b
   modelCache:
-    claimName: qwen3-1-7b-model-cache-replicated
+    claimName: qwen3-1-7b-model-cache-ichor
   runtime: llamacpp
   image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
   replicas: 1

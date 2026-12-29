@@ -31,7 +31,7 @@ spec:
   # the API server's etcd requests the same way it did on k8s-0. The fast pool
   # is the NVMe disk.
   modelCache:
-    claimName: bge-reranker-v2-m3-model-cache-replicated
+    claimName: bge-reranker-v2-m3-model-cache-ichor
   runtime: llamacpp
   image: ghcr.io/janpuc/llama.blood:v0.4.1@sha256:4242b52bbb7a2f188b48f9ce076b08c8e1a3e007bffdbf094c291c7f440e412e
   replicas: 1
