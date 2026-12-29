@@ -1,0 +1,63 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: plex-sync-db
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 1
+  template:
+    metadata:
+      annotations:
+        descheduler.alpha.kubernetes.io/evict: "false"
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: k8s-1
+      containers:
+        - name: sync-db
+          image: alpine:3.21
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          command:
+            - sh
+            - -ec
+            - |
+              apk add --no-cache sqlite coreutils >/dev/null
+              find /src -type f \( -name '*.db' -o -name '*.sqlite' -o -name '*.sqlite3' \) | while read -r f; do
+                if head -c 15 "$f" 2>/dev/null | grep -qx 'SQLite format 3'; then
+                  rel="${f#/src/}"
+                  dst="/dst/$rel"
+                  mkdir -p "$(dirname "$dst")"
+                  rm -f "${dst}" "${dst}-wal" "${dst}-shm"
+                  sqlite3 -readonly "$f" ".timeout 30000" ".backup '$dst'"
+                  chk=$(sqlite3 "$dst" "PRAGMA quick_check;" 2>&1 || true)
+                  echo "sqlite backup $rel: $chk"
+                  if ! echo "$chk" | grep -qE '^ok$|unknown tokenizer'; then
+                    echo "UNEXPECTED SQLITE ERROR on $rel: $chk"
+                    exit 1
+                  fi
+                  chown --reference="$f" "$dst"
+                  chmod --reference="$f" "$dst"
+                fi
+              done
+              echo "ALL PLEX SQLITE DBS BACKED UP CLEANLY"
+          volumeMounts:
+            - name: src
+              mountPath: /src
+              readOnly: true
+            - name: dst
+              mountPath: /dst
+      volumes:
+        - name: src
+          persistentVolumeClaim:
+            claimName: plex
+        - name: dst
+          persistentVolumeClaim:
+            claimName: plex-ichor
