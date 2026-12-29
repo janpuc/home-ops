@@ -33,14 +33,3 @@ spec:
     name: grafana-pvc
   schedule:
     cron: H */2 * * *
----
-# One-shot backup after recreating grafana-pvc-ichor on a clean volume.
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kopiur.home-operations.com/snapshot_v1alpha1.json
-apiVersion: kopiur.home-operations.com/v1alpha1
-kind: Snapshot
-metadata:
-  name: grafana-pvc-recovery-20261229
-spec:
-  policyRef:
-    name: grafana-pvc
-  deletionPolicy: Retain

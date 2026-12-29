@@ -119,4 +119,4 @@ spec:
               cycles, so the schedule is wedged, not idle. A stalled policy is
               silent until the day it is needed, and it removes the only recovery
               path from a PVC wipe. Check the Snapshot CRs for StagingTimedOut
-              and the miroir agents for frozen DRBD devices.
+              and the ichor engines for stalled volumes.

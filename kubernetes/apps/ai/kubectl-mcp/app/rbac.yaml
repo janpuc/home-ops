@@ -73,11 +73,11 @@ rules:
       - gateway.envoyproxy.io
       - gateway.networking.k8s.io
       - helm.toolkit.fluxcd.io
+      - ichor.janpuc.com
       - inference.llmkube.dev
       - kopiur.janpuc.com
       - kustomize.toolkit.fluxcd.io
       - metrics.k8s.io
-      - miroir.janpuc.com
       - monitoring.coreos.com
       - networking.k8s.io
       - notification.toolkit.fluxcd.io

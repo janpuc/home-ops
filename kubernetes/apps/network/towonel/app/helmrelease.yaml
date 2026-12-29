@@ -26,6 +26,28 @@ spec:
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: veranda.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
+        - hostname: id.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: hass.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: home-assistant.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: karakeep.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: kavita.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: comics.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: status.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: gatus-sidecar.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: kromgo.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: flux-webhook.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
+        - hostname: faber-webhook.janpuc.com
+          origin: envoy-external.network.svc.cluster.local:443
     controllers:
       main:
         replicas: 2
