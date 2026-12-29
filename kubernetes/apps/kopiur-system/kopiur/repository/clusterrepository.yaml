@@ -39,13 +39,13 @@ spec:
       contentCacheSizeMb: 512
       metadataCacheSizeMb: 1024
       mode: Ephemeral
-      storageClassName: miroir-fast-local
+      storageClassName: ichor-local
     podSecurityContext:
       fsGroup: 1000
       fsGroupChangePolicy: OnRootMismatch
     scratch:
       capacity: 60Gi
-      storageClassName: miroir-fast-local
+      storageClassName: ichor-local
     securityContext:
       runAsUser: 1000
       runAsGroup: 1000
