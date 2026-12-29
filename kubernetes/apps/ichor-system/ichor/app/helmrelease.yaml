@@ -73,7 +73,7 @@ spec:
       defaultClass: ichor-fast-local
       fsType: ext4
       classes:
-        - name: ichor-rwx
+        - name: ichor-fast-rwx
           pool: fast
           replication: async
           replicas: "2"
