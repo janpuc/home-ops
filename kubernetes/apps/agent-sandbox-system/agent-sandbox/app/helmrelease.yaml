@@ -43,14 +43,3 @@ spec:
         memory: 64Mi
       limits:
         memory: 256Mi
-    # k8s-0 has 99% of its memory requested, so stay on k8s-1 and k8s-2.
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: In
-                  values:
-                    - k8s-1
-                    - k8s-2

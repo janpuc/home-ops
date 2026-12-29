@@ -172,17 +172,6 @@ spec:
           verbs:
             - get
             - list
-    # Pin faber off k8s-0 (95% of memory requested) onto k8s-1 and k8s-2.
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: In
-                  values:
-                    - k8s-1
-                    - k8s-2
     # The namespace default deny stays in sandbox-namespace-default-deny.yaml.
     networkPolicy:
       enabled: true
@@ -240,16 +229,6 @@ spec:
         tag: main
         digest: sha256:39bb2813f9adb6d0626e75b14191558c2569ccfc37c777479cabe9b44a04def0
         pullPolicy: Always
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - k8s-1
-                      - k8s-2
       httpRoute:
         enabled: true
         annotations:
@@ -271,18 +250,8 @@ spec:
       image:
         tag: v2.5.0
         digest: sha256:ecfcd3cac96867426b1b88fa85699298067395fb819c6068e3c35237d94f446b
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - k8s-1
-                      - k8s-2
       # gitops variant for the pr-change-reviewer Playbook: flate, kubeconform and pluto, egress [].
-      # It inherits the sandbox runtimeClass, affinity (off k8s-0), resources and the 0 replica warm pool.
+      # It inherits the sandbox runtimeClass, resources and the 0 replica warm pool.
       variants:
         gitops:
           enabled: true
