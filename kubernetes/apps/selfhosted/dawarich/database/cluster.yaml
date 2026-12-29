@@ -19,7 +19,7 @@ spec:
     podAntiAffinityType: required
   storage:
     size: 10Gi
-    storageClass: miroir-fast-local
+    storageClass: ichor-local
   resources:
     requests:
       cpu: 50m

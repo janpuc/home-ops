@@ -28,8 +28,6 @@ spec:
     - name: pocket-id-operator
     - name: ichor
       namespace: ichor-system
-    - name: miroir-config
-      namespace: miroir-system
     - name: kopiur
       namespace: kopiur-system
   interval: 1h

@@ -12,8 +12,6 @@ spec:
       namespace: security
     - name: ichor
       namespace: ichor-system
-    - name: miroir-config
-      namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/selfhosted/mealie/app
   postBuild:

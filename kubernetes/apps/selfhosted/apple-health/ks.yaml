@@ -15,8 +15,6 @@ spec:
       namespace: kopiur-system
     - name: ichor
       namespace: ichor-system
-    - name: miroir-config
-      namespace: miroir-system
   interval: 1h
   path: ./kubernetes/apps/selfhosted/apple-health/app
   postBuild:

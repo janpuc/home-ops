@@ -11,8 +11,8 @@ spec:
   dependsOn:
     - name: cloudnative-pg
       namespace: cnpg-system
-    - name: miroir-config
-      namespace: miroir-system
+    - name: ichor
+      namespace: ichor-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
@@ -51,8 +51,6 @@ spec:
       namespace: database
     - name: pocket-id-instance
       namespace: security
-    - name: miroir-config
-      namespace: miroir-system
     - name: ichor
       namespace: ichor-system
   healthCheckExprs:
@@ -90,8 +88,8 @@ spec:
     - name: immich-database
     - name: kopiur
       namespace: kopiur-system
-    - name: miroir-config
-      namespace: miroir-system
+    - name: ichor
+      namespace: ichor-system
   interval: 1h
   path: ./kubernetes/apps/selfhosted/immich/backup
   postBuild:
