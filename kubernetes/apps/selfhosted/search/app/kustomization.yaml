@@ -6,3 +6,5 @@ resources:
   - ./externalsecret.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+  - ./pvc-ichor.yaml
+  - ./migrate-ichor-job.yaml

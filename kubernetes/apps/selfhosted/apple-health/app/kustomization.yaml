@@ -9,3 +9,5 @@ resources:
   - ./grafanadatasource.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
+  - ./pvc-ichor.yaml
+  - ./migrate-ichor-job.yaml

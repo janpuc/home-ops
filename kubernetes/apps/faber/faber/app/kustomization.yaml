@@ -9,3 +9,5 @@ resources:
   - ./kopiur-mover-networkpolicy.yaml
   - ./externalsecret.yaml
   - ./eval-ro.yaml
+  - ./pvc-ichor.yaml
+  - ./migrate-ichor-job.yaml

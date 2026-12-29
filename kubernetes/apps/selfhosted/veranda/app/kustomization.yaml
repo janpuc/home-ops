@@ -10,3 +10,5 @@ resources:
   - ./httproute-redirect.yaml
   - ./ocirepository.yaml
   - ./pocketidoidcclient.yaml
+  - ./pvc-ichor.yaml
+  - ./migrate-ichor-job.yaml
