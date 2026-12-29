@@ -106,7 +106,9 @@ spec:
                 cpu: 10m
                 memory: 96Mi
               limits:
-                memory: 160Mi
+                # Gluetun v3.41.3 spikes up to ~570 MiB briefly while downloading
+                # and parsing DNS blocklists at boot before GC drops it to ~30 MiB.
+                memory: 640Mi
             securityContext:
               allowPrivilegeEscalation: true
               readOnlyRootFilesystem: false

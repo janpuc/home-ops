@@ -216,21 +216,17 @@ spec:
                   summary: "node_exporter drm collector stopped reporting"
                   description: "Re-apply node-exporter extraArgs in kube-prometheus-stack HelmRelease."
               - alert: AmdGttCapMismatch
-                expr: |
-                  node_drm_memory_gtt_size_bytes != 2147483648
-                  and node_drm_memory_gtt_size_bytes != 3221225472
+                expr: node_drm_memory_gtt_size_bytes != 8589934592
                 for: 10m
                 labels: { severity: warning }
                 annotations:
-                  summary: "GTT cap on {{ $labels.instance }} doesn't match any configured value"
+                  summary: "GTT cap on {{ $labels.instance }} doesn't match configured 8 GiB"
                   description: |
                     node_drm_memory_gtt_size_bytes = {{ $value | humanize1024 }}B
-                    on {{ $labels.instance }}, which is neither the media
-                    cap (2 GiB) nor the AI cap (3 GiB). The node has likely
-                    not been rebooted since the gttsize= module option was
-                    added to its Talos config, or Talos did not honour the
-                    option. Reboot the node to pick up the new module
-                    parameters.
+                    on {{ $labels.instance }}, which does not match the configured
+                    8 GiB TTM aperture (ttm.pages_limit=2097152 in
+                    talos/schematic.yaml.j2). Reboot the node to pick up the
+                    updated Talos kernel parameters.
       hpa-rules:
         groups:
           - name: hpa
