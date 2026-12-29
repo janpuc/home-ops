@@ -9,3 +9,5 @@ resources:
   - ./qwen3-30b-a3b.yaml
   - ./servicemonitor.yaml
   - ./pvc-ichor.yaml
+  - ./pvc.yaml
+  - ./migrate-clean-job.yaml

@@ -31,7 +31,7 @@ spec:
     podAntiAffinityType: required
   storage:
     size: 10Gi
-    storageClass: ichor-local
+    storageClass: ichor-fast-local
   resources:
     requests:
       cpu: 50m

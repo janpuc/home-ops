@@ -7,6 +7,8 @@ resources:
   - ./ocirepository.yaml
   - ./pocketidoidcclient.yaml
   - ./pvc.yaml
+  - ./pvc-clean.yaml
+  - ./migrate-clean-job.yaml
   - ./resourceclaimtemplate.yaml
 # Immich's job queue (BullMQ) and Sidekiq run Lua scripts that touch keys they
 # do not declare, which Dragonfly refuses by default. The patch lives here, not

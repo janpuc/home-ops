@@ -53,8 +53,7 @@ spec:
         - key: config.yaml
           path: config.yaml
     persistence:
-      enabled: true
-      existingClaim: gatus-sidecar-data
+      enabled: false
     resources:
       requests:
         cpu: 10m
