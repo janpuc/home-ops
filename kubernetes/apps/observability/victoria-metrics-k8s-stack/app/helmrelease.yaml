@@ -55,13 +55,14 @@ spec:
         retentionPeriod: "14d"
         replicaCount: 1
         extraArgs:
-          memory.allowedBytes: "256MiB"
+          memory.allowedBytes: "384MiB"
+          search.maxConcurrentRequests: "8"
         resources:
           requests:
             cpu: 50m
-            memory: 256Mi
+            memory: 384Mi
           limits:
-            memory: 640Mi
+            memory: 1Gi
         storage:
           storageClassName: ichor-slow-local
           accessModes:
