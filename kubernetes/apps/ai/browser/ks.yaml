@@ -8,6 +8,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: ichor
+      namespace: ichor-system
   interval: 1h
   path: ./kubernetes/apps/ai/browser/app
   prune: true

@@ -149,7 +149,7 @@ spec:
                 port: 3000
     persistence:
       config:
-        existingClaim: browser-config
+        existingClaim: browser-config-ichor
         advancedMounts:
           browser:
             clean-locks:
