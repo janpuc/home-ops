@@ -492,7 +492,7 @@ spec:
                 main()
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
         advancedMounts:
           soulsync:
             app:

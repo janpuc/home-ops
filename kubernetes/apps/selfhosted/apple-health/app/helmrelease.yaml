@@ -154,7 +154,7 @@ spec:
                 port: *port
     persistence:
       storage:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
         advancedMounts:
           victoria-metrics:
             app:

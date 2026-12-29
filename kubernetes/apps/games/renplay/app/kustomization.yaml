@@ -7,4 +7,3 @@ resources:
   - ./ocirepository.yaml
   - ./pocketidoidcclient.yaml
   - ./pvc-ichor.yaml
-  - ./migrate-ichor-job.yaml

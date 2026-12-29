@@ -10,6 +10,8 @@ spec:
   dependsOn:
     - name: pocket-id-instance
       namespace: security
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   interval: 1h
@@ -20,6 +22,7 @@ spec:
       HTTP_PORT: "9000"
       KOPIUR_CAPACITY: 20Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

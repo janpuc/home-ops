@@ -19,6 +19,8 @@ spec:
       namespace: kube-system
     - name: kopiur
       namespace: kopiur-system
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
     - name: onepassword-connect

@@ -9,6 +9,8 @@ spec:
     - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
   dependsOn:
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   interval: 1h
@@ -18,6 +20,7 @@ spec:
       APP: openspoolman
       KOPIUR_CAPACITY: 5Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

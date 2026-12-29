@@ -10,6 +10,8 @@ spec:
   dependsOn:
     - name: agentgateway-config
       namespace: ai
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
     - name: pocket-id-instance
@@ -21,6 +23,7 @@ spec:
       APP: veranda
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository

@@ -147,7 +147,7 @@ spec:
             sectionName: https
     persistence:
       data:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: "{{ .Release.Name }}-ichor"
         globalMounts:
           - path: /var/app/storage
             subPath: storage

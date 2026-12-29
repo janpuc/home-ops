@@ -11,7 +11,6 @@ resources:
 # do not declare, which Dragonfly refuses by default. The patch lives here, not
 # in the Flux Kustomization: cluster-apps replaces every child's spec.patches.
   - ./pvc-ichor.yaml
-  - ./migrate-ichor-job.yaml
 patches:
   - target:
       group: dragonflydb.io

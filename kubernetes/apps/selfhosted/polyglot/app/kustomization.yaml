@@ -11,4 +11,3 @@ resources:
   - ./pocketidoidcclient.yaml
   - ./speech.yaml
   - ./pvc-ichor.yaml
-  - ./migrate-ichor-job.yaml

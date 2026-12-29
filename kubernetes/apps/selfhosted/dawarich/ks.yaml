@@ -52,6 +52,8 @@ spec:
       namespace: kopiur-system
     - name: pocket-id-instance
       namespace: security
+    - name: ichor
+      namespace: ichor-system
     - name: miroir-config
       namespace: miroir-system
   healthCheckExprs:
@@ -66,6 +68,7 @@ spec:
       APP: *app
       KOPIUR_CAPACITY: 10Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:
     kind: GitRepository
