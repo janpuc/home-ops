@@ -32,7 +32,6 @@ spec:
       root_url: https://grafana.janpuc.com
   deployment:
     spec:
-      replicas: 0
       strategy:
         type: Recreate
       template:

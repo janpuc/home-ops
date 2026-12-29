@@ -7,5 +7,4 @@ resources:
   - ./grafana.yaml
   - ./grafana-backup.yaml
   - ./pvc.yaml
-  - ./restore-ichor-job.yaml
   - ./servicemonitor.yaml
