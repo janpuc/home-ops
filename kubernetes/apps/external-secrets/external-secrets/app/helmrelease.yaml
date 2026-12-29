@@ -14,8 +14,9 @@ spec:
     extraEnv:
       - name: GOGC
         value: "25"
+      # 1Password Go SDK runs a wazero WASM crypto core (~120-200 MiB during compile/init).
       - name: GOMEMLIMIT
-        value: 80MiB
+        value: 300MiB
     serviceMonitor:
       enabled: true
     grafanaDashboard:
@@ -52,6 +53,6 @@ spec:
     resources:
       requests:
         cpu: 10m
-        memory: 64Mi
+        memory: 128Mi
       limits:
-        memory: 96Mi
+        memory: 384Mi
