@@ -2,13 +2,16 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: plex-migrate-ichor
+  name: plex-migrate-ichor-2
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled
 spec:
   ttlSecondsAfterFinished: 600
   backoffLimit: 2
   template:
+    metadata:
+      annotations:
+        descheduler.alpha.kubernetes.io/evict: "false"
     spec:
       restartPolicy: Never
       nodeSelector:
@@ -16,6 +19,12 @@ spec:
       containers:
         - name: migrate
           image: alpine:3.21
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
           command:
             - sh
             - -ec
