@@ -48,7 +48,7 @@ spec:
       criticalRAMMiB: 768
       psiThreshold: 15.0
       vcnGTTRatio: 0.85
-      leaseBudgetMiB: 3968
+      leaseBudgetMiB: 7936
       webhook:
         enabled: true
         failurePolicy: Ignore
