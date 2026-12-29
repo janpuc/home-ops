@@ -5,3 +5,5 @@ kind: Kustomization
 resources:
   - ./cronjob.yaml
   - ./pvc-ichor.yaml
+  - ./pvc.yaml
+  - ./migrate-clean-job.yaml
