@@ -9,3 +9,4 @@ resources:
   - ./pvc.yaml
   - ./pocketidoidcclient.yaml
   - ./securitypolicy.yaml
+  - ./networkpolicy.yaml
