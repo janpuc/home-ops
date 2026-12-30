@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: plex-curator
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  dependsOn:
+    - name: ichor
+      namespace: ichor-system
+    - name: holyarrs
+      namespace: media
+    - name: plex
+      namespace: media
+  interval: 1h
+  path: ./kubernetes/apps/media/plex-curator/app
+  postBuild:
+    substitute:
+      APP: plex-curator
+      KOPIUR_CAPACITY: 1Gi
+      KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: plex-curator-state
+      KOPIUR_SNAPSHOTCLASS: ichor-snapshot
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: media
+  wait: false

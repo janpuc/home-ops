@@ -1,0 +1,729 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plex-curator-script
+data:
+  curator.mjs: |
+    #!/usr/bin/env node
+    import fs from "node:fs";
+    import path from "node:path";
+
+    const MODE = (process.env.MODE || "sync").toLowerCase(); // "sync" | "curate"
+    const DRY_RUN = process.env.DRY_RUN === "1";
+
+    const HOLYARRS_URL = process.env.HOLYARRS_URL || "http://holyarrs.media.svc.cluster.local:6262";
+    const HOLYARRS_HOST = process.env.HOLYARRS_HOST || "holyarrs.janpuc.com";
+    const HOLYARRS_API_KEY = process.env.HOLYARRS_API_KEY || "";
+
+    const PLEX_URL = process.env.PLEX_URL || "http://plex.media.svc.cluster.local:32400";
+    const PLEX_TOKEN = process.env.PLEX_TOKEN || "";
+
+    const LLM_URL = process.env.LLM_URL || "http://agentgateway.ai.svc.cluster.local:8080/v1";
+    const LLM_API_KEY = process.env.LLM_API_KEY || "";
+    const LLM_MODELS = (process.env.LLM_MODELS || "alibaba/qwen4-max,opencode-go/deepseek-v4.1-flash")
+      .split(",").map(s => s.trim()).filter(Boolean);
+
+    const STATE_DIR = process.env.STATE_DIR || "/state";
+    const STATE_FILE = path.join(STATE_DIR, "state.json");
+
+    // Rotating pool budgets (1.6 TiB soft target, 1.9 TiB hard ceiling)
+    const ROTATING_TAG = "rotating";
+    const SOFT_BYTES = Number(process.env.SOFT_GB || 1600) * 1024 ** 3;
+    const HARD_BYTES = Number(process.env.HARD_GB || 1900) * 1024 ** 3;
+    const MAX_MOVIES = Number(process.env.MAX_MOVIES || 60);
+    const MAX_SHOWS = Number(process.env.MAX_SHOWS || 18);
+    const ADD_MOVIES_PER_RUN = Number(process.env.ADD_MOVIES_PER_RUN || 12);
+    const ADD_SHOWS_PER_RUN = Number(process.env.ADD_SHOWS_PER_RUN || 4);
+    const LEAVING_SOON_DAYS = Number(process.env.LEAVING_SOON_DAYS || 21);
+    const EXPIRE_DAYS = Number(process.env.EXPIRE_DAYS || 28);
+    const WATCHED_MOVIE_GRACE_DAYS = Number(process.env.WATCHED_MOVIE_GRACE_DAYS || 14);
+    const COOLDOWN_DAYS = Number(process.env.COOLDOWN_DAYS || 180);
+
+    // HolyArrs folder & pick-rule IDs
+    const MOVIE_FOLDER_ID = 2;
+    const SHOW_FOLDER_ID = 1;
+    const RULE_WEB_1080P = 14;
+    const RULE_ANIME_SHOW = 15;
+    const RULE_ANIME_MOVIE = 24;
+
+    const DAY_MS = 86400_000;
+    const now = Date.now();
+    const log = (...a) => console.log(`[curator ${new Date().toISOString()}]`, ...a);
+
+    function loadState() {
+      try {
+        const raw = fs.readFileSync(STATE_FILE, "utf8");
+        const s = JSON.parse(raw);
+        return { items: {}, cooldown: {}, promoted: [], history: [], ...s };
+      } catch {
+        return { items: {}, cooldown: {}, promoted: [], history: [] };
+      }
+    }
+
+    function saveState(state) {
+      if (DRY_RUN) return;
+      fs.mkdirSync(STATE_DIR, { recursive: true });
+      const tmp = STATE_FILE + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
+      fs.renameSync(tmp, STATE_FILE);
+    }
+
+    async function fetchJson(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        signal: AbortSignal.timeout(opts.timeoutMs || 30000),
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch { data = { raw: text }; }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ${opts.method || "GET"} ${url}: ${text.slice(0, 300)}`);
+      }
+      return data;
+    }
+
+    async function ha(method, p, body) {
+      return fetchJson(`${HOLYARRS_URL}${p}`, {
+        method,
+        headers: {
+          "Host": HOLYARRS_HOST,
+          "X-Api-Key": HOLYARRS_API_KEY,
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    }
+
+    async function plex(method, p, base = PLEX_URL) {
+      const sep = p.includes("?") ? "&" : "?";
+      return fetchJson(`${base}${p}${sep}X-Plex-Token=${encodeURIComponent(PLEX_TOKEN)}`, {
+        method,
+        headers: { "Accept": "application/json" },
+      });
+    }
+
+    function extractIds(meta) {
+      const out = { tmdb: null, imdb: null, tvdb: null };
+      for (const g of meta.Guid || []) {
+        const id = String(g.id || "");
+        if (id.startsWith("tmdb://")) out.tmdb = id.slice(7);
+        else if (id.startsWith("imdb://")) out.imdb = id.slice(7);
+        else if (id.startsWith("tvdb://")) out.tvdb = id.slice(7);
+      }
+      return out;
+    }
+
+    function normTitle(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function keyFor(kind, tmdbId) {
+      return `${kind}:tmdb:${tmdbId}`;
+    }
+
+    async function getPlexContext() {
+      const root = (await plex("GET", "/")).MediaContainer;
+      const machineId = root.machineIdentifier;
+      const sections = (await plex("GET", "/library/sections")).MediaContainer.Directory || [];
+      const movieSec = sections.find(s => s.type === "movie")?.key || "1";
+      const showSec = sections.find(s => s.type === "show")?.key || "2";
+
+      const movies = (await plex("GET", `/library/sections/${movieSec}/all?includeGuids=1`)).MediaContainer.Metadata || [];
+      const shows = (await plex("GET", `/library/sections/${showSec}/all?includeGuids=1`)).MediaContainer.Metadata || [];
+
+      // Fetch Plex Watchlist from plex.tv
+      let watchlist = [];
+      try {
+        const wl = await plex("GET", "/library/sections/watchlist/all?includeGuids=1", "https://discover.provider.plex.tv");
+        watchlist = wl.MediaContainer?.Metadata || [];
+      } catch (e) {
+        log("WARN: could not fetch Plex Watchlist:", e.message);
+      }
+
+      // Fetch Keep collection members if user created a Keep collection
+      const keepKeys = new Set();
+      for (const sec of [movieSec, showSec]) {
+        const cols = (await plex("GET", `/library/sections/${sec}/collections`)).MediaContainer.Metadata || [];
+        for (const c of cols) {
+          if (/^keep$/i.test(String(c.title || "").trim())) {
+            const kids = (await plex("GET", `/library/collections/${c.ratingKey}/children`)).MediaContainer.Metadata || [];
+            for (const k of kids) keepKeys.add(String(k.ratingKey));
+          }
+        }
+      }
+
+      const wlTmdb = new Set();
+      const wlImdb = new Set();
+      const wlTitles = new Set();
+      for (const w of watchlist) {
+        const ids = extractIds(w);
+        if (ids.tmdb) wlTmdb.add(`${w.type === "show" ? "show" : "movie"}:${ids.tmdb}`);
+        if (ids.imdb) wlImdb.add(ids.imdb);
+        wlTitles.add(`${w.type === "show" ? "show" : "movie"}:${normTitle(w.title)}:${w.year || ""}`);
+      }
+
+      // Build fast lookup for Plex library items by kind+tmdb / imdb / title+year
+      const plexByTmdb = new Map();
+      const plexByImdb = new Map();
+      const plexByTitle = new Map();
+      for (const [kind, list] of [["movie", movies], ["show", shows]]) {
+        for (const item of list) {
+          const ids = extractIds(item);
+          const entry = {
+            kind,
+            ratingKey: String(item.ratingKey),
+            title: item.title,
+            year: item.year,
+            ids,
+            viewCount: Number(item.viewCount || 0),
+            viewOffset: Number(item.viewOffset || 0),
+            viewedLeafCount: Number(item.viewedLeafCount || 0),
+            leafCount: Number(item.leafCount || 0),
+            lastViewedAt: item.lastViewedAt ? Number(item.lastViewedAt) * 1000 : null,
+            userRating: Number(item.userRating || 0),
+            inKeep: keepKeys.has(String(item.ratingKey)),
+            genres: (item.Genre || []).map(g => g.tag),
+          };
+          if (ids.tmdb) plexByTmdb.set(`${kind}:${ids.tmdb}`, entry);
+          if (ids.imdb) plexByImdb.set(ids.imdb, entry);
+          plexByTitle.set(`${kind}:${normTitle(item.title)}:${item.year || ""}`, entry);
+        }
+      }
+
+      return {
+        machineId, movieSec, showSec, movies, shows, watchlist,
+        wlTmdb, wlImdb, wlTitles, plexByTmdb, plexByImdb, plexByTitle,
+      };
+    }
+
+    function matchPlexItem(t, px) {
+      const kind = t.kind === "show" ? "show" : "movie";
+      if (t.ids?.tmdb && px.plexByTmdb.has(`${kind}:${t.ids.tmdb}`)) return px.plexByTmdb.get(`${kind}:${t.ids.tmdb}`);
+      if (t.ids?.imdb && px.plexByImdb.has(t.ids.imdb)) return px.plexByImdb.get(t.ids.imdb);
+      return px.plexByTitle.get(`${kind}:${normTitle(t.name)}:${t.year || ""}`) || null;
+    }
+
+    function isWatchlisted(t, px) {
+      const kind = t.kind === "show" ? "show" : "movie";
+      if (t.ids?.tmdb && px.wlTmdb.has(`${kind}:${t.ids.tmdb}`)) return true;
+      if (t.ids?.imdb && px.wlImdb.has(t.ids.imdb)) return true;
+      return px.wlTitles.has(`${kind}:${normTitle(t.name)}:${t.year || ""}`);
+    }
+
+    async function promoteToPermanent(t, reason, state) {
+      log(`PROMOTE -> Permanent: [${t.kind}] ${t.name} (${t.year}) [reason: ${reason}]`);
+      if (!DRY_RUN) {
+        const newTags = (t.tags || []).filter(tag => tag !== ROTATING_TAG);
+        await ha("PUT", `/api/v1/titles/${t.id}`, { tags: newTags });
+        try { await ha("PUT", `/api/v1/titles/${t.id}/keep`, { keep: true }); } catch {}
+        if (t.kind === "show") {
+          try {
+            await ha("PUT", `/api/v1/titles/${t.id}`, {
+              keep_up_to_date: true,
+              new_seasons: "all",
+              season_choice: "all",
+            });
+            const detail = await ha("GET", `/api/v1/titles/${t.id}`);
+            for (const s of detail.show?.seasons || []) {
+              if (s.number > 0 && !s.keep_up_to_date) {
+                await ha("PUT", `/api/v1/titles/${t.id}/seasons/${s.number}`, { keep_up_to_date: true });
+              }
+            }
+            await ha("POST", `/api/v1/titles/${t.id}/search`, { choose: false });
+          } catch (e) {
+            log(`  warn enabling all seasons for ${t.name}: ${e.message}`);
+          }
+        }
+      }
+      const k = keyFor(t.kind, t.ids?.tmdb || t.id);
+      delete state.items[k];
+      state.promoted.push({ key: k, name: t.name, year: t.year, reason, at: new Date().toISOString() });
+      if (state.promoted.length > 200) state.promoted = state.promoted.slice(-200);
+    }
+
+    async function syncPlexCollection(px, secId, mediaType, colTitle, desiredRatingKeys) {
+      const cols = (await plex("GET", `/library/sections/${secId}/collections`)).MediaContainer.Metadata || [];
+      let col = cols.find(c => String(c.title || "") === colTitle);
+      const desired = [...new Set(desiredRatingKeys.map(String))];
+
+      if (desired.length === 0) {
+        if (col && !DRY_RUN) {
+          log(`Removing empty Plex collection "${colTitle}" in section ${secId}`);
+          try { await plex("DELETE", `/library/collections/${col.ratingKey}`); } catch {}
+        }
+        return;
+      }
+
+      if (!col) {
+        if (DRY_RUN) {
+          log(`[dry-run] Would create Plex collection "${colTitle}" in section ${secId} with ${desired.length} items`);
+          return;
+        }
+        const uri = `server://${px.machineId}/com.plexapp.plugins.library/library/metadata/${desired.join(",")}`;
+        const created = await plex(
+          "POST",
+          `/library/collections?type=${mediaType}&title=${encodeURIComponent(colTitle)}&smart=0&sectionId=${secId}&uri=${encodeURIComponent(uri)}`
+        );
+        col = created.MediaContainer?.Metadata?.[0];
+        if (col) {
+          log(`Created Plex collection "${colTitle}" (key=${col.ratingKey}) with ${desired.length} items`);
+          try {
+            await plex(
+              "POST",
+              `/hubs/sections/${secId}/manage?metadataItemId=${col.ratingKey}&promotedToRecommended=1&promotedToOwnHome=1&promotedToSharedHome=0`
+            );
+            log(`Pinned "${colTitle}" to Plex Home`);
+          } catch (e) {
+            log(`  note: hub pin skipped (${e.message})`);
+          }
+        }
+        return;
+      }
+
+      const currentKids = (await plex("GET", `/library/collections/${col.ratingKey}/children`)).MediaContainer.Metadata || [];
+      const currentSet = new Set(currentKids.map(k => String(k.ratingKey)));
+      const desiredSet = new Set(desired);
+
+      const toAdd = desired.filter(k => !currentSet.has(k));
+      const toRemove = [...currentSet].filter(k => !desiredSet.has(k));
+
+      if (!DRY_RUN) {
+        if (toAdd.length) {
+          const uri = `server://${px.machineId}/com.plexapp.plugins.library/library/metadata/${toAdd.join(",")}`;
+          await plex("PUT", `/library/collections/${col.ratingKey}/items?uri=${encodeURIComponent(uri)}`);
+        }
+        for (const rk of toRemove) {
+          await plex("DELETE", `/library/collections/${col.ratingKey}/items/${rk}`);
+        }
+      }
+      if (toAdd.length || toRemove.length) {
+        log(`Synced Plex collection "${colTitle}" (sec ${secId}): +${toAdd.length} / -${toRemove.length} (total ${desired.length})`);
+      }
+    }
+
+    async function callLLM(prompt) {
+      for (const model of LLM_MODELS) {
+        try {
+          const res = await fetchJson(`${LLM_URL}/chat/completions`, {
+            method: "POST",
+            timeoutMs: 90000,
+            headers: {
+              "Authorization": `Bearer ${LLM_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              model,
+              temperature: 0.5,
+              response_format: { type: "json_object" },
+              messages: [
+                {
+                  role: "system",
+                  content: "You are an expert film, TV, and anime curator for a personal Plex server. Always respond with valid JSON only. Never recommend titles already in the user's library or cooldown list. Never recommend unreleased titles. Avoid sequels unless the user already owns the previous film."
+                },
+                { role: "user", content: prompt },
+              ],
+            }),
+          });
+          const content = res.choices?.[0]?.message?.content || "";
+          const cleaned = content.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+          const parsed = JSON.parse(cleaned);
+          log(`LLM curation succeeded via model ${model}`);
+          return parsed;
+        } catch (e) {
+          log(`LLM model ${model} failed: ${e.message}`);
+        }
+      }
+      return null;
+    }
+
+    async function resolveTmdb(kind, name, year) {
+      // 1. Try HolyArrs online search (great for movies)
+      try {
+        const res = await ha("GET", `/api/v1/search?q=${encodeURIComponent(name)}&kind=${kind}`);
+        const list = res.more || res.results || res.items || [];
+        const target = normTitle(name);
+        const exact = list.find(x =>
+          normTitle(x.name || x.title) === target &&
+          (!year || !x.year || Math.abs(Number(x.year) - Number(year)) <= 1)
+        );
+        const pick = exact || list.find(x =>
+          normTitle(x.name || x.title).includes(target) &&
+          (!year || !x.year || Math.abs(Number(x.year) - Number(year)) <= 1)
+        );
+        if (pick?.tmdb_id) {
+          return {
+            tmdb_id: String(pick.tmdb_id),
+            name: pick.name || pick.title || name,
+            year: Number(pick.year || year || 0),
+            lang: pick.lang || pick.original_language || "en",
+            genres: pick.genres || [],
+          };
+        }
+      } catch {}
+
+      // 2. Fallback to Plex Discover (works reliably for movies, shows, and anime with exact TMDB/TVDB GUIDs)
+      try {
+        const st = kind === "show" ? "tv" : "movies";
+        const sr = await plex(
+          "GET",
+          `/library/search?query=${encodeURIComponent(name)}&searchProviders=discover&searchTypes=${st}&limit=5`,
+          "https://discover.provider.plex.tv"
+        );
+        const results = (sr.MediaContainer?.SearchResults || []).flatMap(r => r.SearchResult || []);
+        const target = normTitle(name);
+        const pick = results.find(r =>
+          normTitle(r.Metadata?.title) === target &&
+          (!year || !r.Metadata?.year || Math.abs(Number(r.Metadata.year) - Number(year)) <= 1)
+        ) || results.find(r =>
+          normTitle(r.Metadata?.title).includes(target) &&
+          (!year || !r.Metadata?.year || Math.abs(Number(r.Metadata.year) - Number(year)) <= 1)
+        );
+        if (pick?.Metadata?.ratingKey) {
+          const md = await plex(
+            "GET",
+            `/library/metadata/${pick.Metadata.ratingKey}`,
+            "https://discover.provider.plex.tv"
+          );
+          const m = md.MediaContainer?.Metadata?.[0];
+          const ids = extractIds(m || {});
+          if (ids.tmdb) {
+            return {
+              tmdb_id: String(ids.tmdb),
+              name: m.title || name,
+              year: Number(m.year || year || 0),
+              lang: m.originalLanguage || "en",
+              genres: (m.Genre || []).map(g => g.tag),
+            };
+          }
+        }
+      } catch {}
+      return null;
+    }
+
+    async function addRotatingTitle(cand, reason, state) {
+      const isAnime = (cand.genres || []).some(g => /^anime$/i.test(g)) ||
+        ((cand.lang === "ja") && (cand.genres || []).some(g => /anim/i.test(g)));
+      const isShow = cand.kind === "show";
+      const payload = {
+        id: `tmdb:${cand.tmdb_id}`,
+        kind: isShow ? "show" : "movie",
+        library_folder_id: isShow ? SHOW_FOLDER_ID : MOVIE_FOLDER_ID,
+        pick_rules_id: isShow ? (isAnime ? RULE_ANIME_SHOW : RULE_WEB_1080P) : (isAnime ? RULE_ANIME_MOVIE : RULE_WEB_1080P),
+        release_gate: "released",
+        keep_up_to_date: !isShow,
+        search_on_add: !isShow,
+      };
+
+      log(`ADD rotating [${cand.kind}${isAnime ? "/anime" : ""}]: ${cand.name} (${cand.year}) tmdb:${cand.tmdb_id} - ${reason}`);
+      if (DRY_RUN) return true;
+
+      try {
+        const created = await ha("POST", "/api/v1/titles", payload);
+        const tid = created.title?.id || created.id;
+        if (!tid) {
+          log(`  unexpected POST /titles response for ${cand.name}:`, JSON.stringify(created).slice(0, 200));
+          return false;
+        }
+        await ha("PUT", `/api/v1/titles/${tid}`, { tags: [ROTATING_TAG] });
+
+        if (isShow) {
+          // Only monitor & download Season 1 so rotating shows stay lean
+          await ha("PUT", `/api/v1/titles/${tid}/seasons/1`, { keep_up_to_date: true });
+          await ha("POST", `/api/v1/titles/${tid}/search`, { choose: false });
+        }
+
+        const k = keyFor(cand.kind, cand.tmdb_id);
+        state.items[k] = {
+          titleId: tid,
+          kind: cand.kind,
+          tmdbId: String(cand.tmdb_id),
+          name: cand.name,
+          year: cand.year,
+          reason,
+          addedAt: new Date().toISOString(),
+        };
+        return true;
+      } catch (e) {
+        log(`  failed to add ${cand.name} (tmdb:${cand.tmdb_id}): ${e.message}`);
+        return false;
+      }
+    }
+
+    async function deleteRotatingTitle(t, reason, state) {
+      log(`PRUNE rotating [${t.kind}]: ${t.name} (${t.year}) size=${(Number(t.size_bytes||0)/1024**3).toFixed(1)}GB [reason: ${reason}]`);
+      if (!DRY_RUN) {
+        await ha("POST", `/api/v1/titles/${t.id}/delete`, {
+          delete_files: true,
+          never_add: false,
+          apply: true,
+        });
+      }
+      const k = keyFor(t.kind, t.ids?.tmdb || t.id);
+      delete state.items[k];
+      state.cooldown[k] = {
+        name: t.name,
+        until: new Date(now + COOLDOWN_DAYS * DAY_MS).toISOString(),
+        reason,
+      };
+    }
+
+    async function main() {
+      log(`Starting plex-curator MODE=${MODE} DRY_RUN=${DRY_RUN}`);
+      const state = loadState();
+
+      // Prune expired cooldown entries
+      for (const [k, v] of Object.entries(state.cooldown)) {
+        if (new Date(v.until).getTime() < now) delete state.cooldown[k];
+      }
+
+      const [px, titlesRes] = await Promise.all([
+        getPlexContext(),
+        ha("GET", "/api/v1/titles?limit=2000"),
+      ]);
+      const allTitles = titlesRes.titles || [];
+      let rotating = allTitles.filter(t => (t.tags || []).includes(ROTATING_TAG));
+      log(`Inventory: total=${allTitles.length}, rotating=${rotating.length}, plexWatchlist=${px.watchlist.length}`);
+
+      // STEP 1: HARD PROTECTION & PROMOTION (always runs first)
+      const stillRotating = [];
+      for (const t of rotating) {
+        const k = keyFor(t.kind, t.ids?.tmdb || t.id);
+        if (!state.items[k]) {
+          state.items[k] = {
+            titleId: t.id, kind: t.kind, tmdbId: String(t.ids?.tmdb || ""),
+            name: t.name, year: t.year, addedAt: t.added_at || new Date().toISOString(),
+          };
+        }
+        const pItem = matchPlexItem(t, px);
+        let promoteReason = null;
+        if (isWatchlisted(t, px)) promoteReason = "plex-watchlist";
+        else if (pItem?.inKeep) promoteReason = "plex-keep-collection";
+        else if (pItem && pItem.userRating >= 7.5) promoteReason = `rated-${pItem.userRating}`;
+        else if (pItem && t.kind === "show" && (pItem.viewedLeafCount > 0 || pItem.viewOffset > 0)) promoteReason = "show-started-watching";
+        else if (pItem && t.kind === "movie" && pItem.viewOffset > 0) promoteReason = "movie-in-progress";
+
+        if (promoteReason) {
+          await promoteToPermanent(t, promoteReason, state);
+        } else {
+          stillRotating.push({ t, pItem, meta: state.items[k] });
+        }
+      }
+
+      // STEP 2: WEEKLY PRUNING & CURATION (only in curate mode)
+      if (MODE === "curate") {
+        // 2a. Prune expired rotating items
+        const kept = [];
+        for (const entry of stillRotating) {
+          const { t, pItem, meta } = entry;
+          const ageDays = (now - new Date(meta.addedAt || t.added_at).getTime()) / DAY_MS;
+          const watchedMovieExpired =
+            t.kind === "movie" &&
+            pItem?.viewCount > 0 &&
+            pItem.lastViewedAt &&
+            ((now - pItem.lastViewedAt) / DAY_MS >= WATCHED_MOVIE_GRACE_DAYS);
+
+          if (watchedMovieExpired) {
+            await deleteRotatingTitle(t, "watched-movie-grace-ended", state);
+          } else if (ageDays >= EXPIRE_DAYS) {
+            await deleteRotatingTitle(t, `unwatched-${Math.floor(ageDays)}d`, state);
+          } else {
+            kept.push(entry);
+          }
+        }
+
+        // 2b. Enforce HARD_BYTES ceiling (1.9 TiB) by trimming oldest rotating items (>7d old)
+        let rotatingBytes = kept.reduce((s, e) => s + Number(e.t.size_bytes || 0), 0);
+        if (rotatingBytes > HARD_BYTES) {
+          const sortedOldest = [...kept].sort(
+            (a, b) => new Date(a.meta.addedAt).getTime() - new Date(b.meta.addedAt).getTime()
+          );
+          for (const entry of sortedOldest) {
+            if (rotatingBytes <= SOFT_BYTES) break;
+            const ageDays = (now - new Date(entry.meta.addedAt).getTime()) / DAY_MS;
+            if (ageDays < 7) continue;
+            await deleteRotatingTitle(entry.t, "storage-ceiling", state);
+            rotatingBytes -= Number(entry.t.size_bytes || 0);
+            const idx = kept.indexOf(entry);
+            if (idx >= 0) kept.splice(idx, 1);
+          }
+        }
+
+        // 2c. Calculate remaining budget & slots
+        const curMovies = kept.filter(e => e.t.kind === "movie").length;
+        const curShows = kept.filter(e => e.t.kind === "show").length;
+        const freeBudgetBytes = Math.max(0, SOFT_BYTES - rotatingBytes);
+        const needMovies = freeBudgetBytes > 40 * 1024 ** 3
+          ? Math.min(ADD_MOVIES_PER_RUN, Math.max(0, MAX_MOVIES - curMovies))
+          : 0;
+        const needShows = freeBudgetBytes > 60 * 1024 ** 3
+          ? Math.min(ADD_SHOWS_PER_RUN, Math.max(0, MAX_SHOWS - curShows))
+          : 0;
+
+        log(`Rotating pool: ${curMovies}/${MAX_MOVIES} movies, ${curShows}/${MAX_SHOWS} shows, ${(rotatingBytes/1024**3).toFixed(1)}GB / ${(SOFT_BYTES/1024**3).toFixed(0)}GB soft -> target +${needMovies} movies, +${needShows} shows`);
+
+        if (needMovies > 0 || needShows > 0) {
+          // Gather candidate pools from HolyArrs Discover
+          const ownedKeys = new Set(allTitles.map(t => keyFor(t.kind, t.ids?.tmdb || "")));
+          const ownedNames = new Set(allTitles.map(t => `${t.kind}:${normTitle(t.name)}`));
+          const currentYear = new Date().getFullYear();
+
+          const discoverPool = { movie: [], show: [] };
+          const seen = new Set();
+          for (const kind of ["movie", "show"]) {
+            for (const row of ["trending", "popular", "best"]) {
+              try {
+                const res = await ha("GET", `/api/v1/discover?row=${row}&kind=${kind}`);
+                for (const item of res.items || []) {
+                  if (!item.tmdb_id || item.in_library) continue;
+                  const k = keyFor(kind, item.tmdb_id);
+                  if (ownedKeys.has(k) || state.cooldown[k] || seen.has(k)) continue;
+                  if (item.year && Number(item.year) > currentYear) continue;
+                  seen.add(k);
+                  discoverPool[kind].push({
+                    tmdb_id: String(item.tmdb_id),
+                    kind,
+                    name: item.name,
+                    year: item.year,
+                    lang: item.lang || "en",
+                    genres: item.genres || [],
+                    row,
+                    overview: String(item.overview || "").slice(0, 140),
+                  });
+                }
+              } catch (e) {
+                log(`  discover ${kind}/${row} failed: ${e.message}`);
+              }
+            }
+          }
+
+          // Build Jan's live Taste Profile from Plex + HolyArrs
+          const watchedMovies = px.movies.filter(m => Number(m.viewCount || 0) > 0 || Number(m.viewOffset || 0) > 0)
+            .map(m => `${m.title} (${m.year})${m.userRating ? ` [${m.userRating}/10]` : ""}`);
+          const watchedShows = px.shows.filter(s => Number(s.viewedLeafCount || 0) > 0 || Number(s.viewOffset || 0) > 0)
+            .map(s => `${s.title} (${s.year})${s.userRating ? ` [${s.userRating}/10]` : ""}`);
+          const manualTitles = allTitles.filter(t => t.why_added === "by_hand").map(t => `${t.name} (${t.year}) [${t.kind}]`);
+          const sampleOwned = allTitles.slice(0, 45).map(t => `${t.name} (${t.year})`);
+          const wlNames = px.watchlist.map(w => `${w.title} (${w.year})`);
+
+          const prompt = [
+            "Curate fresh recommendations for a personal Plex server.",
+            "User taste profile:",
+            `- Recently watched / in-progress movies: ${watchedMovies.join(", ") || "none yet"}`,
+            `- Recently watched / in-progress shows: ${watchedShows.join(", ") || "none yet"}`,
+            `- Plex Watchlist: ${wlNames.join(", ") || "none"}`,
+            `- Manually requested in HolyArrs: ${manualTitles.join(", ") || "none"}`,
+            `- Sample of existing library (DO NOT pick any of these or their direct sequels unless part 1 is listed): ${sampleOwned.join(", ")}`,
+            "- Language preference: English (plus top-tier Japanese anime with English/Polish subs, occasional acclaimed European/Polish cinema).",
+            "",
+            "We need:",
+            `- Up to ${needMovies} MOVIES`,
+            `- Up to ${needShows} TV SHOWS (Season 1 only, can include 1 acclaimed anime show if fitting)`,
+            "",
+            "Mix rule:",
+            "- Pick roughly 40% from the TRENDING/POPULAR CANDIDATES below (only high-quality, already digitally released items, TMDB/IMDb quality >= 6.8).",
+            `- Pick roughly 60% as BESPOKE PICKS (your own curated recommendations tailored closely to the user's taste: critically acclaimed sci-fi, thrillers, smart dramas, great comedies, prestige mini-series, or top anime released 2010-${currentYear} and NOT in the user's library).`,
+            "",
+            "TRENDING/POPULAR MOVIE CANDIDATES:",
+            JSON.stringify(discoverPool.movie.slice(0, 35)),
+            "",
+            "TRENDING/POPULAR SHOW CANDIDATES:",
+            JSON.stringify(discoverPool.show.slice(0, 30)),
+            "",
+            "Respond ONLY with JSON matching:",
+            '{"movies":[{"tmdb_id":"string or null if bespoke","name":"Exact Title","year":2024,"source":"discover|bespoke","reason":"short 1-sentence pitch"}],"shows":[{"tmdb_id":"string or null if bespoke","name":"Exact Title","year":2024,"source":"discover|bespoke","reason":"short 1-sentence pitch"}]}',
+          ].join("\n");
+
+          const llmResult = await callLLM(prompt);
+          const chosenMovies = (llmResult?.movies || []).slice(0, needMovies);
+          const chosenShows = (llmResult?.shows || []).slice(0, needShows);
+
+          // Fallback to top discover picks if LLM unavailable
+          if (!llmResult) {
+            log("Falling back to top HolyArrs Discover picks");
+            for (const m of discoverPool.movie.slice(0, needMovies)) {
+              chosenMovies.push({ tmdb_id: m.tmdb_id, name: m.name, year: m.year, source: "discover", reason: `Trending (${m.row})` });
+            }
+            for (const s of discoverPool.show.slice(0, needShows)) {
+              chosenShows.push({ tmdb_id: s.tmdb_id, name: s.name, year: s.year, source: "discover", reason: `Trending (${s.row})` });
+            }
+          }
+
+          let addedMovies = 0, addedShows = 0;
+          const discoverMap = new Map([...discoverPool.movie, ...discoverPool.show].map(x => [`${x.kind}:${x.tmdb_id}`, x]));
+
+          for (const [kind, picks, limit] of [["movie", chosenMovies, needMovies], ["show", chosenShows, needShows]]) {
+            let added = 0;
+            for (const p of picks) {
+              if (added >= limit) break;
+              if (ownedNames.has(`${kind}:${normTitle(p.name)}`)) continue;
+              let cand = p.tmdb_id && discoverMap.get(`${kind}:${p.tmdb_id}`);
+              if (!cand) {
+                const resolved = await resolveTmdb(kind, p.name, p.year);
+                if (!resolved) {
+                  log(`  skip unresolved bespoke pick: ${p.name} (${p.year})`);
+                  continue;
+                }
+                cand = { ...resolved, kind };
+              }
+              const k = keyFor(kind, cand.tmdb_id);
+              if (ownedKeys.has(k) || state.cooldown[k]) continue;
+              const ok = await addRotatingTitle(cand, p.reason || "LLM curated pick", state);
+              if (ok) {
+                ownedKeys.add(k);
+                ownedNames.add(`${kind}:${normTitle(cand.name)}`);
+                added++;
+              }
+            }
+            if (kind === "movie") addedMovies = added;
+            else addedShows = added;
+          }
+
+          state.history.push({
+            at: new Date().toISOString(),
+            addedMovies,
+            addedShows,
+            rotatingGB: Number((rotatingBytes / 1024 ** 3).toFixed(1)),
+          });
+          if (state.history.length > 52) state.history = state.history.slice(-52);
+          log(`Curate run finished: +${addedMovies} movies, +${addedShows} shows`);
+        }
+      }
+
+      // STEP 3: SYNC PLEX COLLECTIONS ("Fresh Picks" & "Leaving Soon")
+      const freshMovieKeys = [];
+      const leavingMovieKeys = [];
+      const freshShowKeys = [];
+      const leavingShowKeys = [];
+
+      // Re-fetch titles if curate added/deleted anything
+      const latestTitles = MODE === "curate" ? ((await ha("GET", "/api/v1/titles?limit=2000")).titles || []) : allTitles;
+      for (const t of latestTitles.filter(x => (x.tags || []).includes(ROTATING_TAG))) {
+        const pItem = matchPlexItem(t, px);
+        if (!pItem) continue; // still downloading or not scanned into Plex yet
+        const k = keyFor(t.kind, t.ids?.tmdb || t.id);
+        const addedAt = state.items[k]?.addedAt || t.added_at || new Date().toISOString();
+        const ageDays = (now - new Date(addedAt).getTime()) / DAY_MS;
+        const isLeaving = ageDays >= LEAVING_SOON_DAYS;
+        if (t.kind === "movie") {
+          freshMovieKeys.push(pItem.ratingKey);
+          if (isLeaving) leavingMovieKeys.push(pItem.ratingKey);
+        } else {
+          freshShowKeys.push(pItem.ratingKey);
+          if (isLeaving) leavingShowKeys.push(pItem.ratingKey);
+        }
+      }
+
+      await syncPlexCollection(px, px.movieSec, 1, "Fresh Picks", freshMovieKeys);
+      await syncPlexCollection(px, px.movieSec, 1, "Leaving Soon", leavingMovieKeys);
+      await syncPlexCollection(px, px.showSec, 2, "Fresh Picks", freshShowKeys);
+      await syncPlexCollection(px, px.showSec, 2, "Leaving Soon", leavingShowKeys);
+
+      saveState(state);
+      log("Done.");
+    }
+
+    main().catch(err => {
+      console.error("FATAL:", err);
+      process.exit(1);
+    });

@@ -13,6 +13,7 @@ resources:
   - ./holyarrs/ks.yaml
   - ./miru/ks.yaml
   - ./plex/ks.yaml
+  - ./plex-curator/ks.yaml
   - ./posteryard/ks.yaml
   - ./prowlarr/ks.yaml
   - ./soulsync/ks.yaml

@@ -1,0 +1,163 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: plex-curator-sync
+spec:
+  # Daily protection pass: promotes Plex Watchlist / Keep / started-watching items
+  # to Permanent and refreshes Fresh Picks + Leaving Soon collections.
+  schedule: "15 5 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: curator
+              image: docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+              command: ["node", "/app/curator.mjs"]
+              env:
+                - name: TZ
+                  value: Europe/Warsaw
+                - name: MODE
+                  value: sync
+                - name: STATE_DIR
+                  value: /state
+              envFrom:
+                - secretRef:
+                    name: plex-curator-secret
+                - secretRef:
+                    name: plex-curator-llm
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - name: script
+                  mountPath: /app
+                  readOnly: true
+                - name: state
+                  mountPath: /state
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: script
+              configMap:
+                name: plex-curator-script
+            - name: state
+              persistentVolumeClaim:
+                claimName: plex-curator-state
+            - name: tmp
+              emptyDir: {}
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: plex-curator-curate
+spec:
+  # Weekly Sunday morning rotation: prunes expired unwatched rotating titles,
+  # enforces the 1.6-1.9 TiB rotating budget, and asks agentgateway LLM + Discover
+  # for fresh movies and Season-1 shows.
+  schedule: "30 5 * * 0"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: curator
+              image: docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+              command: ["node", "/app/curator.mjs"]
+              env:
+                - name: TZ
+                  value: Europe/Warsaw
+                - name: MODE
+                  value: curate
+                - name: STATE_DIR
+                  value: /state
+                - name: SOFT_GB
+                  value: "1600"
+                - name: HARD_GB
+                  value: "1900"
+                - name: MAX_MOVIES
+                  value: "60"
+                - name: MAX_SHOWS
+                  value: "18"
+                - name: ADD_MOVIES_PER_RUN
+                  value: "12"
+                - name: ADD_SHOWS_PER_RUN
+                  value: "4"
+                - name: LEAVING_SOON_DAYS
+                  value: "21"
+                - name: EXPIRE_DAYS
+                  value: "28"
+                - name: WATCHED_MOVIE_GRACE_DAYS
+                  value: "14"
+                - name: COOLDOWN_DAYS
+                  value: "180"
+              envFrom:
+                - secretRef:
+                    name: plex-curator-secret
+                - secretRef:
+                    name: plex-curator-llm
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - name: script
+                  mountPath: /app
+                  readOnly: true
+                - name: state
+                  mountPath: /state
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: script
+              configMap:
+                name: plex-curator-script
+            - name: state
+              persistentVolumeClaim:
+                claimName: plex-curator-state
+            - name: tmp
+              emptyDir: {}
