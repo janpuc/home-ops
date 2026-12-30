@@ -20,6 +20,7 @@ spec:
       APP: autobrr
       KOPIUR_CAPACITY: 2Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: autobrr-config
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:

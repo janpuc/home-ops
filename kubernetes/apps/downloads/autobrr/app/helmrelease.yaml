@@ -104,6 +104,6 @@ spec:
             namespace: network
     persistence:
       config:
-        existingClaim: "{{ .Release.Name }}"
+        existingClaim: autobrr-config
       tmp:
         type: emptyDir
