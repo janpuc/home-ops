@@ -9,6 +9,16 @@ spec:
     kind: OCIRepository
     name: faber
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: faber
+            patch: |-
+              - op: replace
+                path: /spec/replicas
+                value: 0
   # The chart bundles the seven v1beta1 CRDs. cluster-apps already sets crds: CreateReplace on
   # every HelmRelease, so Helm owns them and the old faber-crds Kustomization is gone.
   # The images are pinned by digest below. Bump the OCIRepository tag and both digests
