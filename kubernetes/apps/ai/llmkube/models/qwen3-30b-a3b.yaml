@@ -1,17 +1,17 @@
 ---
-# Distributed 3-node Qwen3-30B-A3B-Instruct-2507 (Q4_K_M, 48 layers, 128 experts, top-8)
-# running over llama.blood v0.4.2 Blood+Vulkan GPU fabric with 100% resident GPU-routed 1-CB
-# fused MoE megakernels (L1 DEVICE_LOCAL GTT + L2 zero-copy VK_EXT_external_memory_host RAM),
-# microbatched 3-GPU pipelined prefill, and zero-GTT Prompt Lookup Decoding.
+# Distributed 3-node Qwen3-30B-A3B-Instruct-2507 (Q3_K_M, 48 layers, 128 experts, top-8)
+# running over llama.blood v0.4.3 Blood+Vulkan GPU fabric with 100% resident GPU-routed 1-CB
+# fused MoE megakernels (48/48 layers in L1 un-snooped mt=0 GTT), zero-page-cache NVMe pread,
+# parallel 3-node OP_WAKE, standalone trimmed shard-extract GGUFs, and --start-sleeping ad-hoc mode.
 # Spread across all 3 GPUs via podAntiAffinity (weighted toward node RAM headroom):
-#   stage 0 (coordinator): layers [0..13)  + token_embd  (5376Mi GTT, 13/13 layers L1 mt=0 GTT)
-#   stage 1 (worker-1):    layers [13..30)               (6144Mi GTT, 17/17 layers L1 mt=0 GTT)
-#   stage 2 (worker-2):    layers [30..48) + lm_head     (7424Mi GTT, 18/18 layers L1 mt=0 GTT)
-# Zero NVMe expert paging during inference. Idle sleep and /sleep hook release all GTT and host RAM banks.
+#   stage 0 (coordinator, k8s-2): layers [0..12)  + token_embd  (4096Mi GTT, 12/12 layers L1 mt=0 GTT, 3.51 GiB NVMe shard)
+#   stage 1 (worker-1,    k8s-1): layers [12..30)               (5632Mi GTT, 18/18 layers L1 mt=0 GTT, 4.97 GiB NVMe shard)
+#   stage 2 (worker-2,    k8s-0): layers [30..48) + lm_head     (5888Mi GTT, 18/18 layers L1 mt=0 GTT, 5.21 GiB NVMe shard)
+# Boots sleeping (0 MiB GTT) and auto-sleeps after 120s idle so ad-hoc usage costs zero RAM at rest.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage0-apu-v9
+  name: qwen3-30b-a3b-stage0-apu-v10
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -26,7 +26,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 5376Mi
+                gttMemory: 4096Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -34,7 +34,7 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage1-apu-v6
+  name: qwen3-30b-a3b-stage1-apu-v7
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -49,7 +49,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 6144Mi
+                gttMemory: 5632Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -57,7 +57,7 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage2-apu-v7
+  name: qwen3-30b-a3b-stage2-apu-v8
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -72,7 +72,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 7424Mi
+                gttMemory: 5888Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -201,24 +201,32 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v6
+          resourceClaimTemplateName: qwen3-30b-a3b-stage1-apu-v7
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           command:
             - /bin/sh
             - -ec
             - |
-              FILE=/models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
-              WANT=18556686752
-              if [ -f "$FILE" ] && [ "$(stat -c %s "$FILE")" = "$WANT" ]; then
-                echo "model cached: $FILE"
+              SHARD=/models/qwen3-30b-a3b-q3km-l12-30.gguf
+              if [ -s "$SHARD" ]; then
+                echo "shard cached: $SHARD ($(stat -c %s "$SHARD") bytes)"
                 exit 0
               fi
-              curl -fL --retry 5 --retry-delay 5 -C - \
-                -o "$FILE.part" \
-                "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
-              mv "$FILE.part" "$FILE"
+              rm -f /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf* /models/Qwen3-0.6B-Q4_K_M.gguf* /models/qwen3-30b-a3b-q3km-*.part
+              FULL=/models/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf
+              WANT=14711847328
+              if [ ! -f "$FULL" ] || [ "$(stat -c %s "$FULL")" != "$WANT" ]; then
+                curl -fL --retry 5 --retry-delay 5 -C - \
+                  -o "$FULL.part" \
+                  "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf"
+                mv "$FULL.part" "$FULL"
+              fi
+              /usr/local/bin/blood_cpp shard-extract "$FULL" "$SHARD.part" 12 30
+              mv "$SHARD.part" "$SHARD"
+              rm -f "$FULL"
+              echo "shard extracted: $SHARD ($(stat -c %s "$SHARD") bytes)"
           volumeMounts:
             - name: models
               mountPath: /models
@@ -229,12 +237,12 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           args:
-            - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
+            - /models/qwen3-30b-a3b-q3km-l12-30.gguf
             - --worker
             - --layer-start
-            - "13"
+            - "12"
             - --layer-end
             - "30"
             - --host
@@ -251,9 +259,10 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "6144"
+            - "5056"
             - --expert-ram-mb
             - "512"
+            - --start-sleeping
           ports:
             - name: fabric
               containerPort: 9000
@@ -284,7 +293,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 7Gi
+              memory: 6Gi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -340,24 +349,32 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v7
+          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v8
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           command:
             - /bin/sh
             - -ec
             - |
-              FILE=/models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
-              WANT=18556686752
-              if [ -f "$FILE" ] && [ "$(stat -c %s "$FILE")" = "$WANT" ]; then
-                echo "model cached: $FILE"
+              SHARD=/models/qwen3-30b-a3b-q3km-l30-48.gguf
+              if [ -s "$SHARD" ]; then
+                echo "shard cached: $SHARD ($(stat -c %s "$SHARD") bytes)"
                 exit 0
               fi
-              curl -fL --retry 5 --retry-delay 5 -C - \
-                -o "$FILE.part" \
-                "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
-              mv "$FILE.part" "$FILE"
+              rm -f /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf* /models/Qwen3-0.6B-Q4_K_M.gguf* /models/qwen3-30b-a3b-q3km-*.part
+              FULL=/models/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf
+              WANT=14711847328
+              if [ ! -f "$FULL" ] || [ "$(stat -c %s "$FULL")" != "$WANT" ]; then
+                curl -fL --retry 5 --retry-delay 5 -C - \
+                  -o "$FULL.part" \
+                  "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf"
+                mv "$FULL.part" "$FULL"
+              fi
+              /usr/local/bin/blood_cpp shard-extract "$FULL" "$SHARD.part" 30 48
+              mv "$SHARD.part" "$SHARD"
+              rm -f "$FULL"
+              echo "shard extracted: $SHARD ($(stat -c %s "$SHARD") bytes)"
           volumeMounts:
             - name: models
               mountPath: /models
@@ -368,9 +385,9 @@ spec:
                 - ALL
       containers:
         - name: llama-worker
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           args:
-            - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
+            - /models/qwen3-30b-a3b-q3km-l30-48.gguf
             - --worker
             - --layer-start
             - "30"
@@ -390,9 +407,10 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "6528"
+            - "5056"
             - --expert-ram-mb
             - "512"
+            - --start-sleeping
           ports:
             - name: fabric
               containerPort: 9000
@@ -423,7 +441,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 7680Mi
+              memory: 6400Mi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -481,31 +499,32 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v9
+          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v10
       initContainers:
         - name: download-model
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           command:
             - /bin/sh
             - -ec
             - |
-              FILE=/models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
-              WANT=18556686752
-              if [ ! -f "$FILE" ] || [ "$(stat -c %s "$FILE")" != "$WANT" ]; then
-                curl -fL --retry 5 --retry-delay 5 -C - \
-                  -o "$FILE.part" \
-                  "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf"
-                mv "$FILE.part" "$FILE"
+              SHARD=/models/qwen3-30b-a3b-q3km-l0-12.gguf
+              if [ -s "$SHARD" ]; then
+                echo "shard cached: $SHARD ($(stat -c %s "$SHARD") bytes)"
+                exit 0
               fi
-              DRAFT=/models/Qwen3-0.6B-Q4_K_M.gguf
-              DWANT=396705472
-              if [ ! -f "$DRAFT" ] || [ "$(stat -c %s "$DRAFT")" != "$DWANT" ]; then
+              rm -f /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf* /models/Qwen3-0.6B-Q4_K_M.gguf* /models/qwen3-30b-a3b-q3km-*.part
+              FULL=/models/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf
+              WANT=14711847328
+              if [ ! -f "$FULL" ] || [ "$(stat -c %s "$FULL")" != "$WANT" ]; then
                 curl -fL --retry 5 --retry-delay 5 -C - \
-                  -o "$DRAFT.part" \
-                  "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
-                mv "$DRAFT.part" "$DRAFT"
+                  -o "$FULL.part" \
+                  "https://huggingface.co/unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF/resolve/main/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf"
+                mv "$FULL.part" "$FULL"
               fi
-              echo "models cached: $FILE and $DRAFT"
+              /usr/local/bin/blood_cpp shard-extract "$FULL" "$SHARD.part" 0 12
+              mv "$SHARD.part" "$SHARD"
+              rm -f "$FULL"
+              echo "shard extracted: $SHARD ($(stat -c %s "$SHARD") bytes)"
           volumeMounts:
             - name: models
               mountPath: /models
@@ -516,13 +535,13 @@ spec:
                 - ALL
       containers:
         - name: llama-server
-          image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
+          image: ghcr.io/janpuc/llama.blood:v0.4.3@sha256:161235c7499c53a0186c31cf8e71498be5dd7cbeb25d04b45e200bb772851c33
           args:
-            - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
+            - /models/qwen3-30b-a3b-q3km-l0-12.gguf
             - --layer-start
             - "0"
             - --layer-end
-            - "13"
+            - "12"
             - --peers
             - qwen3-30b-a3b-worker-1.ai.svc.cluster.local:9000,qwen3-30b-a3b-worker-2.ai.svc.cluster.local:9000
             - --host
@@ -537,14 +556,12 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "4700"
+            - "3456"
             - --expert-ram-mb
             - "512"
-            - --spec-pld
-            - --spec-pld-k
-            - "4"
+            - --start-sleeping
             - --sleep-idle-seconds
-            - "300"
+            - "120"
             - --alias
             - qwen3-30b-a3b
             - --metrics
@@ -582,7 +599,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 6Gi
+              memory: 4608Mi
           volumeMounts:
             - name: models
               mountPath: /models
