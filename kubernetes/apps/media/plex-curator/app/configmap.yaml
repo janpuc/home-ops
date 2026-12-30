@@ -407,32 +407,39 @@ data:
       const isAnime = (cand.genres || []).some(g => /^anime$/i.test(g)) ||
         ((cand.lang === "ja") && (cand.genres || []).some(g => /anim/i.test(g)));
       const isShow = cand.kind === "show";
-      const payload = {
+      const endpoint = isShow ? "/api/v1/shows" : "/api/v1/titles";
+      const payload = isShow ? {
         id: `tmdb:${cand.tmdb_id}`,
-        kind: isShow ? "show" : "movie",
-        library_folder_id: isShow ? SHOW_FOLDER_ID : MOVIE_FOLDER_ID,
-        pick_rules_id: isShow ? (isAnime ? RULE_ANIME_SHOW : RULE_WEB_1080P) : (isAnime ? RULE_ANIME_MOVIE : RULE_WEB_1080P),
+        library_folder_id: SHOW_FOLDER_ID,
+        pick_rules_id: isAnime ? RULE_ANIME_SHOW : RULE_WEB_1080P,
+        keep_up_to_date: true,
+        season_numbers: [1],
+        new_seasons: "none",
+        search_on_add: true,
+        tags: [ROTATING_TAG],
+      } : {
+        id: `tmdb:${cand.tmdb_id}`,
+        kind: "movie",
+        library_folder_id: MOVIE_FOLDER_ID,
+        pick_rules_id: isAnime ? RULE_ANIME_MOVIE : RULE_WEB_1080P,
         release_gate: "released",
-        keep_up_to_date: !isShow,
-        search_on_add: !isShow,
+        keep_up_to_date: true,
+        search_on_add: true,
+        tags: [ROTATING_TAG],
       };
 
       log(`ADD rotating [${cand.kind}${isAnime ? "/anime" : ""}]: ${cand.name} (${cand.year}) tmdb:${cand.tmdb_id} - ${reason}`);
       if (DRY_RUN) return true;
 
       try {
-        const created = await ha("POST", "/api/v1/titles", payload);
+        const created = await ha("POST", endpoint, payload);
         const tid = created.title?.id || created.id;
         if (!tid) {
-          log(`  unexpected POST /titles response for ${cand.name}:`, JSON.stringify(created).slice(0, 200));
+          log(`  unexpected POST ${endpoint} response for ${cand.name}:`, JSON.stringify(created).slice(0, 200));
           return false;
         }
-        await ha("PUT", `/api/v1/titles/${tid}`, { tags: [ROTATING_TAG] });
-
-        if (isShow) {
-          // Only monitor & download Season 1 so rotating shows stay lean
-          await ha("PUT", `/api/v1/titles/${tid}/seasons/1`, { keep_up_to_date: true });
-          await ha("POST", `/api/v1/titles/${tid}/search`, { choose: false });
+        if (!(created.title?.tags || []).includes(ROTATING_TAG)) {
+          await ha("PUT", `/api/v1/titles/${tid}`, { tags: [ROTATING_TAG] });
         }
 
         const k = keyFor(cand.kind, cand.tmdb_id);
@@ -623,7 +630,7 @@ data:
             `- Up to ${needShows} TV SHOWS (Season 1 only, can include 1 acclaimed anime show if fitting)`,
             "",
             "Mix rule:",
-            "- Pick roughly 40% from the TRENDING/POPULAR CANDIDATES below (only high-quality, already digitally released items, TMDB/IMDb quality >= 6.8).",
+            "- Pick roughly 40% from the TRENDING/POPULAR CANDIDATES below (only high-quality, already digitally released items, TMDB/IMDb quality >= 6.8). Never pick 'Making Of', 'Behind the Scenes', specials, or companion documentaries.",
             `- Pick roughly 60% as BESPOKE PICKS (your own curated recommendations tailored closely to the user's taste: critically acclaimed sci-fi, thrillers, smart dramas, great comedies, prestige mini-series, or top anime released 2010-${currentYear} and NOT in the user's library).`,
             "",
             "TRENDING/POPULAR MOVIE CANDIDATES:",
