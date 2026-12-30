@@ -1,0 +1,52 @@
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: enp2s0f0
+routeMetric: 0
+---
+apiVersion: v1alpha1
+kind: EthernetConfig
+name: enp2s0f0
+features:
+  tx-checksum-ipv6: false
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.model == 'SSDPR-CX400-256-'
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: disk.model == 'SSDPR-CX400-256-'
+  minSize: 2GB
+  maxSize: 120GB
+  grow: false
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: miroir-slow
+provisioning:
+  diskSelector:
+    match: disk.model == 'SSDPR-CX400-256-'
+  minSize: 100GB
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: ichor-fast
+provisioning:
+  diskSelector:
+    match: disk.transport == 'nvme'
+  minSize: 100GB
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: amdgpu
+---
+apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  class.scsi_host.host0.link_power_management_policy: max_performance

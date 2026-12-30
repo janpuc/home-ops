@@ -1,0 +1,12 @@
+---
+customization:
+  extraKernelArgs:
+    - transparent_hugepage=madvise
+    - mitigations=off
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/nonfree-kmod-nvidia-lts
+      - siderolabs/nvidia-container-toolkit-lts
+      - siderolabs/qemu-guest-agent
+      - siderolabs/nfsrahead
+      - siderolabs/gvisor
