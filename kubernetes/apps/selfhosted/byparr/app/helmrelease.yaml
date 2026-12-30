@@ -46,7 +46,9 @@ spec:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
-      runtimeClassName: gvisor
+      # Byparr uses Firefox/Camoufox (RLBox Wasm sandbox calls arch_prctl ARCH_SET_GS),
+      # which crashes under Talos gVisor (gvisor#11567: wasm_rt_syscall_set_segue_base EINVAL).
+      # Isolation stays enforced via byparr-isolated NetworkPolicy + non-root + dropped caps.
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
