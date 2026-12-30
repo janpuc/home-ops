@@ -1,0 +1,22 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: search
+spec:
+  name: Search
+  clientID: search
+  launchUrl: https://search.janpuc.com
+  callbackUrls:
+    - https://search.janpuc.com/oauth2/callback
+  pkceEnabled: true
+  skipConsent: true
+  allowedUserGroups:
+    - name: id-users
+      namespace: security
+    - name: id-admin
+      namespace: security
+  secret:
+    name: search-oidc
+    keys:
+      clientSecret: client-secret

@@ -221,6 +221,17 @@ spec:
     xForwardedFor:
       trustedCIDRs:
         - 10.42.0.0/16
+  headers:
+    lateResponseHeaders:
+      addIfAbsent:
+        - name: Strict-Transport-Security
+          value: max-age=31536000; includeSubDomains
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
+        - name: Permissions-Policy
+          value: interest-cohort=(), payment=(), usb=()
   # Envoy Gateway's defaults (a 64 KiB stream window, 1 MiB per connection,
   # a 32 KiB buffer) cap one upload at a window per round trip: about 1 MB/s
   # per Immich video from a phone on Wi-Fi (2026-11-03). A 1 MiB stream
@@ -273,6 +284,17 @@ spec:
     xForwardedFor:
       trustedCIDRs:
         - 10.42.0.0/16
+  headers:
+    lateResponseHeaders:
+      addIfAbsent:
+        - name: Strict-Transport-Security
+          value: max-age=31536000; includeSubDomains
+        - name: X-Content-Type-Options
+          value: nosniff
+        - name: Referrer-Policy
+          value: strict-origin-when-cross-origin
+        - name: Permissions-Policy
+          value: interest-cohort=(), payment=(), usb=()
   connection:
     bufferLimit: 1Mi
   http2:

@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/securitypolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: faber-webhooks-cidr
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: faber-webhooks
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-github-hooks-and-local
+        action: Allow
+        principal:
+          clientCIDRs:
+            # Official GitHub webhook CIDRs (https://api.github.com/meta .hooks)
+            - 192.30.252.0/22
+            - 185.199.108.0/22
+            - 140.82.112.0/20
+            - 143.55.64.0/20
+            - 9.234.106.48/28
+            - 9.234.98.160/28
+            - 9.234.98.176/28
+            - 2a0a:a440::/29
+            - 2606:50c0::/32
+            # Cluster pods (Gatus) and local LAN
+            - 10.42.0.0/16
+            - 192.168.69.0/24

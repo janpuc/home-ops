@@ -87,7 +87,7 @@ spec:
           # Public DNS is owned by DNSEndpoint/network/towonel (non-proxied CNAME to towonel.janpuc.com).
           external-dns.kubernetes.io/controller: none
           gatus.home-operations.com/endpoint: |-
-            conditions: ["[STATUS] == 200"]
+            conditions: ["[STATUS] == 302"]
             path: /stats
           getveranda.dev/hidden: "true"
         hostnames:

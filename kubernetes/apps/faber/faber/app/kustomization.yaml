@@ -10,3 +10,4 @@ resources:
   - ./externalsecret.yaml
   - ./eval-ro.yaml
   - ./pvc.yaml
+  - ./securitypolicy.yaml

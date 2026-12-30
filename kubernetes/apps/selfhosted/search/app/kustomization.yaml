@@ -7,3 +7,5 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
   - ./pvc.yaml
+  - ./pocketidoidcclient.yaml
+  - ./securitypolicy.yaml
