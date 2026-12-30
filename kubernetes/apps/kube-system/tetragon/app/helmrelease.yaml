@@ -25,7 +25,7 @@ spec:
         - name: GOGC
           value: "25"
         - name: GOMEMLIMIT
-          value: 200MiB
+          value: 260MiB
       prometheus:
         enabled: true
         serviceMonitor:
@@ -35,7 +35,7 @@ spec:
           cpu: 10m
           memory: 64Mi
         limits:
-          memory: 256Mi
+          memory: 320Mi
     export:
       mode: stdout
       stdout:

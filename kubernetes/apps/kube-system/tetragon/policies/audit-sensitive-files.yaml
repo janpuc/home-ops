@@ -1,0 +1,30 @@
+---
+# Non-destructive eBPF audit policy: logs to VictoriaLogs (via export-stdout) whenever any
+# container process opens sensitive host paths or container runtime sockets.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: audit-sensitive-files
+spec:
+  kprobes:
+    - call: security_file_open
+      syscall: false
+      args:
+        - index: 0
+          type: file
+      selectors:
+        - matchPIDs:
+            - operator: NotIn
+              followForks: true
+              isNamespacePID: true
+              values:
+                - 0
+          matchArgs:
+            - index: 0
+              operator: Prefix
+              values:
+                - /etc/shadow
+                - /run/containerd/containerd.sock
+                - /var/run/docker.sock
+                - /proc/kcore
+                - /boot/
