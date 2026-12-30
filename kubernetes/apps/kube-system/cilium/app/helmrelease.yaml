@@ -34,6 +34,11 @@ spec:
       enabled: true
     # 1 Gbps NICs (enp2s0f0) gain nothing from BIG TCP and it conflicts with WireGuard MTU.
     enableIPv4BIGTCP: false
+    encryption:
+      enabled: true
+      type: wireguard
+      # Pod-to-pod WireGuard encryption across nodes; control-plane host traffic already uses mTLS.
+      nodeEncryption: false
     endpointRoutes:
       enabled: true
     envoy:
