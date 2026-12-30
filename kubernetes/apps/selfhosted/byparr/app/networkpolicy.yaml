@@ -1,6 +1,6 @@
 ---
 # Isolate Byparr (FlareSolverr/browser proxy) from internal cluster and LAN (anti-SSRF).
-# Allows ingress only from Prowlarr and envoy-internal, and egress only to CoreDNS + public internet.
+# Allows ingress only from Prowlarr, Suwayomi, Uchiyomi, and envoy-internal, and egress only to CoreDNS + public internet.
 # yaml-language-server: $schema=https://json.schemastore.org/kubernetes-networkpolicy.json
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -19,8 +19,13 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: media
           podSelector:
-            matchLabels:
-              app.kubernetes.io/name: prowlarr
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - prowlarr
+                  - suwayomi
+                  - uchiyomi
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: network

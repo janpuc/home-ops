@@ -19,8 +19,10 @@ spec:
               tag: v2.4.2512@sha256:27dd1b51c0497b8ed4ed7c22f8564483990ce04b376cacb73eab419e80022b75
             env:
               TZ: Europe/Warsaw
+              JAVA_TOOL_OPTIONS: "-Xmx768m -XX:+UseSerialGC"
+              MALLOC_ARENA_MAX: "2"
               AUTO_DOWNLOAD_EXCLUDE_UNREAD: false
-              AUTO_DOWNLOAD_CHAPTERS: true
+              AUTO_DOWNLOAD_CHAPTERS: false
               BIND_PORT: &port 80
               DOWNLOAD_AS_CBZ: true
               EXTENSION_REPOS: '["https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json"]'
@@ -75,9 +77,3 @@ spec:
         existingClaim: "{{ .Release.Name }}"
         globalMounts:
           - path: /home/suwayomi/.local/share/Tachidesk
-      media:
-        type: nfs
-        server: bigmouth.internal
-        path: /mnt/Vault/Media/Comics
-        globalMounts:
-          - path: /home/suwayomi/.local/share/Tachidesk/downloads/mangas

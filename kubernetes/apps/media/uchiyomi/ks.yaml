@@ -3,7 +3,7 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: manga-maid
+  name: uchiyomi
 spec:
   components:
     - ../../../../components/zeroscaler
@@ -11,13 +11,18 @@ spec:
   dependsOn:
     - name: ichor
       namespace: ichor-system
+    - name: pocket-id-instance
+      namespace: security
+    - name: suwayomi
+      namespace: media
   interval: 1h
-  path: ./kubernetes/apps/media/manga-maid/app
+  path: ./kubernetes/apps/media/uchiyomi/app
   postBuild:
     substitute:
-      APP: manga-maid
-      KOPIUR_CAPACITY: 2Gi
+      APP: uchiyomi
+      KOPIUR_CAPACITY: 10Gi
       KOPIUR_COPYMETHOD: Direct
+      KOPIUR_PVC: uchiyomi
       KOPIUR_SNAPSHOTCLASS: ichor-snapshot
   prune: true
   sourceRef:

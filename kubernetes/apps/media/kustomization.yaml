@@ -11,8 +11,6 @@ components:
 resources:
   - ./namespace.yaml
   - ./holyarrs/ks.yaml
-  - ./kavita/ks.yaml
-  - ./manga-maid/ks.yaml
   - ./miru/ks.yaml
   - ./plex/ks.yaml
   - ./posteryard/ks.yaml
@@ -20,3 +18,4 @@ resources:
   - ./soulsync/ks.yaml
   - ./suwayomi/ks.yaml
   - ./tdarr/ks.yaml
+  - ./uchiyomi/ks.yaml

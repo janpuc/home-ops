@@ -34,7 +34,7 @@ spec:
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: karakeep.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
-        - hostname: kavita.janpuc.com
+        - hostname: uchiyomi.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: comics.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
