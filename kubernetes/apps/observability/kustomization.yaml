@@ -14,6 +14,7 @@ resources:
   - ./gatus-sidecar/ks.yaml
   - ./grafana/ks.yaml
   - ./kromgo/ks.yaml
+  - ./nvidia-gpu-exporter/ks.yaml
   - ./prometheus-adapter/ks.yaml
   - ./silence-operator/ks.yaml
   - ./smartctl-exporter/ks.yaml
