@@ -9,3 +9,9 @@ Host bigmouth bigmouth.internal 192.168.69.15
     User truenas_admin
     IdentityFile ~/.ssh/id_ed25519_bigmouth
     IdentitiesOnly yes
+
+Host bc250 bc250.internal 192.168.69.250
+    HostName 192.168.69.250
+    User janpuc
+    IdentityFile ~/.ssh/id_ed25519_bc250
+    IdentitiesOnly yes

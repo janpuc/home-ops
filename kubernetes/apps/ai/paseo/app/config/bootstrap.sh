@@ -23,26 +23,44 @@ if [[ ! -f /home/paseo/.ssh/id_ed25519_signing ]]; then
   chmod 0600 /home/paseo/.ssh/id_ed25519_signing
   chmod 0644 /home/paseo/.ssh/id_ed25519_signing.pub
 fi
+if [[ ! -f /home/paseo/.ssh/id_ed25519_p520 ]]; then
+  ssh-keygen -t ed25519 -N "" -C "paseo@p520" -f /home/paseo/.ssh/id_ed25519_p520 >/dev/null
+  chmod 0600 /home/paseo/.ssh/id_ed25519_p520
+  chmod 0644 /home/paseo/.ssh/id_ed25519_p520.pub
+fi
 if [[ ! -f /home/paseo/.ssh/id_ed25519_bigmouth ]]; then
   ssh-keygen -t ed25519 -N "" -C "paseo@bigmouth" -f /home/paseo/.ssh/id_ed25519_bigmouth >/dev/null
   chmod 0600 /home/paseo/.ssh/id_ed25519_bigmouth
   chmod 0644 /home/paseo/.ssh/id_ed25519_bigmouth.pub
 fi
+if [[ ! -f /home/paseo/.ssh/id_ed25519_bc250 ]]; then
+  ssh-keygen -t ed25519 -N "" -C "paseo@bc250" -f /home/paseo/.ssh/id_ed25519_bc250 >/dev/null
+  chmod 0600 /home/paseo/.ssh/id_ed25519_bc250
+  chmod 0644 /home/paseo/.ssh/id_ed25519_bc250.pub
+fi
 printf 'contact@janpuc.com %s\n' "$(cat /home/paseo/.ssh/id_ed25519_signing.pub)" > /home/paseo/.ssh/allowed_signers
 chmod 0644 /home/paseo/.ssh/allowed_signers
 install -m 0600 /bootstrap/ssh-config /home/paseo/.ssh/config
 
-# Pin BigMouth's verified ED25519 host key (SHA256:yAwJGNKPUkRPdxm2IJcJ8MZWPaZddL5zCk25flBjJq0).
+# Pin verified LAN ED25519 host keys.
 touch /home/paseo/.ssh/known_hosts
 chmod 0600 /home/paseo/.ssh/known_hosts
+P520_HOSTKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKqYklsW/JiGblVpSA1R2F9NWH/3uutSD7U9SGi+l2vC"
 BIGMOUTH_HOSTKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMVc1FLscAoCNFzKXpwYUzueaTntqPEiIICxwaAt1KY3"
+BC250_HOSTKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHvHLTT+C2tJ/8GZr5u9/wVGC6l+jWFLFA7FJYmBXnf"
 needs_hash=0
-for h in 192.168.69.15 bigmouth.internal bigmouth; do
-  if ! ssh-keygen -F "$h" -f /home/paseo/.ssh/known_hosts >/dev/null 2>&1; then
-    printf '%s %s\n' "$h" "$BIGMOUTH_HOSTKEY" >> /home/paseo/.ssh/known_hosts
-    needs_hash=1
-  fi
-done
+pin_host_key() {
+  local key="$1"; shift
+  for h in "$@"; do
+    if ! ssh-keygen -F "$h" -f /home/paseo/.ssh/known_hosts >/dev/null 2>&1; then
+      printf '%s %s\n' "$h" "$key" >> /home/paseo/.ssh/known_hosts
+      needs_hash=1
+    fi
+  done
+}
+pin_host_key "$P520_HOSTKEY" 192.168.69.10 p520.internal p520
+pin_host_key "$BIGMOUTH_HOSTKEY" 192.168.69.15 bigmouth.internal bigmouth
+pin_host_key "$BC250_HOSTKEY" 192.168.69.250 bc250.internal bc250
 if [[ "$needs_hash" -eq 1 ]]; then
   ssh-keygen -H -f /home/paseo/.ssh/known_hosts >/dev/null
   rm -f /home/paseo/.ssh/known_hosts.old
