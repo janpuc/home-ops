@@ -21,6 +21,7 @@ configMapGenerator:
       - ./config/models.json
       - ./config/mcp.json
       - ./config/gitconfig
+      - ./config/ssh-config
       - ./config/paseo-orchestrator-SKILL.md
       - ./config/agent-guard.ts
       - ./config/claude-5-6.ts

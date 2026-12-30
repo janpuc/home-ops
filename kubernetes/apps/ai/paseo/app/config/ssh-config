@@ -1,0 +1,11 @@
+Host p520 p520.internal 192.168.69.10
+    HostName 192.168.69.10
+    User root
+    IdentityFile ~/.ssh/id_ed25519_p520
+    IdentitiesOnly yes
+
+Host bigmouth bigmouth.internal 192.168.69.15
+    HostName 192.168.69.15
+    User truenas_admin
+    IdentityFile ~/.ssh/id_ed25519_bigmouth
+    IdentitiesOnly yes

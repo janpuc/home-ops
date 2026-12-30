@@ -23,8 +23,31 @@ if [[ ! -f /home/paseo/.ssh/id_ed25519_signing ]]; then
   chmod 0600 /home/paseo/.ssh/id_ed25519_signing
   chmod 0644 /home/paseo/.ssh/id_ed25519_signing.pub
 fi
+if [[ ! -f /home/paseo/.ssh/id_ed25519_bigmouth ]]; then
+  ssh-keygen -t ed25519 -N "" -C "paseo@bigmouth" -f /home/paseo/.ssh/id_ed25519_bigmouth >/dev/null
+  chmod 0600 /home/paseo/.ssh/id_ed25519_bigmouth
+  chmod 0644 /home/paseo/.ssh/id_ed25519_bigmouth.pub
+fi
 printf 'contact@janpuc.com %s\n' "$(cat /home/paseo/.ssh/id_ed25519_signing.pub)" > /home/paseo/.ssh/allowed_signers
 chmod 0644 /home/paseo/.ssh/allowed_signers
+install -m 0600 /bootstrap/ssh-config /home/paseo/.ssh/config
+
+# Pin BigMouth's verified ED25519 host key (SHA256:yAwJGNKPUkRPdxm2IJcJ8MZWPaZddL5zCk25flBjJq0).
+touch /home/paseo/.ssh/known_hosts
+chmod 0600 /home/paseo/.ssh/known_hosts
+BIGMOUTH_HOSTKEY="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMVc1FLscAoCNFzKXpwYUzueaTntqPEiIICxwaAt1KY3"
+needs_hash=0
+for h in 192.168.69.15 bigmouth.internal bigmouth; do
+  if ! ssh-keygen -F "$h" -f /home/paseo/.ssh/known_hosts >/dev/null 2>&1; then
+    printf '%s %s\n' "$h" "$BIGMOUTH_HOSTKEY" >> /home/paseo/.ssh/known_hosts
+    needs_hash=1
+  fi
+done
+if [[ "$needs_hash" -eq 1 ]]; then
+  ssh-keygen -H -f /home/paseo/.ssh/known_hosts >/dev/null
+  rm -f /home/paseo/.ssh/known_hosts.old
+  chmod 0600 /home/paseo/.ssh/known_hosts
+fi
 
 # Always refresh declarative configs from the GitOps ConfigMap (0644 so Pi can update state files).
 install -m 0755 /bootstrap/pi-wrapper.sh /home/paseo/.local/bin/pi
