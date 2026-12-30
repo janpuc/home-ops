@@ -1,0 +1,128 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tdarr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: tdarr
+  interval: 1h
+  values:
+    controllers:
+      tdarr:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/haveagitgat/tdarr
+              tag: 3.14.00@sha256:ed671e45a30d3d28ea0d29358953db17a61c7174990202015ee84f68dcbcdc34
+            env:
+              TZ: Europe/Warsaw
+              PUID: "1000"
+              PGID: "1000"
+              UMASK_SET: "002"
+              serverIP: 0.0.0.0
+              serverPort: &serverPort "8266"
+              webUIPort: &webPort "8265"
+              inContainer: "true"
+              internalNode: "true"
+              nodeName: k8s-4-p2000
+              # Pin FFmpeg 7 (nv-codec-headers <= 13.0) for Quadro P2000 Pascal LTS 580.x driver.
+              ffmpegVersion: "7"
+              NVIDIA_VISIBLE_DEVICES: all
+              NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v2/status
+                    port: 8265
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v2/status
+                    port: 8265
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v2/status
+                    port: 8265
+                  failureThreshold: 60
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+                nvidia.com/gpu: 1
+              limits:
+                memory: 4Gi
+                nvidia.com/gpu: 1
+    defaultPodOptions:
+      runtimeClassName: nvidia
+      nodeSelector:
+        nvidia.com/gpu.present: "true"
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+    service:
+      app:
+        ports:
+          http:
+            port: 8265
+          server:
+            port: 8266
+    route:
+      app:
+        annotations:
+          getveranda.dev/bang: td
+          getveranda.dev/dock: exclude
+          getveranda.dev/group: Media
+          getveranda.dev/icon: tdarr
+          getveranda.dev/name: Tdarr
+          getveranda.dev/weight: "140"
+        hostnames:
+          - "{{ .Release.Name }}.janpuc.com"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: 8265
+    persistence:
+      config:
+        existingClaim: "{{ .Release.Name }}"
+        advancedMounts:
+          tdarr:
+            app:
+              - path: /app/server
+                subPath: server
+              - path: /app/configs
+                subPath: configs
+              - path: /app/logs
+                subPath: logs
+      temp:
+        existingClaim: tdarr-temp
+        globalMounts:
+          - path: /temp
+      media:
+        type: nfs
+        server: bigmouth.internal
+        path: /mnt/Vault/Media
+        globalMounts:
+          - path: /media

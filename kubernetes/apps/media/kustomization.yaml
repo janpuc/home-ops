@@ -19,3 +19,4 @@ resources:
   - ./prowlarr/ks.yaml
   - ./soulsync/ks.yaml
   - ./suwayomi/ks.yaml
+  - ./tdarr/ks.yaml
