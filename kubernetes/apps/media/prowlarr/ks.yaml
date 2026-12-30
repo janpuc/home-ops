@@ -8,7 +8,6 @@ spec:
   components:
     - ../../../../components/zeroscaler
     - ../../../../components/kopiur/backup
-    - ../../../../components/kopiur/park
   dependsOn:
     - name: ichor
       namespace: ichor-system
