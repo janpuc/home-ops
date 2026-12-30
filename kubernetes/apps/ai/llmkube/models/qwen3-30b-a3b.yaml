@@ -4,14 +4,14 @@
 # fused MoE megakernels (L1 DEVICE_LOCAL GTT + L2 zero-copy VK_EXT_external_memory_host RAM),
 # microbatched 3-GPU pipelined prefill, and zero-GTT Prompt Lookup Decoding.
 # Spread across all 3 GPUs via podAntiAffinity (weighted toward node RAM headroom):
-#   stage 0 (coordinator): layers [0..13)  + token_embd  (4992Mi GTT, 13/13 layers L1 mt=0 GTT)
+#   stage 0 (coordinator): layers [0..13)  + token_embd  (5376Mi GTT, 13/13 layers L1 mt=0 GTT)
 #   stage 1 (worker-1):    layers [13..30)               (6144Mi GTT, 17/17 layers L1 mt=0 GTT)
-#   stage 2 (worker-2):    layers [30..48) + lm_head     (6784Mi GTT, 18/18 layers L1 mt=0 GTT)
+#   stage 2 (worker-2):    layers [30..48) + lm_head     (7424Mi GTT, 18/18 layers L1 mt=0 GTT)
 # Zero NVMe expert paging during inference. Idle sleep and /sleep hook release all GTT and host RAM banks.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage0-apu-v8
+  name: qwen3-30b-a3b-stage0-apu-v9
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -26,7 +26,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 4992Mi
+                gttMemory: 5376Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -57,7 +57,7 @@ spec:
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
-  name: qwen3-30b-a3b-stage2-apu-v6
+  name: qwen3-30b-a3b-stage2-apu-v7
   annotations:
     apu.amd.com/priority: interactive
 spec:
@@ -72,7 +72,7 @@ spec:
             deviceClassName: apu.amd.com
             capacity:
               requests:
-                gttMemory: 6784Mi
+                gttMemory: 7424Mi
                 vramMemory: 16Mi
                 computeUnits: "3"
                 vcnSessions: "0"
@@ -340,7 +340,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v6
+          resourceClaimTemplateName: qwen3-30b-a3b-stage2-apu-v7
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
@@ -390,7 +390,7 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "6272"
+            - "6528"
             - --expert-ram-mb
             - "512"
           ports:
@@ -423,7 +423,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              memory: 7Gi
+              memory: 7680Mi
           volumeMounts:
             - name: models
               mountPath: /models
@@ -481,7 +481,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       resourceClaims:
         - name: gpu
-          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v8
+          resourceClaimTemplateName: qwen3-30b-a3b-stage0-apu-v9
       initContainers:
         - name: download-model
           image: ghcr.io/janpuc/llama.blood:v0.4.2@sha256:f9a0a4d09cc4812cd3e6d91cb40903bbe504bcc1a186143034523588dc035b07
@@ -537,7 +537,7 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "4544"
+            - "4700"
             - --expert-ram-mb
             - "512"
             - --spec-pld
