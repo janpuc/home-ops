@@ -45,12 +45,12 @@ spec:
                   source: KubernetesMetrics
                 thresholds:
                   cpu: 20
-                  memory: 65
-                  pods: 55
+                  memory: 45
+                  pods: 35
                 targetThresholds:
                   cpu: 50
-                  memory: 80
-                  pods: 65
+                  memory: 60
+                  pods: 45
             - name: RemoveFailedPods
               args:
                 reasons:

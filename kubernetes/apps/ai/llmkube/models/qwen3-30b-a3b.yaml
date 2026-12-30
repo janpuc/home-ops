@@ -4,9 +4,9 @@
 # fused MoE megakernels (L1 DEVICE_LOCAL GTT + L2 zero-copy VK_EXT_external_memory_host RAM),
 # microbatched 3-GPU pipelined prefill, and zero-GTT Prompt Lookup Decoding.
 # Spread across all 3 GPUs via podAntiAffinity (no explicit hostname pins):
-#   stage 0 (coordinator): layers [0..15)  + token_embd  (5888Mi GTT, 2304 MiB L1 + 3200 MiB L2 userptr)
-#   stage 1 (worker-1):    layers [15..32)               (6144Mi GTT, 2304 MiB L1 + 3584 MiB L2 userptr)
-#   stage 2 (worker-2):    layers [32..48) + lm_head     (6400Mi GTT, 2560 MiB L1 + 3584 MiB L2 userptr)
+#   stage 0 (coordinator): layers [0..15)  + token_embd  (5888Mi GTT, 15/15 layers L1 mt=0 GTT)
+#   stage 1 (worker-1):    layers [15..32)               (6144Mi GTT, 17/17 layers L1 mt=0 GTT)
+#   stage 2 (worker-2):    layers [32..48) + lm_head     (6400Mi GTT, 16/16 layers L1 mt=0 GTT)
 # Zero NVMe expert paging during inference. Idle sleep and /sleep hook release all GTT and host RAM banks.
 apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
@@ -176,7 +176,7 @@ metadata:
     app: qwen3-30b-a3b-worker-1
     app.kubernetes.io/part-of: qwen3-30b-a3b
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -250,9 +250,9 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "2304"
+            - "6144"
             - --expert-ram-mb
-            - "3584"
+            - "512"
           ports:
             - name: fabric
               containerPort: 9000
@@ -305,7 +305,7 @@ metadata:
     app: qwen3-30b-a3b-worker-2
     app.kubernetes.io/part-of: qwen3-30b-a3b
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -379,9 +379,9 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "2560"
+            - "5888"
             - --expert-ram-mb
-            - "3584"
+            - "512"
           ports:
             - name: fabric
               containerPort: 9000
@@ -435,7 +435,7 @@ metadata:
     app.kubernetes.io/part-of: qwen3-30b-a3b
     inference.llmkube.dev/service: qwen3-30b-a3b
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -516,9 +516,9 @@ spec:
             - "1"
             - --kv-q8
             - --expert-cache-mb
-            - "2304"
+            - "5500"
             - --expert-ram-mb
-            - "3200"
+            - "512"
             - --spec-pld
             - --spec-pld-k
             - "4"
