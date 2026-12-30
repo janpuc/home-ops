@@ -26,6 +26,8 @@ spec:
       create: true
       name: apu.amd.com
     node:
+      nodeSelector:
+        topology.kubernetes.io/zone: m
       cdiRoot: /run/cdi
       enableVulkanLayer: true
       enableBindingConditions: true

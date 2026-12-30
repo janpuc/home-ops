@@ -6,15 +6,18 @@ rendered on demand and pushed to nodes with `talosctl`.
 
 ## Layout
 
-| Path                                    | Purpose                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| `cluster.yaml.j2`                       | Documents applied to every node                                           |
-| `controlplane.yaml.j2`                  | Control-plane-only documents, including `machine.type`                    |
-| `workers.yaml.j2`                       | Worker-only documents (does not exist yet; created with the first worker) |
-| `nodes/<role>/<node>.yaml.j2`           | Per-node documents (hostname, addresses, BGP router ID, zone)             |
-| `nodes/<role>/<node>.schematic.yaml.j2` | Optional per-node schematic override                                      |
-| `schematic.yaml.j2`                     | Shared [Image Factory](https://factory.talos.dev) schematic               |
-| `mise.toml`                             | Tasks (`mise run //talos:...`)                                            |
+| Path                                    | Purpose                                                                |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| `cluster.yaml.j2`                       | Documents applied to every node                                        |
+| `controlplane.yaml.j2`                  | Control-plane-only documents, including `machine.type`                 |
+| `workers.yaml.j2`                       | Worker-only documents (`machine.type: worker`)                         |
+| `profiles/<hardware>.yaml.j2`           | Shared hardware profile snippets included by nodes on the same board   |
+| `nodes/<role>/<node>.yaml.j2`           | Per-node documents (hostname, addresses, zone, disk/NIC selectors)     |
+| `nodes/<role>/<node>.schematic.yaml.j2` | Optional per-node schematic override                                   |
+| `schematic.yaml.j2`                     | Shared [Image Factory](https://factory.talos.dev) schematic            |
+| `mise.toml`                             | Tasks (`mise run //talos:...`)                                         |
+
+Zones follow hardware class (`topology.kubernetes.io/zone`): `m` (Lenovo M75q-1 small nodes), `p520` (ThinkStation P520 VMs), and `dpu` (upcoming Dell `0X322F` ARM64 DPUs).
 
 ## Rendering
 
