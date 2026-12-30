@@ -28,6 +28,8 @@ spec:
               TZ: Europe/Warsaw
               UMASK: "022"
               HOLYARRS_LOW_MEMORY: "0"
+              HOLYARRS_METRICS: "1"
+              HOLYARRS_API_KEY_FILE: /run/secrets/holyarrs/api-key
               HOLYARRS_ALLOWED_HOSTS: holyarrs.janpuc.com
               # Applies only the settings blocks named in this file at startup, leaving UI settings untouched.
               HOLYARRS_CONFIG_FILE: /run/config/holyarrs.yaml
@@ -135,6 +137,13 @@ spec:
         globalMounts:
           - path: /run/secrets/agentgateway/token
             subPath: token
+            readOnly: true
+      api-key:
+        type: secret
+        name: holyarrs-api-key
+        globalMounts:
+          - path: /run/secrets/holyarrs/api-key
+            subPath: api-key
             readOnly: true
       config:
         existingClaim: "{{ .Release.Name }}"
