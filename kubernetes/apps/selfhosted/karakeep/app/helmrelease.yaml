@@ -107,6 +107,8 @@ spec:
       chrome:
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          runtimeClassName: gvisor
         containers:
           chrome:
             image:

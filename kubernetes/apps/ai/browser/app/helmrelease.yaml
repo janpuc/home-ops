@@ -14,6 +14,7 @@ spec:
       browser:
         strategy: Recreate
         pod:
+          runtimeClassName: gvisor
           automountServiceAccountToken: false
           securityContext:
             fsGroup: 1000

@@ -46,6 +46,7 @@ spec:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
     defaultPodOptions:
+      runtimeClassName: gvisor
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
