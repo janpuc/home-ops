@@ -10,3 +10,15 @@ spec:
     requests:
       storage: 5Gi
   storageClassName: ichor-fast-async
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sabnzbd-incomplete
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 80Gi
+  storageClassName: ichor-fast-local

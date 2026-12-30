@@ -11,6 +11,7 @@ spec:
   values:
     controllers:
       sabnzbd:
+        strategy: Recreate
         containers:
           app:
             image:
@@ -84,6 +85,10 @@ spec:
     persistence:
       config:
         existingClaim: sabnzbd
+      incomplete:
+        existingClaim: sabnzbd-incomplete
+        globalMounts:
+          - path: /incomplete
       media:
         type: nfs
         server: bigmouth.internal

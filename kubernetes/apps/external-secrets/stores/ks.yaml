@@ -19,10 +19,16 @@ spec:
       name: k8s-kopiur-secret
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
+      name: k8s-onepassword-sdk
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
       name: onepassword-apps
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore
       name: onepassword-infra
+    - apiVersion: external-secrets.io/v1
+      kind: ClusterSecretStore
+      name: onepassword-media
   healthCheckExprs:
     - apiVersion: external-secrets.io/v1
       kind: ClusterSecretStore

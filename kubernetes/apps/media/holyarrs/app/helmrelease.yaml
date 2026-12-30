@@ -27,6 +27,7 @@ spec:
             env:
               TZ: Europe/Warsaw
               UMASK: "022"
+              HOLYARRS_LOW_MEMORY: "0"
               HOLYARRS_ALLOWED_HOSTS: holyarrs.janpuc.com
               # Applies only the settings blocks named in this file at startup, leaving UI settings untouched.
               HOLYARRS_CONFIG_FILE: /run/config/holyarrs.yaml
@@ -82,9 +83,9 @@ spec:
             resources:
               requests:
                 cpu: 15m
-                memory: 128Mi
+                memory: 256Mi
               limits:
-                memory: 1Gi
+                memory: 2Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true

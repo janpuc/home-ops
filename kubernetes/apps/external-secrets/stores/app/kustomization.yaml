@@ -6,5 +6,7 @@ resources:
   - ./k8s-agentgateway-clients.yaml
   - ./k8s-github-status-secret.yaml
   - ./k8s-kopiur-secret.yaml
+  - ./k8s-onepassword-sdk.yaml
   - ./onepassword-apps.yaml
   - ./onepassword-infra.yaml
+  - ./onepassword-media.yaml
