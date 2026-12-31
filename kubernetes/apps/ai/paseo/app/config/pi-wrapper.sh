@@ -67,4 +67,42 @@ if [ -z "${MEMINI_NAMESPACE:-}" ]; then
   export MEMINI_NAMESPACE
 fi
 
+load_project_env() {
+  dir="$(pwd -P)"
+  if common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"; then
+    case "$common" in
+      */.git)
+        repo_root="${common%/.git}"
+        [ -d "$repo_root" ] && dir="$repo_root"
+        ;;
+    esac
+  fi
+
+  proj=""
+  case "$dir" in
+    /workspace/Work/*)
+      rest="${dir#/workspace/Work/}"
+      proj="${rest%%/*}"
+      ;;
+    /workspace/Development/*)
+      rest="${dir#/workspace/Development/}"
+      proj="${rest%%/*}"
+      ;;
+  esac
+
+  if [ -n "$proj" ] && [ -f "/home/paseo/.config/project-env/${proj}.env" ]; then
+    prev_gh="${GH_TOKEN:-}"
+    set -a
+    # shellcheck disable=SC1090
+    . "/home/paseo/.config/project-env/${proj}.env"
+    set +a
+    # Keep GITHUB_TOKEN aligned when a project env overrides GH_TOKEN for another GitHub org.
+    if [ -n "${GH_TOKEN:-}" ] && [ "$GH_TOKEN" != "$prev_gh" ]; then
+      export GITHUB_TOKEN="$GH_TOKEN"
+    fi
+  fi
+}
+
+load_project_env
+
 exec /home/paseo/.npm-global/bin/pi "$@"
