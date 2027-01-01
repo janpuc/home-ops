@@ -1,0 +1,350 @@
+{
+  "uid": "p520-nas",
+  "title": "P520 & BigMouth NAS",
+  "tags": ["p520", "proxmox", "bigmouth", "zfs", "nvidia"],
+  "editable": true,
+  "timezone": "browser",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "description": "Single-pane overview for ThinkStation P520 host, BigMouth TrueNAS ZFS Vault pool, drive thermals, and k8s-4 Quadro P2000 GPU.",
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Data source",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "prometheus",
+          "value": "prometheus"
+        },
+        "hide": 2
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Vault Pool",
+      "gridPos": { "x": 0, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_zfs_zpool_state{instance=\"bigmouth.internal:9100\",zpool=\"Vault\",state=\"online\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "ONLINE", "color": "green" }, "0": { "text": "DEGRADED", "color": "red" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Vault Free",
+      "gridPos": { "x": 3, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_filesystem_avail_bytes{instance=\"bigmouth.internal:9100\",mountpoint=\"/mnt/Vault\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 2,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 2000000000000 }, { "color": "green", "value": 4000000000000 }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "ZFS ARC Hit Ratio",
+      "gridPos": { "x": 6, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(node_zfs_arc_hits{instance=\"bigmouth.internal:9100\"}[5m]) / clamp_min(rate(node_zfs_arc_hits{instance=\"bigmouth.internal:9100\"}[5m]) + rate(node_zfs_arc_misses{instance=\"bigmouth.internal:9100\"}[5m]), 1e-9)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 80 }, { "color": "green", "value": 95 }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "ZFS ARC Size",
+      "gridPos": { "x": 9, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_zfs_arc_size{instance=\"bigmouth.internal:9100\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "decimals": 1
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "P520 CPU Temp",
+      "gridPos": { "x": 12, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_hwmon_temp_celsius{instance=\"p520.internal:9100\",chip=\"platform_coretemp_0\",sensor=\"temp1\"}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 75 }, { "color": "red", "value": 85 }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "P2000 GPU Temp",
+      "gridPos": { "x": 15, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_temperature_gpu"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 70 }, { "color": "red", "value": 82 }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "P2000 Power",
+      "gridPos": { "x": 18, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_power_draw_watts"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 55 }, { "color": "red", "value": 70 }] }
+        }
+      },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Drives SMART",
+      "gridPos": { "x": 21, "y": 0, "w": 3, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(smartctl_device_smart_status{instance=~\"p520.internal:9633|bigmouth.internal:9633\"})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "ALL OK", "color": "green" }, "0": { "text": "FAILED", "color": "red" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "BigMouth ZFS ARC Size vs Target",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_zfs_arc_size{instance=\"bigmouth.internal:9100\"}",
+          "legendFormat": "ARC Size"
+        },
+        {
+          "refId": "B",
+          "expr": "node_zfs_arc_c{instance=\"bigmouth.internal:9100\"}",
+          "legendFormat": "ARC Target (c)"
+        },
+        {
+          "refId": "C",
+          "expr": "node_zfs_arc_c_max{instance=\"bigmouth.internal:9100\"}",
+          "legendFormat": "ARC Max (c_max)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "custom": { "fillOpacity": 12, "lineWidth": 2 } }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "BigMouth NFSv4 Server RPCs/s & ARC Hit Ratio",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(node_nfsd_server_rpcs_total{instance=\"bigmouth.internal:9100\"}[5m]))",
+          "legendFormat": "NFSv4 RPCs/s"
+        },
+        {
+          "refId": "B",
+          "expr": "100 * rate(node_zfs_arc_hits{instance=\"bigmouth.internal:9100\"}[5m]) / clamp_min(rate(node_zfs_arc_hits{instance=\"bigmouth.internal:9100\"}[5m]) + rate(node_zfs_arc_misses{instance=\"bigmouth.internal:9100\"}[5m]), 1e-9)",
+          "legendFormat": "ARC Hit Ratio %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "custom": { "fillOpacity": 10, "lineWidth": 2 } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "ARC Hit Ratio %" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "custom.axisPlacement", "value": "right" },
+              { "id": "min", "value": 0 },
+              { "id": "max", "value": 100 }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "BigMouth Network Throughput (vmbr0 VirtIO)",
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_transmit_bytes_total{instance=\"bigmouth.internal:9100\",device!~\"lo|docker.*|veth.*|br-.*\"}[2m])",
+          "legendFormat": "TX ({{device}})"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_receive_bytes_total{instance=\"bigmouth.internal:9100\",device!~\"lo|docker.*|veth.*|br-.*\"}[2m])",
+          "legendFormat": "RX ({{device}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "Bps", "custom": { "fillOpacity": 15, "lineWidth": 2 } }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Drive Temperatures (HDD Mirror, Boot SSD, NVMe Special Vdev)",
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_temperature{instance=~\"p520.internal:9633|bigmouth.internal:9633\",temperature_type=\"current\"}",
+          "legendFormat": "{{instance}} / {{device}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": { "fillOpacity": 10, "lineWidth": 2 },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 55 }, { "color": "red", "value": 65 }] }
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Quadro P2000 Utilization & VRAM",
+      "gridPos": { "x": 0, "y": 18, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvidia_smi_utilization_decoder_ratio * 100",
+          "legendFormat": "NVDEC %"
+        },
+        {
+          "refId": "B",
+          "expr": "nvidia_smi_utilization_encoder_ratio * 100",
+          "legendFormat": "NVENC %"
+        },
+        {
+          "refId": "C",
+          "expr": "nvidia_smi_utilization_gpu_ratio * 100",
+          "legendFormat": "CUDA / GPU %"
+        },
+        {
+          "refId": "D",
+          "expr": "100 * nvidia_smi_memory_used_bytes / nvidia_smi_memory_total_bytes",
+          "legendFormat": "VRAM %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100, "custom": { "fillOpacity": 12, "lineWidth": 2 } }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "P520 Host, BigMouth & k8s-4 CPU Utilization",
+      "gridPos": { "x": 12, "y": 18, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "${datasource}" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{instance=~\"p520.internal:9100|bigmouth.internal:9100|192.168.69.24:9100\",mode=\"idle\"}[2m])))",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percent", "min": 0, "max": 100, "custom": { "fillOpacity": 12, "lineWidth": 2 } }
+      }
+    }
+  ]
+}

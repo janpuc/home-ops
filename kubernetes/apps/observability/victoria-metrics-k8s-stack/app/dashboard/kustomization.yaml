@@ -6,6 +6,9 @@ configMapGenerator:
   - name: speakers-dashboard
     files:
       - speakers.json
+  - name: p520-nas-dashboard
+    files:
+      - p520-nas.json
 generatorOptions:
   disableNameSuffixHash: true
   # Grafana's own ${...} variables, not Flux's.
