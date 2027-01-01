@@ -12,13 +12,14 @@ spec:
   values:
     controllers:
       plex:
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
           app:
             image:
-              repository: ghcr.io/home-operations/plex-next
-              tag: 1.43.6.11212@sha256:1fcf1bb3130cb21c76488fb1301b2da151ae708262ddaf8d2bb6afede5a6633a
+              repository: ghcr.io/home-operations/plex
+              tag: 1.43.6.11212@sha256:afd4533e19711e14c95f2f39d2fefe73076e4959a130f8bde8bbb048e2ad2821
             env:
               TZ: Europe/Warsaw
               PLEX_ADVERTISE_URL: https://plex.janpuc.com:443,http://192.168.69.60:32400,http://plex.media.svc.cluster.local:32400
