@@ -13,6 +13,9 @@ spec:
     controllers:
       tdarr:
         strategy: Recreate
+        pod:
+          annotations:
+            descheduler.alpha.kubernetes.io/evict: "false"
         containers:
           app:
             image:
@@ -28,6 +31,7 @@ spec:
               webUIPort: &webPort "8265"
               inContainer: "true"
               internalNode: "true"
+              nodeID: k8s-4-p2000
               nodeName: k8s-4-p2000
               # Pin FFmpeg 7 (nv-codec-headers <= 13.0) for Quadro P2000 Pascal LTS 580.x driver.
               ffmpegVersion: "7"
