@@ -15,6 +15,21 @@ spec:
 apiVersion: observability.giantswarm.io/v1alpha2
 kind: Silence
 metadata:
+  name: p520-memory-high-utilization
+spec:
+  # Proxmox host pins 26 GiB of 30 GiB RAM for BigMouth (16 GiB) and k8s-4
+  # (10 GiB) with ballooning disabled for VFIO DMA, so steady-state host
+  # memory utilization sits around 92% by design.
+  matchers:
+    - name: alertname
+      value: NodeMemoryHighUtilization
+    - name: instance
+      value: p520.internal:9100
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/observability.giantswarm.io/silence_v1alpha2.json
+apiVersion: observability.giantswarm.io/v1alpha2
+kind: Silence
+metadata:
   name: kube-memory-overcommit
 spec:
   matchers:
