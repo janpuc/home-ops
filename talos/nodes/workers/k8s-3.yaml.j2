@@ -21,14 +21,12 @@ features:
   tx-checksum-ipv6: false
 ---
 # Temporary SATA-only layout until old_nvme0n1 returns from p520 in Stage 4.
-# wipe: true clears the old TrueNAS SCALE boot-pool on initial install; switch
-# back to profiles/m75q.yaml.j2 once the NVMe is reinstalled.
+# Switch back to profiles/m75q.yaml.j2 once the NVMe is reinstalled.
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
     match: disk.transport == 'sata'
-  wipe: true
 ---
 apiVersion: v1alpha1
 kind: VolumeConfig

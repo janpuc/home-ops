@@ -448,6 +448,16 @@ spec:
                 - action: replace
                   target_label: job
                   replacement: node-exporter
+            - targets:
+                - 192.168.69.10:9100
+              path: /metrics
+              relabelConfigs:
+                - action: replace
+                  target_label: instance
+                  replacement: p520.internal:9100
+                - action: replace
+                  target_label: job
+                  replacement: node-exporter
       - apiVersion: operator.victoriametrics.com/v1beta1
         kind: VMStaticScrape
         metadata:
@@ -459,6 +469,23 @@ spec:
                 - bigmouth.internal:9633
               path: /metrics
               relabelConfigs:
+                - action: replace
+                  target_label: job
+                  replacement: smartctl-exporter
+              metricRelabelConfigs:
+                # BigMouth VM passes SATA HDDs via virtio-scsi (no ATA SMART), so physical
+                # SATA SMART is scraped on p520.internal:9633 while VFIO NVMes stay here.
+                - action: drop
+                  source_labels:
+                    - device
+                  regex: sd.*
+            - targets:
+                - 192.168.69.10:9633
+              path: /metrics
+              relabelConfigs:
+                - action: replace
+                  target_label: instance
+                  replacement: p520.internal:9633
                 - action: replace
                   target_label: job
                   replacement: smartctl-exporter
