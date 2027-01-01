@@ -10,18 +10,9 @@ selector:
   match: mac(link.permanent_addr) == "bc:24:11:be:92:2e"
 ---
 apiVersion: v1alpha1
-kind: LinkConfig
+kind: DHCPv4Config
 name: eth0
-up: true
-addresses:
-  - address: 192.168.69.24/24
-routes:
-  - gateway: 192.168.69.1
----
-apiVersion: v1alpha1
-kind: ResolverConfig
-nameservers:
-  - address: 192.168.69.1
+routeMetric: 0
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig

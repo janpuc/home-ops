@@ -1,0 +1,73 @@
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: k8s-3
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: eth0
+selector:
+  match: mac(link.permanent_addr) == "6c:4b:90:e6:9d:4a"
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: eth0
+routeMetric: 0
+---
+apiVersion: v1alpha1
+kind: EthernetConfig
+name: eth0
+features:
+  tx-checksum-ipv6: false
+---
+# Temporary SATA-only layout until old_nvme0n1 returns from p520 in Stage 4.
+# wipe: true clears the old TrueNAS SCALE boot-pool on initial install; switch
+# back to profiles/m75q.yaml.j2 once the NVMe is reinstalled.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.transport == 'sata'
+  wipe: true
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: disk.transport == 'sata'
+  minSize: 2GB
+  maxSize: 80GB
+  grow: false
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: miroir-slow
+provisioning:
+  diskSelector:
+    match: disk.transport == 'sata'
+  minSize: 40GB
+  maxSize: 50GB
+---
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: ichor-fast
+provisioning:
+  diskSelector:
+    match: disk.transport == 'sata'
+  minSize: 80GB
+  maxSize: 100GB
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: amdgpu
+---
+apiVersion: v1alpha1
+kind: SysfsConfig
+params:
+  class.scsi_host.host0.link_power_management_policy: max_performance
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  topology.kubernetes.io/zone: m
