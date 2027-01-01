@@ -15,24 +15,11 @@ spec:
         strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
-        initContainers:
-          clean-va-dri-symlink:
-            image: &image
-              repository: ghcr.io/home-operations/plex
-              tag: 1.43.6.11212@sha256:afd4533e19711e14c95f2f39d2fefe73076e4959a130f8bde8bbb048e2ad2821
-            command:
-              - /bin/sh
-              - -c
-              - >-
-                p="/config/Library/Application Support/Plex Media Server/Cache/va-dri-linux-x86_64";
-                [ -L "$p" ] && rm -fv "$p" || true
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
         containers:
           app:
-            image: *image
+            image:
+              repository: ghcr.io/home-operations/plex
+              tag: 1.43.6.11212@sha256:afd4533e19711e14c95f2f39d2fefe73076e4959a130f8bde8bbb048e2ad2821
             env:
               TZ: Europe/Warsaw
               PLEX_ADVERTISE_URL: https://plex.janpuc.com:443,http://192.168.69.60:32400,http://plex.media.svc.cluster.local:32400
