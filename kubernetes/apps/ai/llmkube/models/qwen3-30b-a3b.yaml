@@ -231,7 +231,7 @@ metadata:
     app: qwen3-30b-a3b-worker-1
     app.kubernetes.io/part-of: qwen3-30b-a3b
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -370,7 +370,7 @@ metadata:
     app: qwen3-30b-a3b-worker-2
     app.kubernetes.io/part-of: qwen3-30b-a3b
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -509,7 +509,7 @@ metadata:
     app: qwen3-30b-a3b-worker-3
     app.kubernetes.io/part-of: qwen3-30b-a3b
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -649,7 +649,7 @@ metadata:
     app.kubernetes.io/part-of: qwen3-30b-a3b
     inference.llmkube.dev/service: qwen3-30b-a3b
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
