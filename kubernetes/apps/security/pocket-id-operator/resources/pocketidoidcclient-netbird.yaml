@@ -6,9 +6,9 @@ metadata:
 spec:
   name: NetBird
   callbackUrls:
-    - https://vpn.janpuc.com:8443/oauth2/callback
-    - https://vpn.janpuc.com:8443/auth
-    - https://vpn.janpuc.com:8443/silent-auth
+    - https://vpn.janpuc.com/oauth2/callback
+    - https://vpn.janpuc.com/auth
+    - https://vpn.janpuc.com/silent-auth
   pkceEnabled: false
   allowedUserGroups:
     - name: id-admin
