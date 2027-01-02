@@ -34,7 +34,7 @@ spec:
       segmentMiB: 64
       pools:
         - name: slow
-          poolPath: /dev/disk/by-partlabel/r-miroir-slow
+          poolPath: /dev/disk/by-partlabel/r-ichor-slow
           poolMode: block
           extentKiB: 64
           segmentMiB: 64
