@@ -20,12 +20,6 @@ spec:
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: photos.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
-        - hostname: search.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: home.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: veranda.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
         - hostname: id.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: hass.janpuc.com
@@ -33,14 +27,6 @@ spec:
         - hostname: home-assistant.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: karakeep.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: uchiyomi.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: comics.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: status.janpuc.com
-          origin: envoy-external.network.svc.cluster.local:443
-        - hostname: gatus-sidecar.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443
         - hostname: kromgo.janpuc.com
           origin: envoy-external.network.svc.cluster.local:443

@@ -9,6 +9,16 @@ spec:
     kind: OCIRepository
     name: kromgo
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: kromgo
+            patch: |-
+              - op: add
+                path: /spec/template/spec/runtimeClassName
+                value: gvisor
   values:
     config:
       prometheus: http://vmsingle-vm.{{ .Release.Namespace }}.svc.cluster.local:8428

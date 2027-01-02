@@ -102,6 +102,7 @@ spec:
         mountPath: /tmp
   podTemplate:
     spec:
+      automountServiceAccountToken: false
       volumes:
         - name: tmp
           emptyDir: {}

@@ -104,7 +104,7 @@ spec:
           - comics.janpuc.com
           - "{{ .Release.Name }}.janpuc.com"
         parentRefs:
-          - name: envoy-external
+          - name: envoy-internal
             namespace: network
     persistence:
       data:
