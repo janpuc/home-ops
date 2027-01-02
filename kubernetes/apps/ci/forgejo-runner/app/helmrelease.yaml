@@ -144,9 +144,11 @@ spec:
             subPath: config.yaml
             readOnly: true
       runner-token:
-        type: secret
-        name: forgejo-runner-token
-        optional: true
+        type: custom
+        volumeSpec:
+          secret:
+            secretName: forgejo-runner-token
+            optional: true
         globalMounts:
           - path: /run/secrets/runner
             readOnly: true
