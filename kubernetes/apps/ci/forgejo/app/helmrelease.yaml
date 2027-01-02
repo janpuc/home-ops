@@ -158,9 +158,7 @@ spec:
         globalMounts:
           - path: /var/lib/gitea
       nas:
-        type: nfs
-        server: bigmouth.internal
-        path: /mnt/Vault/Code/forgejo
+        existingClaim: forgejo-nas
         globalMounts:
           - path: /var/lib/gitea/nas
       tmp:
