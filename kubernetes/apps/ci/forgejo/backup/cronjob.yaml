@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/batch/cronjob_v1.json
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: forgejo-pgdump
+spec:
+  # Runs after immich-pgdump (02:20) and before Kopiur's 03:00 verification window;
+  # the next two-hourly Kopiur snapshot of forgejo-pgdump encrypts it to bigmouth NAS.
+  schedule: "35 2 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: pgdump
+              image: ghcr.io/cloudnative-pg/postgresql:18.6-standard-bookworm
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  rm -f /dumps/forgejo-*.dump.part
+                  out="/dumps/forgejo-$(date -u +%Y%m%dT%H%MZ).dump"
+                  pg_dump --format=custom --no-owner --dbname="$DATABASE_URL" --file="$out.part"
+                  mv "$out.part" "$out"
+                  ls -1t /dumps/forgejo-*.dump | tail -n +8 | xargs -r rm -f --
+                  ls -lh /dumps
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: forgejo-postgres-app
+                      key: uri
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                - name: dumps
+                  mountPath: /dumps
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: dumps
+              persistentVolumeClaim:
+                claimName: forgejo-pgdump
+            - name: tmp
+              emptyDir: {}
