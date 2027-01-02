@@ -36,6 +36,7 @@ spec:
         - key: kubernetes.io/metadata.name
           operator: In
           values:
+            - ci
             - games
             - home
             - kopiur-system
