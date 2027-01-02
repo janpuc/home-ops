@@ -23,8 +23,8 @@ spec:
     driverName: ichor.janpuc.com
     image:
       repository: ghcr.io/janpuc/ichor
-      tag: v0.4.22
-      digest: sha256:ba867ea0614aaabda5a0a46f10f06920a4a3142ba2968c4b15b03187765cab39
+      tag: v0.4.24
+      digest: sha256:16f28cd7e028782bd7f553300a8396b2879bc1e4911f213481bb6137992d0f12
     encryption:
       enabled: true
     node:
