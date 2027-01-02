@@ -13,6 +13,13 @@ spec:
       providerSpecific:
         - name: cloudflare/proxied
           value: "false"
+    - dnsName: vpn.janpuc.com
+      recordType: A
+      targets:
+        - 18.185.243.254
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
     - dnsName: external.janpuc.com
       recordType: CNAME
       targets:
