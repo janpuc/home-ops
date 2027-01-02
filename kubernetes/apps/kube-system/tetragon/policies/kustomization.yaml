@@ -3,5 +3,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./audit-sensitive-files.yaml
+  - ./admission-policies.yaml
+  - ./audit-exposed-suspicious-exec.yaml
   - ./audit-kernel-module-load.yaml
+  - ./audit-ptrace-and-fileless-exec.yaml
+  - ./audit-sensitive-files.yaml
+  - ./audit-sensitive-lan-connect.yaml
+  - ./enforce-exposed-no-shell.yaml
+  - ./prometheusrule.yaml

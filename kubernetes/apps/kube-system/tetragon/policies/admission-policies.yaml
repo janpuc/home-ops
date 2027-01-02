@@ -1,0 +1,79 @@
+---
+# Native Kubernetes ValidatingAdmissionPolicies (CEL, zero extra pods).
+# 1. Hard-deny privileged containers or allowPrivilegeEscalation in restricted app namespaces.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: disallow-privilege-escalation-workloads
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          (!has(c.securityContext) || !has(c.securityContext.privileged) || !c.securityContext.privileged) &&
+          has(c.securityContext) && has(c.securityContext.allowPrivilegeEscalation) &&
+          c.securityContext.allowPrivilegeEscalation == false
+        )
+      message: "All containers in restricted workload namespaces must set securityContext.allowPrivilegeEscalation=false and privileged!=true."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: disallow-privilege-escalation-workloads
+spec:
+  policyName: disallow-privilege-escalation-workloads
+  validationActions:
+    - Deny
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - games
+            - home
+            - kopiur-system
+            - security
+---
+# 2. Warn and audit when containers in exposed namespaces are not pinned by @sha256: digest.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-pinned-digests-exposed
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c, c.image.contains("@sha256:"))
+      message: "Container images in exposed workload namespaces should be pinned by @sha256: digest."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-pinned-digests-exposed
+spec:
+  policyName: require-pinned-digests-exposed
+  validationActions:
+    - Warn
+    - Audit
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - media
+            - security
+            - selfhosted

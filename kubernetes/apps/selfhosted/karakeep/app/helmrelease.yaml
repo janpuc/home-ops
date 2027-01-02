@@ -17,6 +17,7 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
     controllers:
       karakeep:
         forceRename: karakeep
@@ -104,6 +105,11 @@ spec:
                 memory: 256Mi
               limits:
                 memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
       chrome:
         annotations:
           reloader.stakater.com/auto: "true"

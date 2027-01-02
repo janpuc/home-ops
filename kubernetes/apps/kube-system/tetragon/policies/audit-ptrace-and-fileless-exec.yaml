@@ -1,0 +1,37 @@
+---
+# Detect container process injection (ptrace) and fileless or /dev/shm payload execution.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: audit-ptrace-and-fileless-exec
+spec:
+  kprobes:
+    - call: sys_ptrace
+      syscall: true
+      message: "Container process attempted ptrace"
+      selectors:
+        - matchPIDs:
+            - operator: NotIn
+              followForks: true
+              isNamespacePID: true
+              values:
+                - 0
+    - call: security_bprm_check
+      syscall: false
+      message: "Container executed binary from memfd or /dev/shm"
+      args:
+        - index: 0
+          type: linux_binprm
+      selectors:
+        - matchPIDs:
+            - operator: NotIn
+              followForks: true
+              isNamespacePID: true
+              values:
+                - 0
+          matchArgs:
+            - index: 0
+              operator: Prefix
+              values:
+                - /memfd:
+                - /dev/shm/

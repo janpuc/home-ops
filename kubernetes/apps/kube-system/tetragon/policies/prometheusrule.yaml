@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tetragon-security
+spec:
+  groups:
+    - name: security.runtime.rules
+      rules:
+        - alert: TetragonSecurityPolicyHit
+          expr: |-
+            sum by (namespace, workload, pod, binary) (
+              increase(tetragon_events_total{type=~"PROCESS_KPROBE|PROCESS_LSM"}[5m])
+            ) > 0
+          for: 0m
+          annotations:
+            summary: >-
+              Tetragon TracingPolicy matched in {{ $labels.namespace }}/{{ $labels.pod }} (binary={{ $labels.binary }})
+          labels:
+            severity: warning
+        - alert: HubblePolicyDeniedBurst
+          expr: |-
+            sum by (source, destination) (
+              increase(hubble_drop_total{reason="POLICY_DENIED"}[5m])
+            ) > 25
+          for: 2m
+          annotations:
+            summary: >-
+              Cilium NetworkPolicy dropped >25 packets in 5m from {{ $labels.source }} to {{ $labels.destination }}
+          labels:
+            severity: warning

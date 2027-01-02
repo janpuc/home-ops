@@ -1,0 +1,49 @@
+---
+# Detect any container attempting TCP connections to Proxmox (p520) or TrueNAS (bigmouth) admin/SSH ports.
+# Does not match NFS (2049) or node-exporter/smartctl-exporter scrapes.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: audit-sensitive-lan-connect
+spec:
+  kprobes:
+    - call: tcp_connect
+      syscall: false
+      message: "Container attempted TCP connect to Proxmox or TrueNAS management port"
+      args:
+        - index: 0
+          type: sock
+      selectors:
+        - matchPIDs:
+            - operator: NotIn
+              followForks: true
+              isNamespacePID: true
+              values:
+                - 0
+          matchArgs:
+            - index: 0
+              operator: DAddr
+              values:
+                - 192.168.69.10
+            - index: 0
+              operator: DPort
+              values:
+                - "22"
+                - "8006"
+        - matchPIDs:
+            - operator: NotIn
+              followForks: true
+              isNamespacePID: true
+              values:
+                - 0
+          matchArgs:
+            - index: 0
+              operator: DAddr
+              values:
+                - 192.168.69.15
+            - index: 0
+              operator: DPort
+              values:
+                - "22"
+                - "80"
+                - "443"

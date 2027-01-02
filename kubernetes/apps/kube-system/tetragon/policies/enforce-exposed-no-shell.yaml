@@ -1,0 +1,39 @@
+---
+# Active kernel enforcement (Sigkill) on minimal/distroless internet-exposed pods.
+# Pocket ID and Kromgo are pure Go binaries and never legitimately spawn shells or network tools.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: enforce-exposed-no-shell
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - pocket-id
+          - kromgo
+  kprobes:
+    - call: security_bprm_check
+      syscall: false
+      message: "Blocked shell or exfil tool execution in distroless exposed pod"
+      args:
+        - index: 0
+          type: linux_binprm
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: Prefix
+              values:
+                - /bin/sh
+                - /bin/bash
+                - /bin/ash
+                - /usr/bin/curl
+                - /usr/bin/wget
+                - /usr/bin/nc
+                - /bin/nc
+                - /usr/bin/socat
+                - /usr/bin/python
+                - /memfd:
+          matchActions:
+            - action: Sigkill

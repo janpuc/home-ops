@@ -1,0 +1,38 @@
+---
+# Audit suspicious execution of exfil/recon tools or /tmp payloads inside exposed app pods.
+# Run in alert-only mode for 7 days to verify zero false positives before flipping to Sigkill.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: audit-exposed-suspicious-exec
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - plex
+          - immich
+          - karakeep
+          - holyarrs
+  kprobes:
+    - call: security_bprm_check
+      syscall: false
+      message: "Suspicious binary executed in exposed application pod"
+      args:
+        - index: 0
+          type: linux_binprm
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: Prefix
+              values:
+                - /usr/bin/nc
+                - /bin/nc
+                - /usr/bin/socat
+                - /usr/bin/nmap
+                - /usr/bin/curl
+                - /usr/bin/wget
+                - /memfd:
+                - /tmp/
+                - /dev/shm/
