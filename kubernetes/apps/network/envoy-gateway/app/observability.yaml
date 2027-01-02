@@ -15,7 +15,7 @@ spec:
       honorLabels: true
   selector:
     matchLabels:
-      app.kubernetes.io/component: envoy
+      app.kubernetes.io/component: proxy
       app.kubernetes.io/name: envoy
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/servicemonitor_v1.json
