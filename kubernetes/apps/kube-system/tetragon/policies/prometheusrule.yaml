@@ -11,7 +11,7 @@ spec:
         - alert: TetragonSecurityPolicyHit
           expr: |-
             sum by (namespace, workload, pod, binary) (
-              increase(tetragon_events_total{type=~"PROCESS_KPROBE|PROCESS_LSM"}[5m])
+              increase(tetragon_events_total{event_type=~"PROCESS_KPROBE|PROCESS_LSM"}[5m])
             ) > 0
           for: 0m
           annotations:
