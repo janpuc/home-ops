@@ -320,6 +320,24 @@ def ensure_policies(api: NetBirdAPI, groups: dict[str, str], exit_node_id: str) 
         print(f"[policy] DELETED default allow-all policy ({default_pol['id']})")
 
 
+def mint_setup_key(api: NetBirdAPI, name: str, group_name: str) -> None:
+    existing = api.req("GET", "/groups") or []
+    hit = next((g for g in existing if g["name"].lower() == group_name.lower()), None)
+    if not hit:
+        raise RuntimeError(f"Group '{group_name}' not found")
+    payload = {
+        "name": f"{name}-{group_name}",
+        "type": "one-off",
+        "expires_in": 86400,
+        "auto_groups": [hit["id"]],
+        "usage_limit": 1,
+        "ephemeral": False,
+        "allow_extra_dns_labels": False,
+    }
+    created = api.req("POST", "/setup-keys", payload)
+    print(f"GROUP={hit['name']} EXPIRES={created.get('expires')} KEY={created['key']}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync NetBird zero-trust topology and ACLs")
     parser.add_argument("--url", default="https://vpn.janpuc.com:8443", help="NetBird management base URL")
@@ -327,6 +345,12 @@ def main() -> int:
         "--no-masquerade",
         action="store_true",
         help="Disable masquerade on routing peers (use only after UDR 100.64.0.0/10 route points to nb-router)",
+    )
+    parser.add_argument(
+        "--mint-key",
+        nargs=2,
+        metavar=("NAME", "GROUP"),
+        help="Mint a single-use 24h setup key auto-assigned to GROUP and exit",
     )
     args = parser.parse_args()
 
@@ -336,6 +360,10 @@ def main() -> int:
         return 1
 
     api = NetBirdAPI(args.url, token)
+    if args.mint_key:
+        mint_setup_key(api, args.mint_key[0], args.mint_key[1])
+        return 0
+
     groups = ensure_groups(api)
     primary, backup = find_router_peers(api)
     ensure_home_lan(api, groups, primary, backup, masquerade=not args.no_masquerade)
