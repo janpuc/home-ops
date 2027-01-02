@@ -41,6 +41,7 @@ extraArgs:
   feature-gates: HPAScaleToZero=true
   max-mutating-requests-inflight: "100"
   max-requests-inflight: "200"
+  shutdown-delay-duration: 15s
   watch-cache-sizes: "events#50,secrets#50,configmaps#50,replicasets.apps#50"
 image: registry.k8s.io/kube-apiserver:v1.37.3
 resources:
@@ -175,4 +176,3 @@ allowedRoles:
   - os:admin
 allowedKubernetesNamespaces:
   - system-upgrade
-{% include "profiles/m75q.yaml.j2" %}

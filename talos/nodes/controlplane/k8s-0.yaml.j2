@@ -4,6 +4,12 @@ kind: HostnameConfig
 hostname: k8s-0
 ---
 apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 192.168.69.50
+link: enp2s0f0
+---
+apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   topology.kubernetes.io/zone: m
+{% include "../../profiles/m75q.yaml.j2" %}

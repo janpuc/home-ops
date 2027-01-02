@@ -7,7 +7,7 @@ metadata:
 spec:
   allowFirstLastIPs: "No"
   blocks:
-    - start: 192.168.69.49
+    - start: 192.168.69.51 # .50 is reserved for Talos native Layer2VIPConfig (k8s.janpuc.com)
       stop: 192.168.69.69 # .70 is the Apple TV (Tailscale exit node, Thread border router)
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliuml2announcementpolicy_v2alpha1.json
@@ -32,18 +32,15 @@ spec:
   externalIPs: true
   loadBalancerIPs: true
 ---
+# DNS-only anchor so unifi-dns keeps k8s.janpuc.com -> 192.168.69.50 while Talos
+# native Layer2VIPConfig owns ARP/VIP failover independently of Cilium.
 apiVersion: v1
 kind: Service
 metadata:
-  name: kube-api
+  name: kube-api-vip
   annotations:
     external-dns.kubernetes.io/hostname: k8s.janpuc.com
-    lbipam.cilium.io/ips: 192.168.69.50
+    external-dns.kubernetes.io/target: 192.168.69.50
 spec:
-  type: LoadBalancer
-  externalTrafficPolicy: Cluster
-  selector:
-    k8s-app: kube-apiserver
-    tier: control-plane
-  ports:
-    - port: 6443
+  type: ExternalName
+  externalName: k8s.janpuc.com
