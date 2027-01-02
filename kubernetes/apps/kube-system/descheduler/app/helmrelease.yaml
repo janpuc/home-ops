@@ -21,8 +21,10 @@ spec:
             - name: DefaultEvictor
               args:
                 # Never evict single-node GPU pods (plex, tdarr, bge-embedding-m3,
-                # bge-reranker-v2-m3): every node GPU is claimed or pinned to k8s-4, so
-                # evicting them drops active streams/transcodes or reloads weights on the same node.
+                # bge-reranker-v2-m3) or zone-pinned network ingress/tunnel pods
+                # (envoy, towonel-agent): k8s-4 is the only node in zone p520 / GPU,
+                # so evicting them drops active streams/transcodes/tunnels and just
+                # reschedules them right back onto k8s-4 every 5 minutes.
                 labelSelector:
                   matchExpressions:
                     - key: app.kubernetes.io/name
@@ -30,6 +32,8 @@ spec:
                       values:
                         - plex
                         - tdarr
+                        - envoy
+                        - towonel-agent
                     - key: inference.llmkube.dev/model
                       operator: NotIn
                       values:
