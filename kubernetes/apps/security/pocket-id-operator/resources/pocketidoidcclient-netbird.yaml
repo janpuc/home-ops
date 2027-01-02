@@ -9,7 +9,7 @@ spec:
     - https://vpn.janpuc.com:8443/oauth2/callback
     - https://vpn.janpuc.com:8443/auth
     - https://vpn.janpuc.com:8443/silent-auth
-  pkceEnabled: false
+  pkceEnabled: true
   allowedUserGroups:
     - name: id-admin
       namespace: security
