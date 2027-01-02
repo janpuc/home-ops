@@ -10,10 +10,6 @@ spec:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
-  mountOptions:
-    - nfsvers=4.2
-    - hard
-    - noatime
   nfs:
     server: bigmouth.internal
     path: /mnt/Vault/Code/forgejo

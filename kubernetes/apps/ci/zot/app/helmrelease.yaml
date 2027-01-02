@@ -67,10 +67,10 @@ spec:
         data:
           config.json: |-
             {
-              "distSpecVersion": "1.1.0",
+              "distSpecVersion": "1.1.1",
               "storage": {
                 "rootDirectory": "/var/lib/registry",
-                "dedupe": true,
+                "dedupe": false,
                 "gc": true,
                 "gcDelay": "24h",
                 "gcInterval": "24h"

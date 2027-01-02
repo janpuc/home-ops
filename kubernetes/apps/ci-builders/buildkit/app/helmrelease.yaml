@@ -65,6 +65,7 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
+              seccompProfile: { type: Unconfined }
     defaultPodOptions:
       automountServiceAccountToken: false
       securityContext:
@@ -73,7 +74,6 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-        seccompProfile: { type: RuntimeDefault }
     configMaps:
       config:
         data:
