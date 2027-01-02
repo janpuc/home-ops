@@ -1,0 +1,114 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: buildkit
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: buildkit
+  interval: 1h
+  values:
+    controllers:
+      buildkit:
+        containers:
+          app:
+            image:
+              repository: docker.io/moby/buildkit
+              tag: v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
+            args:
+              - --addr
+              - unix:///run/user/1000/buildkit/buildkitd.sock
+              - --addr
+              - tcp://0.0.0.0:1234
+              - --oci-worker-no-process-sandbox
+              - --config
+              - /etc/buildkit/buildkitd.toml
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - buildctl
+                      - --addr
+                      - unix:///run/user/1000/buildkit/buildkitd.sock
+                      - debug
+                      - workers
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - buildctl
+                      - --addr
+                      - unix:///run/user/1000/buildkit/buildkitd.sock
+                      - debug
+                      - workers
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 4Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              seccompProfile:
+                type: Unconfined
+              appArmorProfile:
+                type: Unconfined
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    configMaps:
+      config:
+        data:
+          buildkitd.toml: |-
+            [worker.oci]
+              gc = true
+              gckeepstorage = "10GB"
+            [registry."zot.ci.svc.cluster.local:5000"]
+              http = true
+    service:
+      app:
+        controller: buildkit
+        ports:
+          buildkit:
+            port: 1234
+    persistence:
+      state:
+        type: emptyDir
+        sizeLimit: 12Gi
+        globalMounts:
+          - path: /home/user/.local/share/buildkit
+      run:
+        type: emptyDir
+        globalMounts:
+          - path: /run/user/1000
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      config-file:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /etc/buildkit/buildkitd.toml
+            subPath: buildkitd.toml
+            readOnly: true

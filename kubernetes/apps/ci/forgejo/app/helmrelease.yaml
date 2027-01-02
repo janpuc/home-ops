@@ -44,6 +44,10 @@ spec:
               GITEA__server__START_SSH_SERVER: "true"
               GITEA__server__LFS_START_SERVER: "true"
               GITEA__server__LANDING_PAGE: login
+              GITEA__repository__ROOT: /var/lib/gitea/nas/repositories
+              GITEA__lfs__PATH: /var/lib/gitea/nas/lfs
+              GITEA__storage__PATH: /var/lib/gitea/nas/storage
+              GITEA__packages__PATH: /var/lib/gitea/nas/packages
               GITEA__database__DB_TYPE: postgres
               GITEA__database__HOST: forgejo-postgres-rw.ci.svc.cluster.local:5432
               GITEA__database__NAME: forgejo
@@ -153,6 +157,12 @@ spec:
         existingClaim: forgejo
         globalMounts:
           - path: /var/lib/gitea
+      nas:
+        type: nfs
+        server: bigmouth.internal
+        path: /mnt/Vault/Code/forgejo
+        globalMounts:
+          - path: /var/lib/gitea/nas
       tmp:
         type: emptyDir
         globalMounts:

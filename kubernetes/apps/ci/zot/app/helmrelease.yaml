@@ -133,7 +133,9 @@ spec:
                 port: 5000
     persistence:
       data:
-        existingClaim: zot
+        type: nfs
+        server: bigmouth.internal
+        path: /mnt/Vault/Code/zot
         globalMounts:
           - path: /var/lib/registry
       config-file:

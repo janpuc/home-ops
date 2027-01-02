@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: _
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+  labels:
+    # Rootless BuildKit runs non-root (UID 1000, privileged: false, allowPrivilegeEscalation: false)
+    # and requires seccompProfile: Unconfined for rootlesskit user namespaces.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
