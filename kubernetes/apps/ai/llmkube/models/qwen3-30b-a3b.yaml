@@ -759,10 +759,11 @@ spec:
               set -eu
               rm -f /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf* /models/Qwen3-0.6B-Q4_K_M.gguf* /models/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf* /models/qwen3-30b-a3b-q3km-*.part
               NEED_FULL=0
-              for spec in "0:12" "12:24" "24:36" "36:48"; do
-                S="${spec%%:*}"
-                E="${spec##*:}"
-                F="/models/qwen3-30b-a3b-q3km-l${S}-${E}.gguf"
+              for pair in "0 12" "12 24" "24 36" "36 48"; do
+                set -- $pair
+                S="$1"
+                E="$2"
+                F="/models/qwen3-30b-a3b-q3km-l$S-$E.gguf"
                 if [ -s "$F" ] && [ -s "$F.size" ] && [ "$(stat -c %s "$F")" = "$(cat "$F.size")" ]; then
                   echo "shard ready: $F ($(cat "$F.size") bytes)"
                 else
@@ -789,10 +790,11 @@ spec:
                 exit 1
               fi
               mv "$FULL.part" "$FULL"
-              for spec in "0:12" "12:24" "24:36" "36:48"; do
-                S="${spec%%:*}"
-                E="${spec##*:}"
-                F="/models/qwen3-30b-a3b-q3km-l${S}-${E}.gguf"
+              for pair in "0 12" "12 24" "24 36" "36 48"; do
+                set -- $pair
+                S="$1"
+                E="$2"
+                F="/models/qwen3-30b-a3b-q3km-l$S-$E.gguf"
                 if [ -s "$F" ] && [ -s "$F.size" ] && [ "$(stat -c %s "$F")" = "$(cat "$F.size")" ]; then
                   continue
                 fi
