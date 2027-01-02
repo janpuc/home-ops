@@ -33,5 +33,5 @@ spec:
             - index: 0
               operator: Prefix
               values:
-                - /memfd:
+                - "/memfd:"
                 - /dev/shm/

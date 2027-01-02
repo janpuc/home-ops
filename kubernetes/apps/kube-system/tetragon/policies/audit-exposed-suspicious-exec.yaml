@@ -33,6 +33,6 @@ spec:
                 - /usr/bin/nmap
                 - /usr/bin/curl
                 - /usr/bin/wget
-                - /memfd:
+                - "/memfd:"
                 - /tmp/
                 - /dev/shm/

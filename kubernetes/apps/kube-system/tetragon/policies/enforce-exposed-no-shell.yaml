@@ -34,6 +34,6 @@ spec:
                 - /bin/nc
                 - /usr/bin/socat
                 - /usr/bin/python
-                - /memfd:
+                - "/memfd:"
           matchActions:
             - action: Sigkill
