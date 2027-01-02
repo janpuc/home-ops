@@ -73,6 +73,7 @@ spec:
                 memory: 512Mi
                 nvidia.com/gpu: 1
               limits:
+                cpu: "2"
                 memory: 4Gi
                 nvidia.com/gpu: 1
     defaultPodOptions:
@@ -120,13 +121,11 @@ spec:
                 subPath: configs
               - path: /app/logs
                 subPath: logs
-      temp:
-        existingClaim: tdarr-temp
-        globalMounts:
-          - path: /temp
       media:
         type: nfs
         server: bigmouth.internal
         path: /mnt/Vault/Media
         globalMounts:
           - path: /media
+          - path: /temp
+            subPath: .tdarr-temp

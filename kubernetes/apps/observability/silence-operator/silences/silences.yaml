@@ -17,9 +17,9 @@ kind: Silence
 metadata:
   name: p520-memory-high-utilization
 spec:
-  # Proxmox host pins 26 GiB of 30 GiB RAM for BigMouth (16 GiB) and k8s-4
-  # (10 GiB) with ballooning disabled for VFIO DMA, so steady-state host
-  # memory utilization sits around 92% by design.
+  # Proxmox host pins 26 GiB of 31 GiB RAM for BigMouth (12 GiB) and k8s-4
+  # (14 GiB) with ballooning disabled for VFIO DMA, so steady-state host
+  # memory utilization sits around 93% by design.
   matchers:
     - name: alertname
       value: NodeMemoryHighUtilization
