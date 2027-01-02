@@ -99,7 +99,7 @@ SPLIT_DNS_DOMAINS = [
 
 
 def ensure_groups(api: NetBirdAPI) -> dict[str, str]:
-    existing = api.req("GET", "/groups")
+    existing = api.req("GET", "/groups") or []
     by_lower = {g["name"].lower(): g for g in existing}
     ids: dict[str, str] = {}
 
@@ -121,7 +121,7 @@ def ensure_groups(api: NetBirdAPI) -> dict[str, str]:
 
 
 def find_router_peers(api: NetBirdAPI) -> tuple[dict[str, Any], dict[str, Any]]:
-    peers = api.req("GET", "/peers")
+    peers = api.req("GET", "/peers") or []
     by_name = {p["name"]: p for p in peers}
     missing = [n for n in ("nb-router", "nb-router-2") if n not in by_name]
     if missing:
@@ -137,7 +137,7 @@ def ensure_home_lan(
     backup: dict[str, Any],
     masquerade: bool,
 ) -> str:
-    networks = api.req("GET", "/networks")
+    networks = api.req("GET", "/networks") or []
     net = next((n for n in networks if n["name"] == "Home LAN"), None)
     if net:
         net_id = net["id"]
@@ -151,7 +151,7 @@ def ensure_home_lan(
         net_id = net["id"]
         print(f"[network] created: Home LAN ({net_id})")
 
-    existing_routers = api.req("GET", f"/networks/{net_id}/routers")
+    existing_routers = api.req("GET", f"/networks/{net_id}/routers") or []
     by_peer = {r.get("peer"): r for r in existing_routers}
     for peer, metric in ((primary, 100), (backup, 200)):
         payload = {
@@ -168,7 +168,7 @@ def ensure_home_lan(
             api.req("POST", f"/networks/{net_id}/routers", payload)
             print(f"[router] added: {peer['name']} metric={metric} masquerade={masquerade}")
 
-    existing_resources = api.req("GET", f"/networks/{net_id}/resources")
+    existing_resources = api.req("GET", f"/networks/{net_id}/resources") or []
     res_by_name = {r["name"]: r for r in existing_resources}
     for name, address, res_groups in HOME_LAN_RESOURCES:
         payload = {
@@ -192,7 +192,7 @@ def ensure_home_lan(
 def ensure_exit_node(
     api: NetBirdAPI, primary: dict[str, Any], backup: dict[str, Any]
 ) -> str:
-    nodes = api.req("GET", "/exit-nodes")
+    nodes = api.req("GET", "/exit-nodes") or []
     payload = {
         "name": "Home Exit",
         "description": "HA home internet egress via nb-router (metric 100) and nb-router-2 (metric 200)",
@@ -214,7 +214,7 @@ def ensure_exit_node(
 
 
 def ensure_split_dns(api: NetBirdAPI, groups: dict[str, str]) -> None:
-    ns_groups = api.req("GET", "/dns/nameservers")
+    ns_groups = api.req("GET", "/dns/nameservers") or []
     payload = {
         "name": "Home Split DNS",
         "description": "UDR dnsmasq split DNS for internal and janpuc.com zones",
@@ -302,7 +302,7 @@ def build_policies(groups: dict[str, str], exit_node_id: str) -> list[dict[str, 
 
 
 def ensure_policies(api: NetBirdAPI, groups: dict[str, str], exit_node_id: str) -> None:
-    existing = api.req("GET", "/policies")
+    existing = api.req("GET", "/policies") or []
     by_name = {p["name"]: p for p in existing}
 
     for desired in build_policies(groups, exit_node_id):
