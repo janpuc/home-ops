@@ -95,6 +95,10 @@ spec:
         sizeLimit: 12Gi
         globalMounts:
           - path: /home/user/.local/share/buildkit
+      local-tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /home/user/.local/tmp
       run:
         type: emptyDir
         globalMounts:
