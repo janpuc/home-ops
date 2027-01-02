@@ -20,15 +20,16 @@ spec:
           pluginConfig:
             - name: DefaultEvictor
               args:
-                # Never evict the 3 single-node DRA GPU pods (plex, bge-embedding-m3,
-                # bge-reranker-v2-m3): every node GPU is claimed, so evicting them just
-                # drops active streams or reloads model weights on the same node.
+                # Never evict single-node GPU pods (plex, tdarr, bge-embedding-m3,
+                # bge-reranker-v2-m3): every node GPU is claimed or pinned to k8s-4, so
+                # evicting them drops active streams/transcodes or reloads weights on the same node.
                 labelSelector:
                   matchExpressions:
                     - key: app.kubernetes.io/name
                       operator: NotIn
                       values:
                         - plex
+                        - tdarr
                     - key: inference.llmkube.dev/model
                       operator: NotIn
                       values:
