@@ -20,8 +20,8 @@ spec:
     driverName: apu.amd.com
     image:
       repository: ghcr.io/janpuc/amd-apu-dra-driver
-      tag: v0.4.2
-      digest: sha256:e8e0d1b1cab6774333140ab04f8f2653325a7bcd85913a80ac7604ca96dd2b3d
+      tag: v0.4.3
+      digest: sha256:9d5306770aa1b98c83d807d91433f4a665daea538c58ddffa65a55cdb7878019
     deviceClass:
       create: true
       name: apu.amd.com
@@ -36,7 +36,7 @@ spec:
       sliceMinInterval: 30s
       gttSafetyReserveMiB: 128
       gttOvercommitRatio: 2.0
-      vramSystemReserveMiB: 32
+      vramSystemReserveMiB: 64
       hostRAMHeadroomMiB: 1024
       criticalRAMMiB: 768
       criticalPSISomeAvg10: 15.0

@@ -33,6 +33,11 @@ spec:
     rbac:
       create: false
     automountServiceAccountToken: false
+    env:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
     resources:
       requests:
         cpu: 10m
@@ -91,6 +96,8 @@ spec:
           - name: modify
             match: talos
             hard_rename: talos-level level
+            # KmsgLogConfig (facility=kern) omits the extraTags node label; fill it from the pod's node.
+            add: node ${NODE_NAME}
         outputs:
           - name: http
             alias: victorialogs
