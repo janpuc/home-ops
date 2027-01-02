@@ -313,9 +313,6 @@ spec:
       containers:
         - name: llama-worker
           image: ghcr.io/janpuc/llama.blood:v0.4.4@sha256:7bf8f199dd516011c69db3dbc13e0b9a5c20abf2ca5787bf509dd39669e0dbe5
-          env:
-            - name: LLAMA_BLOOD_VK_PREFER_GTT
-              value: "0"
           args:
             - /models/qwen3-30b-a3b-q3km-l12-24.gguf
             - --worker
@@ -478,9 +475,6 @@ spec:
       containers:
         - name: llama-worker
           image: ghcr.io/janpuc/llama.blood:v0.4.4@sha256:7bf8f199dd516011c69db3dbc13e0b9a5c20abf2ca5787bf509dd39669e0dbe5
-          env:
-            - name: LLAMA_BLOOD_VK_PREFER_GTT
-              value: "0"
           args:
             - /models/qwen3-30b-a3b-q3km-l24-36.gguf
             - --worker
@@ -643,9 +637,6 @@ spec:
       containers:
         - name: llama-worker
           image: ghcr.io/janpuc/llama.blood:v0.4.4@sha256:7bf8f199dd516011c69db3dbc13e0b9a5c20abf2ca5787bf509dd39669e0dbe5
-          env:
-            - name: LLAMA_BLOOD_VK_PREFER_GTT
-              value: "0"
           args:
             - /models/qwen3-30b-a3b-q3km-l36-48.gguf
             - --worker
@@ -829,9 +820,6 @@ spec:
       containers:
         - name: llama-server
           image: ghcr.io/janpuc/llama.blood:v0.4.4@sha256:7bf8f199dd516011c69db3dbc13e0b9a5c20abf2ca5787bf509dd39669e0dbe5
-          env:
-            - name: LLAMA_BLOOD_VK_PREFER_GTT
-              value: "0"
           args:
             - /models/qwen3-30b-a3b-q3km-l0-12.gguf
             - --layer-start
